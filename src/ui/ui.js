@@ -4,6 +4,7 @@ import { icon } from './icons.js';
 import { BLOCK_DATA } from '../utils/config.js';
 import { textureGenerator } from '../render/textures.js';
 import { RECIPES } from '../crafting/crafting.js';
+import { itemLabel, speak, wordOf } from '../english/english.js';
 
 const $ = (s) => document.querySelector(s);
 const button = (name, label, primary = false) =>
@@ -40,6 +41,7 @@ export class UIController {
       if (!el) return;
       soundSystem.init();
       soundSystem.resumeCtx();
+      if (el.dataset.speak) { speak(el.dataset.speak); return; }
       const action = el.dataset.action;
       if (action !== 'music' && action !== 'skip' && game.settings.music && !this.music.playing)
         this.music.play();
@@ -66,7 +68,7 @@ export class UIController {
       icon(
         $('[data-action=screen]'),
         full ? 'shrink' : 'expand',
-        full ? 'Exit fullscreen' : 'Enter fullscreen',
+        full ? '退出全屏' : '全屏',
       );
     });
   }
@@ -81,11 +83,11 @@ export class UIController {
 
   audioState() {
     const mute = !this.game.settings.volume;
-    icon($('[data-action=sound]'), mute ? 'mute' : 'sound', mute ? 'Enable sound' : 'Mute sound');
+    icon($('[data-action=sound]'), mute ? 'mute' : 'sound', mute ? '打开声音' : '静音');
     icon(
       $('[data-action=music]'),
       this.music.playing ? 'pause' : 'note',
-      this.music.playing ? 'Pause music' : 'Play music',
+      this.music.playing ? '暂停音乐' : '播放音乐',
     );
     $('.music').classList.toggle('playing', this.music.playing);
     $('#track').textContent = this.music.title;
@@ -129,19 +131,13 @@ export class UIController {
           if (document.fullscreenElement) await document.exitFullscreen();
           else await document.documentElement.requestFullscreen();
         } catch {
-          this.toast('Fullscreen is unavailable in this browser');
+          this.toast('这个浏览器不能全屏');
         }
         return;
       case 'create': {
         const seed = $('#seed').value.trim() || 'Valley ' + Math.random().toString(36).slice(2, 8);
         return g.start(seed);
       }
-      case 'mode':
-        g.toggleMode();
-        return this.open('pause');
-      case 'flight':
-        g.toggleFlight();
-        return g.resume();
       default:
         this.open(action);
     }
@@ -159,12 +155,13 @@ export class UIController {
     $('#hud').hidden = true;
     $('#toast').hidden = true;
     const titles = {
-      pause: 'Paused',
-      controls: 'Controls',
-      settings: 'Settings',
-      credits: 'Credits',
-      worlds: 'Worlds',
-      inventory: 'Inventory',
+      pause: '暂停',
+      controls: '操作说明',
+      settings: '设置',
+      credits: '制作人员',
+      worlds: '世界',
+      inventory: '背包',
+      collection: '📖 图鉴',
     };
     $('#heading').textContent = titles[page];
     this.panel.className = 'glass ' + page;
@@ -180,27 +177,31 @@ export class UIController {
     if (!$('#home').hidden) {
       this.panel.close();
       g.state = 'home';
-    } else if (g.state === 'pause' || g.state === 'inventory') g.resume();
+    } else if (['pause', 'inventory', 'collection'].includes(g.state)) g.resume();
     else this.open('pause');
   }
 
   pause() {
-    const p = this.game.player;
     const actions = [
-      ['resume', 'Resume', true],
-      ['worlds', 'Worlds'],
-      ['mode', 'Mode · ' + (p.isCreative ? 'Creative' : 'Gather')],
+      ['resume', '继续游戏', true],
+      ['collection', '📖 图鉴'],
+      ['worlds', '世界'],
+      ['settings', '设置'],
+      ['controls', '操作说明'],
+      ['home', '保存并退出'],
     ];
-    if (p.isCreative) actions.push(['flight', p.isFlying ? 'Stop flying' : 'Start flying']);
-    actions.push(['settings', 'Settings'], ['controls', 'Controls'], ['home', 'Save and quit']);
     this.content.innerHTML = stack(actions);
+  }
+  collection() {
+    this.content.innerHTML = this.game.english.collectionHTML() +
+      stack([['close', '返回游戏', true]]);
   }
 
   worlds() {
     this.content.innerHTML =
-      '<label>World name and seed<input id="seed" type="text" maxlength="48" placeholder="Random world"></label>' +
-      button('create', 'Create or open world', true) +
-      '<p>Saved in this browser</p><div class="stack"></div>';
+      '<label>世界名字<input id="seed" type="text" maxlength="48" placeholder="留空随机"></label>' +
+      button('create', '创建或打开世界', true) +
+      '<p>存档保存在这个浏览器里</p><div class="stack"></div>';
     for (const seed of this.game.worlds) {
       const el = document.createElement('button');
       el.className = 'glass';
@@ -216,30 +217,28 @@ export class UIController {
 
   controls() {
     const rows = [
-      ['Move', 'W A S D'],
-      ['Look', 'Mouse or drag'],
-      ['Jump or swim up', 'Space'],
-      ['Sprint / sneak', 'Z / Shift'],
-      ['Mine / place', 'Left / right click'],
-      ['Keyboard mine / place', 'Q / R'],
-      ['Select block', '1–9 or scroll'],
-      ['Inventory', 'E'],
-      ['Creative / gather', 'C'],
-      ['Flight in creative', 'F or double Space'],
-      ['Fly up / down', 'Space / Shift'],
-      ['Pause or switch worlds', 'Esc or P'],
+      ['移动', 'W A S D'],
+      ['转视角', '鼠标或拖动'],
+      ['跳 / 游泳上浮', '空格'],
+      ['加速跑 / 潜行', 'Z / Shift'],
+      ['挖 / 放方块', '左键 / 右键'],
+      ['键盘挖 / 放', 'Q / R'],
+      ['选装备栏', '1–9 或滚轮'],
+      ['背包', 'E'],
+      ['图鉴', '点 📖 按钮'],
+      ['暂停', 'Esc 或 P'],
     ];
     this.content.innerHTML =
       rows.map(([a, b]) => '<div class="row">' + a + '<kbd>' + b + '</kbd></div>').join('') +
-      '<p>On touchscreens, move with the stick and drag to look. Double-tap the up arrow to fly.</p>';
+      '<p>平板上：左摇杆移动，拖屏幕转视角，点「挖」「放」按钮。</p>';
   }
 
   settings() {
     const s = this.game.settings;
     const sliders = [
-      ['sensitivity', 'Look sensitivity', 1, 12],
-      ['distance', 'View distance in chunks', 3, 10],
-      ['volume', 'Sound volume', 0, 100],
+      ['sensitivity', '视角灵敏度', 1, 12],
+      ['distance', '视距（区块）', 3, 10],
+      ['volume', '音量', 0, 100],
     ];
     this.content.innerHTML =
       sliders
@@ -260,11 +259,11 @@ export class UIController {
             '"></label>',
         )
         .join('') +
-      '<label class="row">Graphics<select><option>Low</option><option>Balanced</option><option>High</option></select></label>' +
+      '<label class="row">画质<select><option>Low</option><option>Balanced</option><option>High</option></select></label>' +
       stack([
-        ['music', this.music.playing ? 'Pause music' : 'Play music'],
-        ['screen', 'Toggle fullscreen'],
-        ['close', 'Done', true],
+        ['music', this.music.playing ? '暂停音乐' : '播放音乐'],
+        ['screen', '全屏开关'],
+        ['close', '完成', true],
       ]);
     this.content.querySelectorAll('input').forEach(
       (el) =>
@@ -285,11 +284,11 @@ export class UIController {
   credits() {
     this.content.innerHTML =
       '<img src="assets/block.svg" alt=""><h2>YourCraft</h2>' +
-      '<p>Created by <a href="https://github.com/wyzuk" target="_blank" rel="noopener">Wyzuk</a></p>' +
+      '<p>作者 <a href="https://github.com/wyzuk" target="_blank" rel="noopener">Wyzuk</a></p>' +
       '<p>Browser edition rebuilt with OpenAI Codex. Title artwork created with OpenAI Imagegen.</p>' +
       '<p>Original music</p><div id="songs"></div>' +
       '<p>Built with <a href="assets/vendor/three.txt" target="_blank">Three.js</a>, <a href="assets/vendor/simplex-noise.txt" target="_blank">Simplex Noise</a> and <a href="assets/vendor/nunito.txt" target="_blank">Nunito Sans</a>.</p>' +
-      button('close', 'Back', true);
+      button('close', '返回', true);
     for (const score of scores) {
       const row = document.createElement('div');
       row.className = 'row';
@@ -307,7 +306,7 @@ export class UIController {
   slot(item, active, numbered = false) {
     const el = document.createElement('button');
     el.className = 'slot' + (active ? ' active' : '');
-    el.title = item ? BLOCK_DATA[item.id].name : 'Empty';
+    el.title = item ? itemLabel(item.id) || BLOCK_DATA[item.id].name : '空';
     el.setAttribute('aria-label', el.title);
     if (item)
       el.innerHTML =
@@ -321,34 +320,27 @@ export class UIController {
     const p = this.game.player,
       inv = p.inventory;
     this.content.innerHTML =
-      '<p>Choose a hotbar slot, then select a block below.</p><div class="grid"></div><p>' +
-      (p.isCreative ? 'Block palette' : 'Backpack') +
-      '</p><div class="grid"></div>';
+      '<p class="big-note">装备栏（点一格选中）</p><div class="grid"></div><p class="big-note">背包</p><div class="grid"></div>';
     const [bar, grid] = this.content.querySelectorAll('.grid');
     inv.slots.slice(0, 9).forEach((item, i) => {
-      const el = this.slot(item, i === p.selectedSlot, !p.isCreative);
+      const el = this.slot(item, i === p.selectedSlot, true);
       el.onclick = () => {
         p.selectedSlot = i;
         this.inventory();
       };
       bar.append(el);
     });
-    const items = p.isCreative
-      ? Object.keys(textureGenerator.tiles)
-          .map(Number)
-          .filter((id) => id < 30 && ![14, 15, 16].includes(id))
-          .map((id) => ({ id, count: 64 }))
-      : inv.slots.slice(9);
+    const items = inv.slots.slice(9);
     items.forEach((item, i) => {
-      const el = this.slot(item, false, !p.isCreative);
+      const el = this.slot(item, false, true);
       el.onclick = () => {
-        if (!p.isCreative) inv.slots[i + 9] = inv.getSlot(p.selectedSlot);
+        inv.slots[i + 9] = inv.getSlot(p.selectedSlot);
         inv.slots[p.selectedSlot] = item;
         this.inventory();
       };
       grid.append(el);
     });
-    if (!p.isCreative) {
+    {
       for (const recipe of RECIPES.filter((r) => typeof r.output.id === 'number')) {
         const inputs = recipe.input.flat();
         const needs = [...new Set(inputs)].map((id) => ({
@@ -358,21 +350,24 @@ export class UIController {
         }));
         const el = document.createElement('button');
         el.className = 'glass';
-        el.textContent =
-          'Craft ' +
-          recipe.output.count +
-          ' ' +
-          BLOCK_DATA[recipe.output.id].name +
-          (recipe.output.id === 21 ? 'es' : '') +
-          ' · ' +
-          needs.map((n) => n.count + ' ' + BLOCK_DATA[n.id].name).join(' + ');
+        const w = wordOf(recipe.output.id);
+        el.innerHTML =
+          '合成 <b>' + (w ? w.en : BLOCK_DATA[recipe.output.id].name) + '</b> ' +
+          '<small>' + (w ? w.cn : '') + '</small> ×' + recipe.output.count +
+          ' · 需要 ' +
+          needs.map((n) => n.count + ' ' + itemLabel(n.id)).join(' + ');
         el.disabled = needs.some((n) => n.available < n.count);
         el.onclick = () => {
-          const before = inv.slots.map((it) => (it ? { ...it } : null));
-          for (const ingredient of inputs)
-            inv.removeItem(inv.slots.findIndex((it) => it?.id === ingredient));
-          if (inv.addItem(recipe.output.id, recipe.output.count)) inv.slots = before;
-          this.inventory();
+          const doCraft = () => {
+            const before = inv.slots.map((it) => (it ? { ...it } : null));
+            for (const ingredient of inputs)
+              inv.removeItem(inv.slots.findIndex((it) => it?.id === ingredient));
+            if (inv.addItem(recipe.output.id, recipe.output.count)) inv.slots = before;
+            this.game.ui.open('inventory');
+          };
+          this.panel.close();
+          this.game.english.gateCraft(recipe.output.id, doCraft, () =>
+            this.game.ui.open('inventory'));
         };
         this.content.append(el);
       }
@@ -382,7 +377,7 @@ export class UIController {
     const p = this.game.player;
     $('#hotbar').replaceChildren(
       ...p.inventory.slots.slice(0, 9).map((item, i) => {
-        const el = this.slot(item, i === p.selectedSlot, !p.isCreative);
+        const el = this.slot(item, i === p.selectedSlot, true);
         el.onclick = () => this.game.select(i);
         return el;
       }),
@@ -392,10 +387,9 @@ export class UIController {
     const p = this.game.player,
       pos = p.position;
     const zone = this.game.world.biomeAt(pos.x, pos.z);
-    const name =
-      (pos.y < 16 ? 'Caverns' : zone.name) +
-      ' · ' +
-      (p.isFlying ? 'Flying' : p.isCreative ? 'Creative' : 'Gather');
+    const zoneCn = { Shore: '海岸', River: '河边', Snowfields: '雪原', Dunes: '沙丘',
+      Woodland: '森林', Meadow: '草原', Highlands: '高地' }[zone.name] || zone.name;
+    const name = (pos.y < 16 ? '洞穴' : zoneCn) + ' · 采集模式';
     if ($('#status').textContent !== name) $('#status').textContent = name;
   }
 }
