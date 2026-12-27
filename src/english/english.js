@@ -401,9 +401,12 @@ export class EnglishLayer {
     this.buildMode = !this.buildMode;
     this.modeBtn.textContent = this.buildMode ? '⛏ 采集模式' : '🏠 建造模式';
     this.buildPanel.hidden = !this.buildMode;
-    if (this.buildMode) this.renderPalette();
+    if (this.buildMode) {
+      this.renderPalette();
+      if (document.pointerLockElement) document.exitPointerLock();
+    } else this.game.controls.requestPointerLock();
     this.game.ui.toast(this.buildMode
-      ? '建造模式：方块无限，读对单词解锁调色板' : '采集模式：挖方块收集材料');
+      ? '建造模式：方块无限，读对单词解锁调色板（按B切换）' : '采集模式：挖方块收集材料（按B切换）');
   }
   paletteIds() {
     return [BLOCKS.GRASS, BLOCKS.DIRT, BLOCKS.STONE, BLOCKS.COBBLESTONE, BLOCKS.SAND,
