@@ -12,15 +12,7 @@ export class Inventory {
   }
 
   initDefaultItems() {
-    this.slots[0] = { id: BLOCKS.GRASS, count: 64 };
-    this.slots[1] = { id: BLOCKS.DIRT, count: 64 };
-    this.slots[2] = { id: BLOCKS.STONE, count: 64 };
-    this.slots[3] = { id: BLOCKS.WOOD_PLANKS, count: 32 };
-    this.slots[4] = { id: BLOCKS.CRAFTING_TABLE, count: 1 };
-    this.slots[5] = { id: BLOCKS.GLASS, count: 16 };
-    this.slots[6] = { id: BLOCKS.BRICKS, count: 32 };
-    this.slots[7] = { id: BLOCKS.OAK_LOG, count: 16 };
-    this.slots[8] = { id: BLOCKS.FLOWER_RED, count: 16 };
+    // 采集模式开局空背包，靠挖方块收集
   }
 
   addItem(itemId, count = 1) {
