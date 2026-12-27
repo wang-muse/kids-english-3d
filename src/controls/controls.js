@@ -14,6 +14,9 @@ export class InputController {
       this.keys[e.code] = true;
       if (e.code === 'Escape' || e.code === 'KeyP') return game.ui.open('pause');
       if (e.code === 'KeyE') game.ui.open('inventory');
+      if (e.code === 'KeyB') game.english.toggleBuildMode();
+      if (e.code === 'KeyG') game.ui.open('collection');
+      if (e.code === 'KeyF') game.english.readFlash();
       if (e.code === 'Space') this.jump();
       if (/^Digit[1-9]$/.test(e.code)) game.select(+e.code[5] - 1);
       if (e.code === 'KeyQ') game.mineTargetBlock();
@@ -25,7 +28,7 @@ export class InputController {
     });
     window.addEventListener('blur', () => {
       this.clear();
-      if (game.state === 'playing' && !game.english?.isOpen) game.ui.open('pause');
+      if (game.state === 'playing' && !game.english?.isOpen && !game.english?.buildMode) game.ui.open('pause');
     });
     document.addEventListener('pointerlockchange', () => {
       if (document.pointerLockElement === canvas) {
@@ -33,7 +36,7 @@ export class InputController {
         else this.locked = true;
       } else if (this.locked) {
         this.locked = false;
-        if (game.state === 'playing' && !game.english?.isOpen) game.ui.open('pause');
+        if (game.state === 'playing' && !game.english?.isOpen && !game.english?.buildMode) game.ui.open('pause');
       }
     });
     document.addEventListener('mousemove', (e) => {
