@@ -14,10 +14,11 @@ import { textureGenerator } from './render/textures.js';
 import { UIController } from './ui/ui.js';
 import { BLOCK_DATA, BLOCKS, CONFIG } from './utils/config.js';
 import { World } from './world/world.js';
+import { EnglishLayer, itemLabel } from './english/english.js';
 
 const read = (key, fallback) => {
   try {
-    return JSON.parse(localStorage.getItem('yc.' + key)) ?? fallback;
+    return JSON.parse(localStorage.getItem('yc2.' + key)) ?? fallback;
   } catch {
     return fallback;
   }
@@ -40,6 +41,7 @@ class Game {
     this.actionCooldownMs = 220;
     this.lastMineTime = this.lastPlaceTime = 0;
     this.ui = new UIController(this);
+    this.english = new EnglishLayer(this);
     this.controls = new InputController(this);
     this.applySettings();
     window.addEventListener('pagehide', () => this.save());
@@ -50,10 +52,10 @@ class Game {
 
   store(key, value) {
     try {
-      localStorage.setItem('yc.' + key, JSON.stringify(value));
+      localStorage.setItem('yc2.' + key, JSON.stringify(value));
       return true;
     } catch {
-      this.ui.toast('Storage unavailable. Changes may be lost on reload.');
+      this.ui.toast('存档不可用，刷新后进度可能丢失');
       return false;
     }
   }
@@ -100,7 +102,7 @@ class Game {
         this.sky = new SkySystem(this.renderer.scene);
       } catch (error) {
         console.error(error);
-        this.ui.toast('WebGL could not start. Check browser hardware acceleration.');
+        this.ui.toast('WebGL 启动失败，请检查浏览器硬件加速');
         return;
       }
     }
@@ -119,8 +121,8 @@ class Game {
       if (saved) {
         this.player.inventory.slots = saved.slots;
         this.player.selectedSlot = saved.slot;
-        this.player.isCreative = saved.creative;
-        this.player.isFlying = saved.flying;
+        this.player.isCreative = false;
+        this.player.isFlying = false;
       }
       this.player.spawn(...(saved?.position ?? [spawn.x, spawn.y, spawn.z]));
       this.world.update(this.player.position, true);
@@ -129,8 +131,8 @@ class Game {
     this.resume();
     this.ui.toast(
       matchMedia('(pointer:coarse)').matches
-        ? 'Drag to look · Double-tap ↑ to fly'
-        : 'WASD to move · E inventory · Esc pause',
+        ? '拖动屏幕转视角 · 左摇杆移动'
+        : 'W A S D 移动 · E 背包 · Esc 暂停',
     );
   }
 
@@ -150,19 +152,7 @@ class Game {
     this.player.selectedSlot = (index + 9) % 9;
     this.ui.updateHotbar();
     const item = this.player.inventory.getSlot(this.player.selectedSlot);
-    if (item) this.ui.toast(BLOCK_DATA[item.id].name);
-  }
-  toggleMode() {
-    const p = this.player;
-    p.isCreative = !p.isCreative;
-    if (!p.isCreative) p.isFlying = false;
-    this.ui.updateHotbar();
-    this.ui.toast(p.isCreative ? 'Creative · Unlimited blocks' : 'Gather · Mine blocks to build');
-  }
-  toggleFlight() {
-    if (!this.player.isCreative) return;
-    this.player.isFlying = !this.player.isFlying;
-    this.ui.toast(this.player.isFlying ? 'Flying · Space up · Shift down' : 'Walking');
+    if (item) this.ui.toast(itemLabel(item.id) || BLOCK_DATA[item.id].name);
   }
 
   loop(now) {
@@ -171,6 +161,11 @@ class Game {
     this.lastTime = now;
     const p = this.player,
       pos = p.position;
+    if (this.english?.isOpen) {
+      this.renderer.render();
+      this.frame = requestAnimationFrame((t) => this.loop(t));
+      return;
+    }
     p.update(dt, this.controls);
     if (pos.y < -5 || p.inLava) {
       const spawn = this.world.findSafeSpawn();
@@ -290,10 +285,11 @@ class Game {
     if (BLOCK_DATA[above].plant) this.world.setBlock(x, y + 1, z, BLOCKS.AIR);
     this.targetBlock = null;
 
-    if (!this.player.isCreative && data.drop) {
+    if (data.drop) {
       this.player.inventory.addItem(data.drop, 1);
       this.ui.updateHotbar();
     }
+    this.english.onMined(blockId);
   }
 
   placeSelectedBlock() {
@@ -338,7 +334,7 @@ class Game {
     this.targetBlock = null;
     soundSystem.playPlace();
 
-    if (!this.player.isCreative) {
+    {
       this.player.inventory.removeItem(this.player.selectedSlot, 1);
       this.ui.updateHotbar();
     }
