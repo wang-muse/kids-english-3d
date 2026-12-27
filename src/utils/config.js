@@ -79,10 +79,10 @@ export const BLOCK_DATA = {
   [BLOCKS.OAK_LOG]: { name: "Oak Log", hardness: 2.0, tool: "axe", drop: BLOCKS.OAK_LOG, solid: true },
   [BLOCKS.LEAVES]: { name: "Oak Leaves", hardness: 0.2, transparent: true, solid: true, tool: "shear", drop: BLOCKS.AIR },
   [BLOCKS.WOOD_PLANKS]: { name: "Oak Planks", hardness: 2.0, tool: "axe", drop: BLOCKS.WOOD_PLANKS, solid: true },
-  [BLOCKS.COAL_ORE]: { name: "Coal Ore", hardness: 3.0, tool: "pickaxe", drop: BLOCKS.COAL_ORE, reqTier: 1, solid: true },
+  [BLOCKS.COAL_ORE]: { name: "Coal Ore", hardness: 3.0, tool: "pickaxe", drop: "coal", reqTier: 1, solid: true },
   [BLOCKS.IRON_ORE]: { name: "Iron Ore", hardness: 3.0, tool: "pickaxe", drop: BLOCKS.IRON_ORE, reqTier: 2, solid: true },
   [BLOCKS.GOLD_ORE]: { name: "Gold Ore", hardness: 3.0, tool: "pickaxe", drop: BLOCKS.GOLD_ORE, reqTier: 3, solid: true },
-  [BLOCKS.DIAMOND_ORE]: { name: "Diamond Ore", hardness: 3.5, tool: "pickaxe", drop: BLOCKS.DIAMOND_ORE, reqTier: 3, solid: true },
+  [BLOCKS.DIAMOND_ORE]: { name: "Diamond Ore", hardness: 3.5, tool: "pickaxe", drop: "diamond", reqTier: 3, solid: true },
   [BLOCKS.BEDROCK]: { name: "Bedrock", hardness: -1, solid: true, drop: null },
   [BLOCKS.WATER]: { name: "Water", transparent: true, solid: false, liquid: true, hardness: 0 },
   [BLOCKS.LAVA]: { name: "Lava", transparent: true, solid: false, liquid: true, light: 15, hardness: 0 },
@@ -112,6 +112,7 @@ export const ITEMS = {
   STICK: "stick",
   COAL: "coal",
   IRON_INGOT: "iron_ingot",
+  GOLD_INGOT: "gold_ingot",
   DIAMOND: "diamond",
 };
 
@@ -128,5 +129,7 @@ export const ITEM_DATA = {
   [ITEMS.STICK]: { name: "Stick", type: "item" },
   [ITEMS.COAL]: { name: "Coal", type: "item" },
   [ITEMS.IRON_INGOT]: { name: "Iron Ingot", type: "item" },
+  [ITEMS.GOLD_INGOT]: { name: "Gold Ingot", type: "item" },
+  [ITEMS.GOLD_PICKAXE]: { name: "Gold Pickaxe", type: "tool", toolType: "pickaxe", tier: 4, speed: 7, maxDurability: 400 },
   [ITEMS.DIAMOND]: { name: "Diamond", type: "item" },
 };
