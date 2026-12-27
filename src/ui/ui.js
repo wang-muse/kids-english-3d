@@ -4,7 +4,7 @@ import { icon } from './icons.js';
 import { BLOCK_DATA } from '../utils/config.js';
 import { textureGenerator } from '../render/textures.js';
 import { RECIPES } from '../crafting/crafting.js';
-import { iconFor, itemLabel, speak, wordOf } from '../english/english.js';
+import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=7';
 import { BLOCKS, ITEMS } from '../utils/config.js';
 
 const $ = (s) => document.querySelector(s);
