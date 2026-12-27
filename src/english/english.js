@@ -3,7 +3,7 @@
  * 合成时读全称，读对才成功；试3次不过放行不给星。
  */
 import { BLOCKS, ITEMS } from '../utils/config.js';
-import { TOOL_ICONS } from './toolIcons.js';
+import { TOOL_ICONS } from './toolIcons.js?v=7';
 import { textureGenerator } from '../render/textures.js';
 
 // 词库数据：以后加词只加这里
