@@ -1,0 +1,201 @@
+import { Chunk } from '../chunks/chunk.js';
+import { biome } from '../terrain/biomes.js';
+import { TerrainNoise } from '../terrain/noise.js';
+import { BLOCKS as B, CONFIG } from '../utils/config.js';
+
+const { CHUNK_SIZE: S, CHUNK_HEIGHT: H, WATER_LEVEL: W } = CONFIG;
+export class World {
+  constructor(scene, seed, changes = []) {
+    this.scene = scene;
+    this.seed = seed;
+    this.noise = new TerrainNoise(seed);
+    this.chunks = new Map();
+    this.edits = new Map(changes.map(([key, blocks]) => [key, new Map(blocks)]));
+    this.renderDistance = CONFIG.DEFAULT_RENDER_DISTANCE;
+    this.queue = [];
+    this.torch = new THREE.PointLight(0xffac54, 0, 10, 1.4);
+    scene.add(this.torch);
+  }
+
+  updateTorch(pos) {
+    let nearest = 100;
+    this.torch.intensity = 0;
+    const cx = Math.floor(pos.x / S),
+      cz = Math.floor(pos.z / S);
+    for (let x = cx - 1; x <= cx + 1; x++)
+      for (let z = cz - 1; z <= cz + 1; z++) {
+        const chunk = this.chunks.get(x + ',' + z);
+        if (!chunk) continue;
+        for (const source of chunk.lights) {
+          const d = source.distanceToSquared(pos);
+          if (d >= nearest) continue;
+          nearest = d;
+          this.torch.position.copy(source);
+          this.torch.intensity = 1.8;
+        }
+      }
+  }
+
+  serialize() {
+    return Array.from(this.edits, ([key, blocks]) => [key, [...blocks]]);
+  }
+
+  dispose() {
+    for (const chunk of this.chunks.values()) {
+      this.scene.remove(chunk.meshGroup);
+      chunk.dispose();
+    }
+    this.chunks.clear();
+    this.scene.remove(this.torch);
+  }
+
+  getBlock(x, y, z) {
+    if (y < 0 || y >= H) return B.AIR;
+    const cx = Math.floor(x / S),
+      cz = Math.floor(z / S);
+    return this.chunks.get(cx + ',' + cz)?.getBlock(x - cx * S, y, z - cz * S) ?? B.AIR;
+  }
+
+  setBlock(x, y, z, id) {
+    if (y <= 0 || y >= H) return false;
+    const cx = Math.floor(x / S),
+      cz = Math.floor(z / S),
+      key = cx + ',' + cz;
+    const chunk = this.chunks.get(key);
+    if (!chunk) return false;
+    const lx = x - cx * S,
+      lz = z - cz * S;
+    chunk.setBlock(lx, y, lz, id);
+    if (!this.edits.has(key)) this.edits.set(key, new Map());
+    this.edits.get(key).set(chunk.getBlockIndex(lx, y, lz), id);
+    chunk.buildMesh();
+    const rebuild = (a, b) => this.chunks.get(a + ',' + b)?.buildMesh();
+    if (lx === 0) rebuild(cx - 1, cz);
+    if (lx === S - 1) rebuild(cx + 1, cz);
+    if (lz === 0) rebuild(cx, cz - 1);
+    if (lz === S - 1) rebuild(cx, cz + 1);
+    return true;
+  }
+
+  // Load a data-only border for face culling and ambient occlusion.
+  ensure(cx, cz) {
+    const key = cx + ',' + cz;
+    if (!this.chunks.has(key)) this.chunks.set(key, this.generateChunk(cx, cz));
+    return this.chunks.get(key);
+  }
+
+  update(pos, initial = false) {
+    const cx = Math.floor(pos.x / S),
+      cz = Math.floor(pos.z / S),
+      r = this.renderDistance;
+    const center = [cx, cz, r].join();
+    if (center !== this.center) {
+      this.center = center;
+      this.queue = [];
+      for (let dx = -r; dx <= r; dx++)
+        for (let dz = -r; dz <= r; dz++) {
+          const dist = Math.hypot(dx, dz);
+          if (dist > r + 0.5) continue;
+          const x = cx + dx,
+            z = cz + dz;
+          if (!this.chunks.get(x + ',' + z)?.meshGroup.parent) this.queue.push({ x, z, dist });
+        }
+      this.queue.sort((a, b) => a.dist - b.dist);
+      for (const [key, chunk] of this.chunks) {
+        const d = Math.hypot(cx - chunk.cx, cz - chunk.cz);
+        if (d > r + 0.5 && chunk.meshGroup.parent) {
+          this.scene.remove(chunk.meshGroup);
+          chunk.dispose();
+        }
+        if (d > r + 2) this.chunks.delete(key);
+      }
+    }
+    const end = performance.now() + 5;
+    while (this.queue.length) {
+      const { x, z } = this.queue.shift();
+      for (let a = x - 1; a <= x + 1; a++) for (let b = z - 1; b <= z + 1; b++) this.ensure(a, b);
+      const chunk = this.ensure(x, z);
+      chunk.buildMesh();
+      this.scene.add(chunk.meshGroup);
+      if (initial ? this.queue[0]?.dist > 2.5 : performance.now() > end) break;
+    }
+  }
+
+  biomeAt(x, z) {
+    return biome(this.noise.getElevation(x, z), this.noise.getBiomeNoise(x, z));
+  }
+
+  generateChunk(cx, cz) {
+    const chunk = new Chunk(cx, cz, this);
+    const ox = cx * S,
+      oz = cz * S,
+      noise = this.noise;
+    const trees = [];
+    for (let x = -2; x < S + 2; x++)
+      for (let z = -2; z < S + 2; z++) {
+        const u = ox + x,
+          v = oz + z;
+        const h = noise.getElevation(u, v),
+          zone = biome(h, noise.getBiomeNoise(u, v));
+        const chance = noise.random(u, v);
+        const tree = chance < zone.trees && (Math.abs(u) > 7 || v > 3 || v < -32);
+        if (tree) trees.push([x, z, h + 1, noise.random(u, v, 77)]);
+        if (x < 0 || x >= S || z < 0 || z >= S) continue;
+        chunk.setBlock(x, 0, z, B.BEDROCK);
+        for (let y = 1; y <= Math.max(W, h); y++) {
+          let id;
+          if (y > h) id = B.WATER;
+          else if (y === h) id = zone.surface;
+          else if (y >= h - 3) id = zone.surface === B.SAND ? B.SAND : B.DIRT;
+          else if (y > 3 && noise.getCaveNoise(u, y, v) > 0.6) id = y <= 5 ? B.LAVA : B.AIR;
+          else {
+            const ore = noise.random(u, v, y);
+            id =
+              y < 12 && ore < 0.01
+                ? B.DIAMOND_ORE
+                : y < 20 && ore < 0.016
+                  ? B.GOLD_ORE
+                  : y < 30 && ore < 0.025
+                    ? B.IRON_ORE
+                    : ore < 0.04
+                      ? B.COAL_ORE
+                      : B.STONE;
+          }
+          chunk.setBlock(x, y, z, id);
+        }
+        if (!tree && zone.trees && chance < 0.18 && (u || v)) {
+          const pick = noise.random(u, v, 81);
+          chunk.setBlock(
+            x,
+            h + 1,
+            z,
+            pick < 0.07 ? B.FLOWER_RED : pick < 0.14 ? B.FLOWER_YELLOW : B.TALL_GRASS,
+          );
+        }
+      }
+    for (const [x, z, y, t] of trees) {
+      const pine = t > 0.56 || y > 32,
+        trunk = pine ? 7 : 4 + Math.floor(4 * t);
+      for (let j = 0; j < trunk; j++) chunk.setBlock(x, y + j, z, B.OAK_LOG);
+      for (let j = pine ? -4 : -2; j <= (pine ? 1 : 0); j++) {
+        const radius = pine ? [2, 1, 2, 1, 1, 0][j + 4] : j === 0 ? 1 : 2;
+        for (let a = -radius; a <= radius; a++)
+          for (let b = -radius; b <= radius; b++) {
+            if (a * a + b * b > radius * radius + 1) continue;
+            const top = y + trunk + j;
+            if (!chunk.getBlock(x + a, top, z + b)) chunk.setBlock(x + a, top, z + b, B.LEAVES);
+          }
+      }
+    }
+    for (const [i, id] of this.edits.get(cx + ',' + cz) || []) chunk.blocks[i] = id;
+    return chunk;
+  }
+
+  findSafeSpawn() {
+    this.ensure(0, 0);
+    for (let y = H - 3; y > 0; y--) {
+      if (this.getBlock(0, y, 0)) return { x: 0.5, y: y + 1, z: 0.5 };
+    }
+    return { x: 0.5, y: 32, z: 0.5 };
+  }
+}
