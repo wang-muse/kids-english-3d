@@ -2,7 +2,8 @@
  * 英语跟读层：第一次挖到新方块弹单词卡跟读解锁图鉴；
  * 合成时读全称，读对才成功；试3次不过放行不给星。
  */
-import { BLOCKS } from '../utils/config.js';
+import { BLOCKS, ITEMS } from '../utils/config.js';
+import { TOOL_ICONS } from './toolIcons.js';
 import { textureGenerator } from '../render/textures.js';
 
 // 词库数据：以后加词只加这里
@@ -31,7 +32,43 @@ export const WORDS = {
   [BLOCKS.SNOW_GRASS]: { en: 'snowy grass', cn: '雪草方块', ex: 'Snowy grass is white.' },
   [BLOCKS.CACTUS]: { en: 'cactus', cn: '仙人掌', ex: 'A cactus is sharp.' },
 };
+Object.assign(WORDS, {
+  [ITEMS.STICK]: { en: 'stick', cn: '木棍', ex: 'I have a stick.' },
+  [ITEMS.COAL]: { en: 'coal', cn: '煤', ex: 'Coal is black.' },
+  [ITEMS.IRON_INGOT]: { en: 'iron ingot', cn: '铁锭', ex: 'I made an iron ingot.' },
+  [ITEMS.GOLD_INGOT]: { en: 'gold ingot', cn: '金锭', ex: 'A gold ingot shines.' },
+  [ITEMS.DIAMOND]: { en: 'diamond', cn: '钻石', ex: 'I want a diamond.' },
+  [ITEMS.WOOD_PICKAXE]: { en: 'wood pickaxe', cn: '木镐', ex: 'I need a wood pickaxe.' },
+  [ITEMS.STONE_PICKAXE]: { en: 'stone pickaxe', cn: '石镐', ex: 'I need a stone pickaxe.' },
+  [ITEMS.IRON_PICKAXE]: { en: 'iron pickaxe', cn: '铁镐', ex: 'I need an iron pickaxe.' },
+  [ITEMS.GOLD_PICKAXE]: { en: 'gold pickaxe', cn: '金镐', ex: 'A gold pickaxe shines.' },
+  [ITEMS.DIAMOND_PICKAXE]: { en: 'diamond pickaxe', cn: '钻石镐', ex: 'A diamond pickaxe is strong.' },
+  [ITEMS.STONE_AXE]: { en: 'stone axe', cn: '石斧', ex: 'I cut with a stone axe.' },
+  [ITEMS.IRON_AXE]: { en: 'iron axe', cn: '铁斧', ex: 'I cut with an iron axe.' },
+});
 export const wordOf = (id) => WORDS[id] || null;
+const _iconCache = {};
+export function iconFor(id) {
+  if (TOOL_ICONS[id]) return TOOL_ICONS[id];
+  if (typeof id === 'number') return textureGenerator.icon(id);
+  if (_iconCache[id]) return _iconCache[id];
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d');
+  const poly = (pts, fill) => { x.fillStyle = fill; x.beginPath();
+    pts.forEach(([a,b],i)=> i?x.lineTo(a,b):x.moveTo(a,b)); x.closePath(); x.fill(); };
+  if (id === 'stick') { x.strokeStyle='#8a5a2b'; x.lineWidth=9; x.lineCap='round';
+    x.beginPath(); x.moveTo(14,54); x.lineTo(50,12); x.stroke();
+    x.strokeStyle='#a9743a'; x.lineWidth=4; x.beginPath(); x.moveTo(20,50); x.lineTo(50,16); x.stroke(); }
+  else if (id === 'coal') { poly([[14,44],[24,20],[44,14],[54,34],[46,52],[22,54]],'#26262b');
+    poly([[24,34],[34,22],[42,30],[34,42]],'#4a4a55'); }
+  else if (id === 'iron_ingot' || id === 'gold_ingot') {
+    const main = id==='iron_ingot' ? '#cfd4da' : '#f2c53d', dark = id==='iron_ingot' ? '#9aa1ab' : '#c9961a';
+    poly([[10,42],[20,26],[44,26],[54,42]],main); poly([[10,42],[54,42],[50,52],[14,52]],dark);
+    x.fillStyle='rgba(255,255,255,.7)'; x.fillRect(22,30,16,4); }
+  else if (id === 'diamond') { poly([[18,14],[46,14],[56,28],[32,54],[8,28]],'#54d8e8');
+    poly([[18,14],[32,28],[8,28]],'#9beef7'); poly([[46,14],[56,28],[32,28]],'#2fb3c9'); }
+  return (_iconCache[id] = c.toDataURL());
+}
 export const itemLabel = (id) => {
   const w = WORDS[id];
   return w ? w.en + ' ' + w.cn : '';
@@ -87,6 +124,7 @@ export class EnglishLayer {
     el.querySelector('#wcMic').onclick = () => this.listen();
     el.querySelector('#wcClose').onclick = () => this.close(false);
     this.updateStars();
+    this.initFeatures();
   }
   save() {
     try {
@@ -137,7 +175,7 @@ export class EnglishLayer {
     el.querySelector('#wcEx').textContent = card.word.ex;
     el.querySelector('#wcMsg').textContent = '听一听，再大声读出来！';
     const pic = el.querySelector('#wcPic');
-    try { pic.src = textureGenerator.icon(card.blockId); pic.hidden = false; }
+    try { pic.src = iconFor(card.blockId); pic.hidden = false; }
     catch (e) { pic.hidden = true; }
     el.hidden = false;
     if (document.pointerLockElement) document.exitPointerLock();
@@ -212,16 +250,345 @@ export class EnglishLayer {
       setTimeout(() => s.remove(), 1100);
     }
   }
+  // ===== 任务线 =====
+  initFeatures() {
+    this.quests = [
+      { cn: '砍3块橡木原木', en: 'Chop 3 oak logs', ev: 'mine:' + BLOCKS.OAK_LOG, need: 3 },
+      { cn: '做一个合成台', en: 'Make a crafting table', ev: 'craft:' + BLOCKS.CRAFTING_TABLE, need: 1 },
+      { cn: '做一把木镐', en: 'Make a wood pickaxe', ev: 'craft:' + ITEMS.WOOD_PICKAXE, need: 1 },
+      { cn: '挖3块石头', en: 'Mine 3 stones', ev: 'mine:' + BLOCKS.STONE, need: 3 },
+      { cn: '做一把石镐', en: 'Make a stone pickaxe', ev: 'craft:' + ITEMS.STONE_PICKAXE, need: 1 },
+      { cn: '挖3块铁矿石', en: 'Mine 3 iron ores', ev: 'mine:' + BLOCKS.IRON_ORE, need: 3 },
+      { cn: '熔3块铁锭', en: 'Smelt 3 iron ingots', ev: 'smelt:' + ITEMS.IRON_INGOT, need: 3 },
+      { cn: '做一把铁镐', en: 'Make an iron pickaxe', ev: 'craft:' + ITEMS.IRON_PICKAXE, need: 1 },
+      { cn: '挖1块钻石矿石', en: 'Mine a diamond ore', ev: 'mine:' + BLOCKS.DIAMOND_ORE, need: 1 },
+    ];
+    try {
+      const q = JSON.parse(localStorage.getItem('kidsEnglish3d.quest') || '{}');
+      this.questIdx = q.idx || 0; this.questProg = q.prog || 0;
+      this.buildUnlocked = new Set(JSON.parse(localStorage.getItem('kidsEnglish3d.build') || '[]'));
+      this.houseName = localStorage.getItem('kidsEnglish3d.houseName') || '';
+    } catch (e) { this.questIdx = 0; this.questProg = 0; this.buildUnlocked = new Set(); this.houseName = ''; }
+    this.buildMode = false;
+    this.flash = new Map(); // "x,y,z" -> {id, sprite, double}
+    this.blueprint = null;
+    // DOM
+    const bar = document.createElement('div');
+    bar.id = 'questBar'; document.body.append(bar); this.questBar = bar;
+    const fb = document.createElement('button');
+    fb.id = 'flashBtn'; fb.hidden = true;
+    fb.textContent = '✨ 闪光方块！读对单词，双倍掉落';
+    fb.onclick = () => this.readFlash();
+    document.body.append(fb); this.flashBtn = fb;
+    const mb = document.createElement('button');
+    mb.id = 'modeBtn'; mb.textContent = '🏠 建造模式';
+    mb.onclick = () => this.toggleBuildMode();
+    document.body.append(mb); this.modeBtn = mb;
+    const panel = document.createElement('div');
+    panel.id = 'buildPanel'; panel.hidden = true;
+    document.body.append(panel); this.buildPanel = panel;
+    const bp = document.createElement('div');
+    bp.id = 'bpBar'; bp.hidden = true;
+    document.body.append(bp); this.bpBar = bp;
+    this.updateQuestBar();
+    setInterval(() => this.scanFlash(), 2600);
+    setInterval(() => this.pulseFlash(), 120);
+  }
+  saveQuest() {
+    try { localStorage.setItem('kidsEnglish3d.quest',
+      JSON.stringify({ idx: this.questIdx, prog: this.questProg })); } catch (e) {}
+  }
+  updateQuestBar() {
+    const q = this.quests[this.questIdx];
+    this.questBar.innerHTML = q
+      ? '🎯 任务：<b>' + q.cn + '</b> <span>' + q.en + '</span>（' + this.questProg + '/' + q.need + '）'
+      : '🏆 任务全部完成！你太棒了 All quests done!';
+  }
+  questEvent(ev) {
+    const q = this.quests[this.questIdx];
+    if (!q || q.ev !== ev) return;
+    this.questProg++;
+    if (this.questProg >= q.need) {
+      this.questIdx++; this.questProg = 0;
+      this.stars++; this.save(); this.updateStars(); this.starBurst();
+      const next = this.quests[this.questIdx];
+      this.game.ui.toast('🎉 任务完成！⭐+1' + (next ? ' 新任务：' + next.cn : ' 全部完成！'));
+      if (next) speak(next.en);
+    }
+    this.saveQuest(); this.updateQuestBar();
+  }
+  // ===== 闪光方块 =====
+  scanFlash() {
+    const g = this.game;
+    if (!g.world || g.state !== 'playing' || this.buildMode) return;
+    const p = g.player.position;
+    const learnedBlocks = [...this.learned].filter((id) => typeof id === 'number');
+    if (!learnedBlocks.length) return;
+    // 清理远的
+    for (const [key, f] of this.flash) {
+      const [x, y, z] = key.split(',').map(Number);
+      if (Math.abs(x - p.x) > 20 || Math.abs(z - p.z) > 20) {
+        g.renderer.scene.remove(f.sprite); this.flash.delete(key);
+      }
+    }
+    if (this.flash.size >= 3) return;
+    for (let tries = 0; tries < 60 && this.flash.size < 3; tries++) {
+      const x = Math.floor(p.x) + Math.floor((Math.random() - 0.5) * 24);
+      const z = Math.floor(p.z) + Math.floor((Math.random() - 0.5) * 24);
+      for (let y = Math.floor(p.y) + 6; y > Math.floor(p.y) - 8; y--) {
+        const id = g.world.getBlock(x, y, z);
+        if (!learnedBlocks.includes(id)) continue;
+        if (g.world.getBlock(x, y + 1, z)) continue; // 只挑露在外面的
+        const key = x + ',' + y + ',' + z;
+        if (this.flash.has(key)) break;
+        const c = document.createElement('canvas'); c.width = c.height = 64;
+        const ctx = c.getContext('2d');
+        ctx.font = '52px serif'; ctx.textAlign = 'center'; ctx.fillText('✨', 32, 50);
+        const spr = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+        spr.position.set(x + 0.5, y + 1.15, z + 0.5);
+        spr.scale.set(0.9, 0.9, 1);
+        g.renderer.scene.add(spr);
+        this.flash.set(key, { id, sprite: spr, double: false });
+        break;
+      }
+    }
+  }
+  pulseFlash() {
+    const playing = this.game.state === 'playing';
+    this.questBar.hidden = !playing;
+    this.modeBtn.hidden = !playing;
+    if (!playing) { this.buildPanel.hidden = true; this.flashBtn.hidden = true; }
+    else if (this.buildMode) this.buildPanel.hidden = false;
+    const t = performance.now() / 300;
+    for (const f of this.flash.values()) {
+      const s = 0.85 + Math.sin(t) * 0.22;
+      f.sprite.scale.set(s, s, 1);
+    }
+    // 瞄准闪光方块时显示读词按钮
+    const tb = this.game.targetBlock;
+    const key = tb ? tb.x + ',' + tb.y + ',' + tb.z : null;
+    const f = key && this.flash.get(key);
+    this.flashBtn.hidden = !(f && !f.double && !this.isOpen);
+    this.flashTarget = f ? key : null;
+  }
+  readFlash() {
+    const key = this.flashTarget;
+    const f = key && this.flash.get(key);
+    if (!f) return;
+    const word = wordOf(f.id);
+    this.open({
+      word, blockId: f.id, title: '✨ 读对它，挖的时候双倍掉落！',
+      onPass: (withStar) => {
+        if (withStar) {
+          f.double = true;
+          this.game.ui.toast('✨ 双倍准备好啦，快挖它！');
+        } else this.game.ui.toast('没读对也没关系，照样能挖，就是没有双倍');
+      },
+      onClose: null,
+    });
+  }
+  flashDropBonus(x, y, z) {
+    const key = x + ',' + y + ',' + z;
+    const f = this.flash.get(key);
+    if (!f) return 0;
+    this.game.renderer.scene.remove(f.sprite);
+    this.flash.delete(key);
+    return f.double ? 1 : 0;
+  }
+  // ===== 建造模式 + 调色板读词解锁 =====
+  toggleBuildMode() {
+    this.buildMode = !this.buildMode;
+    this.modeBtn.textContent = this.buildMode ? '⛏ 采集模式' : '🏠 建造模式';
+    this.buildPanel.hidden = !this.buildMode;
+    if (this.buildMode) this.renderPalette();
+    this.game.ui.toast(this.buildMode
+      ? '建造模式：方块无限，读对单词解锁调色板' : '采集模式：挖方块收集材料');
+  }
+  paletteIds() {
+    return [BLOCKS.GRASS, BLOCKS.DIRT, BLOCKS.STONE, BLOCKS.COBBLESTONE, BLOCKS.SAND,
+      BLOCKS.OAK_LOG, BLOCKS.WOOD_PLANKS, BLOCKS.LEAVES, BLOCKS.GLASS, BLOCKS.BRICKS,
+      BLOCKS.CRAFTING_TABLE, BLOCKS.FURNACE, BLOCKS.TORCH, BLOCKS.FLOWER_RED,
+      BLOCKS.FLOWER_YELLOW, BLOCKS.GRAVEL];
+  }
+  renderPalette() {
+    const bp = this.blueprint;
+    let html = '<div class="bp-title">🎨 调色板（读对单词解锁，方块无限）</div><div class="palette">';
+    for (const id of this.paletteIds()) {
+      const w = wordOf(id);
+      const unlocked = this.buildUnlocked.has(id) || this.learned.has(id);
+      html += '<button class="pal-item' + (unlocked ? '' : ' locked') + '" data-pal="' + id + '">' +
+        '<img alt="" src="' + iconFor(id) + '">' +
+        '<span>' + (unlocked ? w.en : '🔒 ' + w.en) + '</span><small>' + w.cn + '</small></button>';
+    }
+    html += '</div>';
+    html += bp
+      ? '<button class="glass bp-btn" id="bpStop">停下蓝图</button>'
+      : '<button class="glass bp-btn" id="bpStart">🏡 小木屋蓝图</button>';
+    if (this.houseName) html += '<div class="bp-title">🏠 ' + this.houseName + '</div>';
+    this.buildPanel.innerHTML = html;
+    this.buildPanel.querySelectorAll('[data-pal]').forEach((el) => {
+      el.onclick = () => this.pickPalette(Number(el.dataset.pal));
+    });
+    const start = this.buildPanel.querySelector('#bpStart');
+    if (start) start.onclick = () => this.startBlueprint();
+    const stop = this.buildPanel.querySelector('#bpStop');
+    if (stop) stop.onclick = () => { this.blueprint = null; this.bpBar.hidden = true; this.renderPalette(); };
+  }
+  pickPalette(id) {
+    const unlocked = this.buildUnlocked.has(id) || this.learned.has(id);
+    const give = () => {
+      const p = this.game.player;
+      p.inventory.slots[p.selectedSlot] = { id, count: 64 };
+      this.game.ui.updateHotbar();
+      this.game.ui.toast(itemLabel(id) + ' 拿好啦，点右键放方块');
+    };
+    if (unlocked) { give(); return; }
+    const word = wordOf(id);
+    this.open({
+      word, blockId: id, title: '🔒 读对单词，解锁这个方块',
+      onPass: (withStar) => {
+        this.buildUnlocked.add(id); this.learned.add(id);
+        if (withStar) { this.stars++; this.starBurst(); }
+        this.save(); this.updateStars();
+        try { localStorage.setItem('kidsEnglish3d.build',
+          JSON.stringify([...this.buildUnlocked])); } catch (e) {}
+        this.renderPalette(); give();
+      },
+      onClose: null,
+    });
+  }
+  // ===== 小木屋蓝图 =====
+  startBlueprint() {
+    this.blueprint = {
+      step: 0, placed: 0,
+      steps: [
+        { cn: '铺地板', en: 'floor', say: 'I build the floor.', need: 12 },
+        { cn: '砌墙', en: 'wall', say: 'I build the wall.', need: 20 },
+        { cn: '装门', en: 'door', say: 'I make the door.', need: 2 },
+        { cn: '盖屋顶', en: 'roof', say: 'I build the roof.', need: 12 },
+      ],
+    };
+    this.renderPalette();
+    this.blueprintStepCard();
+  }
+  blueprintStepCard() {
+    const bp = this.blueprint, st = bp.steps[bp.step];
+    bp.placed = 0;
+    this.updateBpBar();
+    this.open({
+      word: { en: st.say, cn: st.cn + '（' + st.en + '）', ex: '读对这句话，开始这一步' },
+      blockId: BLOCKS.WOOD_PLANKS,
+      title: '🏡 小木屋蓝图 第' + (bp.step + 1) + '步：' + st.cn,
+      onPass: (withStar) => {
+        if (withStar) { this.stars++; this.save(); this.updateStars(); }
+        this.game.ui.toast('开始' + st.cn + '：放 ' + st.need + ' 块方块');
+      },
+      onClose: null,
+    });
+  }
+  updateBpBar() {
+    const bp = this.blueprint;
+    if (!bp) { this.bpBar.hidden = true; return; }
+    const st = bp.steps[bp.step];
+    this.bpBar.hidden = false;
+    this.bpBar.innerHTML = '🏡 蓝图：<b>' + st.cn + '</b> <span>' + st.en + '</span> ' +
+      bp.placed + '/' + st.need + ' 块';
+  }
+  onPlaced() {
+    const bp = this.blueprint;
+    if (!bp || !this.buildMode) return;
+    bp.placed++;
+    const st = bp.steps[bp.step];
+    if (bp.placed >= st.need) {
+      bp.step++;
+      this.stars++; this.save(); this.updateStars(); this.starBurst();
+      if (bp.step >= bp.steps.length) {
+        this.blueprint = null; this.bpBar.hidden = true;
+        this.game.ui.toast('🎉 小木屋盖完啦！给它起个英文名字吧');
+        this.renderPalette();
+        setTimeout(() => this.namingPanel(), 700);
+        return;
+      }
+      this.blueprintStepCard();
+      return;
+    }
+    this.updateBpBar();
+  }
+  // ===== 英文命名挂牌 =====
+  namingPanel() {
+    const learnedWords = new Set(['my', 'little', 'big', 'happy', 'sunny', 'house', 'home']);
+    for (const id of this.learned) {
+      const w = wordOf(id);
+      if (w) w.en.split(' ').forEach((x) => learnedWords.add(x));
+    }
+    const chips = [...learnedWords].slice(0, 28);
+    const chosen = [];
+    const el = document.createElement('div');
+    el.id = 'namePanel';
+    const render = () => {
+      el.innerHTML =
+        '<div class="bp-title">🏠 给小木屋起英文名字（点词块拼，最多4个词）</div>' +
+        '<div id="nameShow">' + (chosen.join(' ') || '…') + '</div>' +
+        '<div class="chips">' + chips.map((c) =>
+          '<button class="chip" data-chip="' + c + '">' + c + '</button>').join('') + '</div>' +
+        '<div id="wcBtns"><button id="nameUndo">删一个</button>' +
+        '<button id="nameDone">✅ 拼好了，读出来挂牌</button></div>';
+      el.querySelectorAll('[data-chip]').forEach((b) => {
+        b.onclick = () => {
+          if (chosen.length < 4) { chosen.push(b.dataset.chip); speak(b.dataset.chip); render(); }
+        };
+      });
+      el.querySelector('#nameUndo').onclick = () => { chosen.pop(); render(); };
+      el.querySelector('#nameDone').onclick = () => {
+        if (!chosen.length) return;
+        const name = chosen.join(' ');
+        el.remove();
+        this.open({
+          word: { en: name, cn: '大声读出小木屋的名字', ex: '读对了就挂牌！' },
+          blockId: BLOCKS.WOOD_PLANKS, title: '🏠 读对名字，才能挂牌',
+          onPass: (withStar) => {
+            this.houseName = name;
+            try { localStorage.setItem('kidsEnglish3d.houseName', name); } catch (e) {}
+            if (withStar) { this.stars++; this.save(); this.updateStars(); }
+            this.starBurst();
+            this.game.ui.toast('🏠 挂牌成功：' + name);
+            speak(name);
+            this.renderPalette();
+          },
+          onClose: () => this.namingPanel(),
+        });
+      };
+    };
+    render();
+    document.body.append(el);
+  }
+  showNeedTool(cn, en) {
+    let el = document.querySelector('#needTool');
+    if (!el) { el = document.createElement('div'); el.id = 'needTool'; document.body.append(el); }
+    el.innerHTML = '<div class="need-cn">' + cn + '</div><div class="need-en">' + en + '</div>';
+    el.hidden = false;
+    clearTimeout(this.needTimer);
+    this.needTimer = setTimeout(() => (el.hidden = true), 2400);
+    speak(en);
+  }
+  showMineProgress(ratio) {
+    let el = document.querySelector('#mineBar');
+    if (!el) { el = document.createElement('div'); el.id = 'mineBar';
+      el.innerHTML = '<i></i>'; document.body.append(el); }
+    el.hidden = !ratio || ratio >= 1;
+    el.firstChild.style.width = Math.round((ratio || 0) * 100) + '%';
+  }
   // 图鉴界面 HTML（解锁亮着带发音，没解锁灰着打问号）
   collectionHTML() {
-    const ids = Object.keys(WORDS).map(Number);
+    const ids = Object.keys(WORDS).map((k) => (isNaN(Number(k)) ? k : Number(k)));
     const got = ids.filter((id) => this.learned.has(id)).length;
     let html = '<p class="big-note">⭐ 星星 ' + this.stars + ' 颗 · 已解锁 ' + got + ' / ' + ids.length + '</p><div class="collection">';
     for (const id of ids) {
       const w = WORDS[id];
       if (this.learned.has(id)) {
         let icon = '';
-        try { icon = textureGenerator.icon(id); } catch (e) {}
+        try { icon = iconFor(id); } catch (e) {}
         html += '<div class="col-item"><img alt="" src="' + icon + '">' +
           '<div class="col-en">' + w.en + '</div><div class="col-cn">' + w.cn + '</div>' +
           '<button class="glass col-speak" data-speak="' + w.en + '">🔊</button></div>';
