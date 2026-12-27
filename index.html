@@ -37,10 +37,10 @@
       <div class="menu">
         <h1><img src="assets/title.svg" alt="YourCraft" /></h1>
         <div class="stack">
-          <button id="btn-play" class="glass primary" data-action="play" data-icon="play">Play</button>
-          <button class="glass" data-action="settings" data-icon="gear">Settings</button>
-          <button class="glass" data-action="controls" data-icon="pad">Controls</button>
-          <button class="glass" data-action="credits" data-icon="people">Credits</button>
+          <button id="btn-play" class="glass primary" data-action="play" data-icon="play">开始游戏</button>
+          <button class="glass" data-action="settings" data-icon="gear">设置</button>
+          <button class="glass" data-action="controls" data-icon="pad">操作说明</button>
+          <button class="glass" data-action="credits" data-icon="people">制作人员</button>
         </div>
       </div>
       <footer>
@@ -55,23 +55,25 @@
     <div id="hud" hidden>
       <div id="crosshair"></div>
       <div id="status" class="glass"></div>
+      <div id="starCount" class="glass" style="position:absolute;left:14px;top:64px;padding:6px 14px;font-size:19px;font-weight:800">⭐ 0</div>
       <div class="tools">
         <button
           class="glass round"
           data-action="inventory"
           data-icon="bag"
-          aria-label="Inventory"
+          aria-label="背包"
         ></button>
-        <button class="glass round" data-action="pause" data-icon="pause" aria-label="Pause"></button>
+        <button class="glass round" data-action="collection" aria-label="图鉴" style="font-size:22px">📖</button>
+        <button class="glass round" data-action="pause" data-icon="pause" aria-label="暂停"></button>
       </div>
       <div id="hotbar" class="glass"></div>
       <div id="touch">
         <div id="stick" class="glass"><i></i></div>
         <div class="actions">
-          <button class="glass" data-key="mine">Mine</button
-          ><button class="glass" data-key="place">Place</button>
-          <button class="glass" data-key="ShiftLeft" data-icon="down" aria-label="Descend"></button
-          ><button class="glass" data-key="Space" data-icon="up" aria-label="Jump or ascend"></button>
+          <button class="glass" data-key="mine">挖</button
+          ><button class="glass" data-key="place">放</button>>
+          <button class="glass" data-key="ShiftLeft" data-icon="down" aria-label="下降"></button
+          ><button class="glass" data-key="Space" data-icon="up" aria-label="跳"></button>
         </div>
       </div>
     </div>
