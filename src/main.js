@@ -5,16 +5,16 @@
 
 import { soundSystem } from './audio/audio.js';
 import { GameCamera } from './camera/camera.js';
-import { InputController } from './controls/controls.js?v=7';
+import { InputController } from './controls/controls.js?v=11';
 import { Physics } from './physics/physics.js';
 import { Player } from './player/player.js';
 import { WorldRenderer } from './render/renderer.js';
 import { SkySystem } from './render/sky.js';
 import { textureGenerator } from './render/textures.js';
-import { UIController } from './ui/ui.js?v=10';
+import { UIController } from './ui/ui.js?v=11';
 import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js';
 import { World } from './world/world.js';
-import { EnglishLayer, itemLabel } from './english/english.js?v=7';
+import { EnglishLayer, itemLabel } from './english/english.js?v=11';
 
 const read = (key, fallback) => {
   try {
@@ -161,7 +161,7 @@ class Game {
     this.lastTime = now;
     const p = this.player,
       pos = p.position;
-    if (this.english?.isOpen) {
+    if (this.english?.isOpen || this.english?.overlayOpen) {
       this.renderer.render();
       this.frame = requestAnimationFrame((t) => this.loop(t));
       return;
