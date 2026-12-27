@@ -28,7 +28,7 @@ export class InputController {
     });
     window.addEventListener('blur', () => {
       this.clear();
-      if (game.state === 'playing' && !game.english?.isOpen && !game.english?.buildMode) game.ui.open('pause');
+      if (game.state === 'playing' && !game.english?.isOpen && !game.english?.overlayOpen && !game.english?.buildMode) game.ui.open('pause');
     });
     document.addEventListener('pointerlockchange', () => {
       if (document.pointerLockElement === canvas) {
@@ -36,7 +36,7 @@ export class InputController {
         else this.locked = true;
       } else if (this.locked) {
         this.locked = false;
-        if (game.state === 'playing' && !game.english?.isOpen && !game.english?.buildMode) game.ui.open('pause');
+        if (game.state === 'playing' && !game.english?.isOpen && !game.english?.overlayOpen && !game.english?.buildMode) game.ui.open('pause');
       }
     });
     document.addEventListener('mousemove', (e) => {
