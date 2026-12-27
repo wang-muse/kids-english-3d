@@ -358,8 +358,9 @@ export class EnglishLayer {
     const playing = this.game.state === 'playing';
     this.questBar.hidden = !playing;
     this.modeBtn.hidden = !playing;
-    if (!playing) { this.buildPanel.hidden = true; this.flashBtn.hidden = true; }
-    else if (this.buildMode) {
+    if (!playing) { this.buildPanel.hidden = true; this.flashBtn.hidden = true; this.bpBar.hidden = true; }
+    else { if (this.blueprint) this.bpBar.hidden = false; }
+    if (playing && this.buildMode) {
       this.buildPanel.hidden = false;
       if (!this.buildPanel.querySelector('[data-pal]')) this.renderPalette();
     }
