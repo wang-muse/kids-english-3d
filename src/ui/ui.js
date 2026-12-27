@@ -195,7 +195,8 @@ export class UIController {
   }
   collection() {
     this.content.innerHTML = this.game.english.collectionHTML() +
-      stack([['close', '返回游戏', true]]);
+      '<button class="glass" id="colClose" style="width:100%;margin-top:14px;font-size:22px;font-weight:900;padding:16px">返回游戏</button>';
+    this.content.querySelector('#colClose').onclick = () => this.game.resume();
   }
 
   worlds() {
