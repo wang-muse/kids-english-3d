@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#14364b" />
+    <title>YourCraft by Wyzuk</title>
+    <meta
+      name="description"
+      content="Explore, mine and build in a living voxel landscape. A browser sandbox by Wyzuk."
+    />
+    <link rel="icon" href="assets/block.svg" />
+    <link rel="preload" as="image" href="assets/valley.webp" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="assets/vendor/three.min.js"></script>
+    <script defer src="assets/vendor/simplex-noise.js"></script>
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body>
+    <canvas id="render-canvas" aria-label="YourCraft world"></canvas>
+    <main id="home">
+      <div id="motes"></div>
+      <nav class="tools">
+        <button
+          class="glass round"
+          data-action="sound"
+          data-icon="sound"
+          aria-label="Mute sound"
+        ></button>
+        <button
+          class="glass round"
+          data-action="screen"
+          data-icon="expand"
+          aria-label="Enter fullscreen"
+        ></button>
+      </nav>
+      <div class="menu">
+        <h1><img src="assets/title.svg" alt="YourCraft" /></h1>
+        <div class="stack">
+          <button id="btn-play" class="glass primary" data-action="play" data-icon="play">Play</button>
+          <button class="glass" data-action="settings" data-icon="gear">Settings</button>
+          <button class="glass" data-action="controls" data-icon="pad">Controls</button>
+          <button class="glass" data-action="credits" data-icon="people">Credits</button>
+        </div>
+      </div>
+      <footer>
+        <div class="glass music">
+          <button data-action="music" data-icon="note" aria-label="Play music"></button>
+          <span id="track">Meadowlight</span>
+          <button data-action="skip" data-icon="next" aria-label="Next song"></button>
+        </div>
+        <span class="version">YourCraft v2.0.0</span>
+      </footer>
+    </main>
+    <div id="hud" hidden>
+      <div id="crosshair"></div>
+      <div id="status" class="glass"></div>
+      <div class="tools">
+        <button
+          class="glass round"
+          data-action="inventory"
+          data-icon="bag"
+          aria-label="Inventory"
+        ></button>
+        <button class="glass round" data-action="pause" data-icon="pause" aria-label="Pause"></button>
+      </div>
+      <div id="hotbar" class="glass"></div>
+      <div id="touch">
+        <div id="stick" class="glass"><i></i></div>
+        <div class="actions">
+          <button class="glass" data-key="mine">Mine</button
+          ><button class="glass" data-key="place">Place</button>
+          <button class="glass" data-key="ShiftLeft" data-icon="down" aria-label="Descend"></button
+          ><button class="glass" data-key="Space" data-icon="up" aria-label="Jump or ascend"></button>
+        </div>
+      </div>
+    </div>
+    <dialog class="glass" id="panel" aria-labelledby="heading">
+      <header>
+        <h2 id="heading"></h2>
+        <button class="round" data-action="close" data-icon="close" aria-label="Close"></button>
+      </header>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  
+    <div id="fps" style="position:fixed;left:10px;bottom:10px;z-index:9999;background:rgba(0,0,0,.55);color:#b6ff9e;font:700 15px monospace;padding:4px 10px;border-radius:8px;pointer-events:none">FPS --</div>
+    <button id="micTest" style="position:fixed;right:14px;bottom:64px;z-index:9999;font-size:20px;font-weight:800;padding:14px 20px;border-radius:999px;border:3px solid #2b7a3d;background:#fff6e3;color:#234d2a;box-shadow:0 4px 14px rgba(0,0,0,.3)">🎤 麦克风测试</button>
+    <div id="micResult" hidden style="position:fixed;left:50%;bottom:140px;transform:translateX(-50%);z-index:9999;background:rgba(20,30,20,.92);color:#fff;font-size:22px;font-weight:700;padding:16px 24px;border-radius:16px;text-align:center;max-width:88vw"></div>
+    <script>
+      // 临时测试件：FPS 显示 + 麦克风跟读识别（验完删除）
+      (function(){
+        var frames=0,last=performance.now(),el=document.getElementById('fps');
+        function tick(now){ frames++; if(now-last>=500){ el.textContent='FPS '+Math.round(frames*1000/(now-last)); frames=0; last=now; } requestAnimationFrame(tick); }
+        requestAnimationFrame(tick);
+        var btn=document.getElementById('micTest'), box=document.getElementById('micResult');
+        function show(t){ box.hidden=false; box.innerHTML=t; }
+        btn.addEventListener('click',function(){
+          var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+          show('听一听，然后大声读：<span style="color:#ffd94d;font-size:30px">tree</span>（树）');
+          try{ var u=new SpeechSynthesisUtterance('tree'); u.lang='en-US'; u.rate=0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+          if(!SR){ show('这个浏览器不支持语音识别<br>请换 Chrome 再试'); return; }
+          setTimeout(function(){
+            var r=new SR(); r.lang='en-US'; r.interimResults=false; r.maxAlternatives=5;
+            show('👂 在听你读…大声读 <span style="color:#ffd94d;font-size:30px">tree</span>');
+            r.onresult=function(e){
+              var alts=[]; for(var i=0;i<e.results[0].length;i++) alts.push(e.results[0][i].transcript);
+              var ok=alts.some(function(a){ return a.toLowerCase().replace(/[^a-z ]/g,' ').split(' ').indexOf('tree')>=0; });
+              show((ok?'✅ 读对啦！':'听到了，再试一次')+'<br>识别结果：'+alts.join(' / '));
+            };
+            r.onerror=function(e){
+              show(e.error==='not-allowed'||e.error==='service-not-allowed'
+                ? '麦克风没打开<br>请允许浏览器使用麦克风'
+                : '没听清（'+e.error+'）<br>点按钮再试一次');
+            };
+            try{ r.start(); }catch(e){ show('识别启动失败，点按钮再试'); }
+          },1100);
+        });
+      })();
+    </script>
+  </body>
+</html>
