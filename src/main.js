@@ -11,7 +11,7 @@ import { Player } from './player/player.js';
 import { WorldRenderer } from './render/renderer.js';
 import { SkySystem } from './render/sky.js';
 import { textureGenerator } from './render/textures.js';
-import { UIController } from './ui/ui.js?v=9';
+import { UIController } from './ui/ui.js?v=10';
 import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js';
 import { World } from './world/world.js';
 import { EnglishLayer, itemLabel } from './english/english.js?v=7';
