@@ -146,6 +146,7 @@ export class UIController {
 
   open(page) {
     const g = this.game;
+    if (page === 'pause' && performance.now() < (g.suppressPauseUntil || 0)) return;
     if (g.state === 'playing') {
       cancelAnimationFrame(g.frame);
       g.controls.clear();
@@ -198,7 +199,9 @@ export class UIController {
       '<button class="glass" id="colClose" style="width:100%;margin-top:14px;font-size:22px;font-weight:900;padding:16px">返回游戏</button>';
     this.content.querySelector('#colClose').onclick = () => {
       const g = this.game;
+      g.suppressPauseUntil = performance.now() + 1500;
       this.panel.close();
+      this.panel.removeAttribute('open');
       g.state = 'playing';
       document.querySelector('#hud').hidden = false;
       g.ui.updateHotbar();
