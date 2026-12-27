@@ -6,10 +6,18 @@
 import { BLOCKS, ITEMS } from '../utils/config.js';
 
 export const RECIPES = [
-  { input: [ [BLOCKS.OAK_LOG] ], output: { id: BLOCKS.WOOD_PLANKS, count: 4 } },
-  { input: [ [BLOCKS.WOOD_PLANKS], [BLOCKS.WOOD_PLANKS] ], output: { id: ITEMS.STICK, count: 4 } },
-  { input: [ [BLOCKS.WOOD_PLANKS, BLOCKS.WOOD_PLANKS], [BLOCKS.WOOD_PLANKS, BLOCKS.WOOD_PLANKS] ], output: { id: BLOCKS.CRAFTING_TABLE, count: 1 } },
-  { input: [ [BLOCKS.COAL_ORE], [BLOCKS.WOOD_PLANKS] ], output: { id: BLOCKS.TORCH, count: 4 } },
+  { input: [[BLOCKS.OAK_LOG]], output: { id: BLOCKS.WOOD_PLANKS, count: 4 } },
+  { input: [[BLOCKS.WOOD_PLANKS], [BLOCKS.WOOD_PLANKS]], output: { id: ITEMS.STICK, count: 4 } },
+  { input: [[BLOCKS.WOOD_PLANKS, BLOCKS.WOOD_PLANKS], [BLOCKS.WOOD_PLANKS, BLOCKS.WOOD_PLANKS]], output: { id: BLOCKS.CRAFTING_TABLE, count: 1 } },
+  { input: [[ITEMS.COAL], [BLOCKS.WOOD_PLANKS]], output: { id: BLOCKS.TORCH, count: 4 } },
+  { input: [[BLOCKS.COBBLESTONE, BLOCKS.COBBLESTONE, BLOCKS.COBBLESTONE], [BLOCKS.COBBLESTONE, null, BLOCKS.COBBLESTONE], [BLOCKS.COBBLESTONE, BLOCKS.COBBLESTONE, BLOCKS.COBBLESTONE]], output: { id: BLOCKS.FURNACE, count: 1 } },
+  { input: [[BLOCKS.WOOD_PLANKS, BLOCKS.WOOD_PLANKS, BLOCKS.WOOD_PLANKS], [null, ITEMS.STICK, null], [null, ITEMS.STICK, null]], output: { id: ITEMS.WOOD_PICKAXE, count: 1 } },
+  { input: [[BLOCKS.COBBLESTONE, BLOCKS.COBBLESTONE, BLOCKS.COBBLESTONE], [null, ITEMS.STICK, null], [null, ITEMS.STICK, null]], output: { id: ITEMS.STONE_PICKAXE, count: 1 } },
+  { input: [[ITEMS.IRON_INGOT, ITEMS.IRON_INGOT, ITEMS.IRON_INGOT], [null, ITEMS.STICK, null], [null, ITEMS.STICK, null]], output: { id: ITEMS.IRON_PICKAXE, count: 1 } },
+  { input: [[ITEMS.GOLD_INGOT, ITEMS.GOLD_INGOT, ITEMS.GOLD_INGOT], [null, ITEMS.STICK, null], [null, ITEMS.STICK, null]], output: { id: ITEMS.GOLD_PICKAXE, count: 1 } },
+  { input: [[ITEMS.DIAMOND, ITEMS.DIAMOND, ITEMS.DIAMOND], [null, ITEMS.STICK, null], [null, ITEMS.STICK, null]], output: { id: ITEMS.DIAMOND_PICKAXE, count: 1 } },
+  { input: [[BLOCKS.COBBLESTONE, BLOCKS.COBBLESTONE], [BLOCKS.COBBLESTONE, ITEMS.STICK], [null, ITEMS.STICK]], output: { id: ITEMS.STONE_AXE, count: 1 } },
+  { input: [[ITEMS.IRON_INGOT, ITEMS.IRON_INGOT], [ITEMS.IRON_INGOT, ITEMS.STICK], [null, ITEMS.STICK]], output: { id: ITEMS.IRON_AXE, count: 1 } },
 ];
 
 export class CraftingSystem {
