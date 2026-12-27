@@ -14,8 +14,6 @@ export class InputController {
       this.keys[e.code] = true;
       if (e.code === 'Escape' || e.code === 'KeyP') return game.ui.open('pause');
       if (e.code === 'KeyE') game.ui.open('inventory');
-      if (e.code === 'KeyC') game.toggleMode();
-      if (e.code === 'KeyF') game.toggleFlight();
       if (e.code === 'Space') this.jump();
       if (/^Digit[1-9]$/.test(e.code)) game.select(+e.code[5] - 1);
       if (e.code === 'KeyQ') game.mineTargetBlock();
@@ -27,7 +25,7 @@ export class InputController {
     });
     window.addEventListener('blur', () => {
       this.clear();
-      if (game.state === 'playing') game.ui.open('pause');
+      if (game.state === 'playing' && !game.english?.isOpen) game.ui.open('pause');
     });
     document.addEventListener('pointerlockchange', () => {
       if (document.pointerLockElement === canvas) {
@@ -35,7 +33,7 @@ export class InputController {
         else this.locked = true;
       } else if (this.locked) {
         this.locked = false;
-        if (game.state === 'playing') game.ui.open('pause');
+        if (game.state === 'playing' && !game.english?.isOpen) game.ui.open('pause');
       }
     });
     document.addEventListener('mousemove', (e) => {
@@ -84,9 +82,7 @@ export class InputController {
     if (key === 'Space') this.jump();
   }
   jump() {
-    const now = performance.now();
-    if (now - this.lastSpace < 380) this.game.toggleFlight();
-    this.lastSpace = now;
+    this.lastSpace = performance.now();
   }
   clear() {
     this.keys = {};
