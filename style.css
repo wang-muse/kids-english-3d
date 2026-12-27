@@ -680,3 +680,12 @@ body:has(dialog[open]) #status{display:none!important}
   gap:12px!important;width:100%!important}
 #panel .col-item{min-width:0}
 @media (max-width:700px){#panel .collection{grid-template-columns:repeat(3,1fr)!important}}
+#panel.collection #content{min-width:min(820px,88vw)!important}
+#panel .collection{grid-template-columns:repeat(4,minmax(150px,1fr))!important;
+  min-width:min(820px,88vw)!important}
+#panel.collection{overflow:auto}
+#panel.collection header{position:sticky;top:0;background:#0d2339;padding:8px 0;z-index:2}
+@media (max-width:700px){
+  #panel.collection #content{min-width:0!important}
+  #panel .collection{grid-template-columns:repeat(3,minmax(96px,1fr))!important;min-width:0!important}
+}
