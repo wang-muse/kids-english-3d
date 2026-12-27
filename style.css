@@ -615,3 +615,45 @@ dialog.inventory {
 .stack button{font-size:23px!important;font-weight:800;padding:16px 20px!important}
 #content .glass{font-size:20px}
 #content .glass small{font-size:15px;opacity:.75}
+
+/* ===== 任务线 / 闪光 / 建造 / 蓝图 / 命名 ===== */
+#questBar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:8000;
+  background:rgba(30,50,30,.88);color:#fff;font-size:21px;font-weight:700;
+  padding:10px 22px;border-radius:999px;white-space:nowrap;max-width:96vw;overflow:hidden}
+#questBar span{color:#ffd94d}
+#flashBtn{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:8500;
+  font-size:22px;font-weight:900;padding:14px 26px;border-radius:999px;cursor:pointer;
+  border:3px solid #e8a91c;background:#fff3c4;color:#7a5200;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#modeBtn{position:fixed;left:14px;top:118px;z-index:8000;font-size:20px;font-weight:900;
+  padding:12px 20px;border-radius:999px;border:3px solid #2b7a3d;background:#fff6e3;
+  color:#234d2a;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#buildPanel{position:fixed;right:12px;top:118px;z-index:8000;width:min(430px,92vw);
+  max-height:72vh;overflow:auto;background:rgba(255,250,238,.96);border:3px solid #c9a05e;
+  border-radius:20px;padding:14px;color:#3a2a1a}
+.bp-title{font-size:20px;font-weight:900;margin:6px 0 10px}
+.palette{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pal-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;
+  border:2px solid #d8c49a;border-radius:12px;background:#fff;cursor:pointer;
+  font-size:14px;font-weight:800;color:#3a2a1a}
+.pal-item img{width:44px;height:44px;image-rendering:pixelated}
+.pal-item small{font-size:12px;color:#7a5c38}
+.pal-item.locked{opacity:.55;filter:grayscale(.6)}
+.bp-btn{width:100%;margin-top:12px;font-size:21px!important;font-weight:900;padding:14px!important;cursor:pointer}
+#bpBar{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8000;
+  background:rgba(90,60,20,.9);color:#fff;font-size:20px;font-weight:700;
+  padding:8px 20px;border-radius:999px;white-space:nowrap}
+#bpBar span{color:#ffd94d}
+#namePanel{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9200;
+  width:min(720px,95vw);background:rgba(255,250,238,.98);border:4px solid #e8a91c;
+  border-radius:24px;padding:16px 22px;color:#3a2a1a;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+#nameShow{font-size:38px;font-weight:900;text-align:center;min-height:52px;color:#2b7a3d}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.chip{font-size:20px;font-weight:800;padding:9px 16px;border-radius:999px;cursor:pointer;
+  border:2px solid #c9a05e;background:#fff}
+#needTool{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:8800;
+  background:rgba(40,26,10,.92);border-radius:22px;padding:22px 44px;text-align:center;pointer-events:none}
+.need-cn{font-size:52px;font-weight:900;color:#fff}
+.need-en{font-size:34px;font-weight:800;color:#ffd94d}
+#mineBar{position:fixed;left:50%;top:56%;transform:translateX(-50%);z-index:8800;
+  width:220px;height:16px;background:rgba(0,0,0,.45);border-radius:999px;overflow:hidden}
+#mineBar i{display:block;height:100%;background:#ffd94d;border-radius:999px}
