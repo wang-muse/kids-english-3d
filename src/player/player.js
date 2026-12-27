@@ -19,8 +19,8 @@ export class Player {
     this.inWater = false;
     this.inLava = false;
 
-    // Start grounded, with optional creative flight.
-    this.isCreative = true;
+    // 采集模式（游戏里不存在创造模式）
+    this.isCreative = false;
     this.isFlying = false;
 
     this.health = 20;
