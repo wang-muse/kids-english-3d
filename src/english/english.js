@@ -588,6 +588,32 @@ export class EnglishLayer {
     el.hidden = !ratio || ratio >= 1;
     el.firstChild.style.width = Math.round((ratio || 0) * 100) + '%';
   }
+  showCollection() {
+    let el = document.querySelector('#collectionPanel');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'collectionPanel';
+      document.body.append(el);
+    }
+    el.innerHTML =
+      '<div class="col-head"><h2>📖 图鉴</h2>' +
+      '<button id="colX" aria-label="关闭">✕</button></div>' +
+      this.collectionHTML() +
+      '<button id="colBack">返回游戏</button>';
+    el.hidden = false;
+    this.overlayOpen = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    const hide = () => {
+      el.hidden = true;
+      this.overlayOpen = false;
+      this.game.ui.toast('点一下画面，继续玩');
+    };
+    el.querySelector('#colX').onclick = hide;
+    el.querySelector('#colBack').onclick = hide;
+    el.querySelectorAll('[data-speak]').forEach((b) => {
+      b.onclick = () => speak(b.dataset.speak);
+    });
+  }
   // 图鉴界面 HTML（解锁亮着带发音，没解锁灰着打问号）
   collectionHTML() {
     const ids = Object.keys(WORDS).map((k) => (isNaN(Number(k)) ? k : Number(k)));
