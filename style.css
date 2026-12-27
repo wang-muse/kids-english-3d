@@ -699,3 +699,19 @@ body:has(dialog[open]) #status{display:none!important}
 #panel[open]{display:flex!important;flex-direction:column!important}
 #panel header{width:100%}
 #panel #content{flex:1;width:100%!important}
+
+#collectionPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9100;
+  width:min(920px,96vw);max-height:92dvh;overflow:auto;background:rgba(13,35,57,.97);
+  border:2px solid #ffffff69;border-radius:28px;padding:20px 24px 24px;color:#fff}
+#collectionPanel[hidden]{display:none!important}
+.col-head{display:flex;justify-content:space-between;align-items:center}
+.col-head h2{font-size:30px}
+#colX{width:44px;height:44px;border-radius:50%;background:#ffffff21;font-size:20px;color:#fff}
+#colBack{width:100%;margin-top:16px;font-size:23px;font-weight:900;padding:16px;
+  border-radius:16px;background:#c4ff8d;color:#173715;cursor:pointer}
+body:has(#collectionPanel:not([hidden])) #questBar,
+body:has(#collectionPanel:not([hidden])) #bpBar,
+body:has(#collectionPanel:not([hidden])) #modeBtn,
+body:has(#collectionPanel:not([hidden])) #buildPanel{display:none!important}
+#collectionPanel .collection{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}
+@media (max-width:700px){#collectionPanel .collection{grid-template-columns:repeat(3,1fr)}}
