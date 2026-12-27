@@ -657,3 +657,6 @@ dialog.inventory {
 #mineBar{position:fixed;left:50%;top:56%;transform:translateX(-50%);z-index:8800;
   width:220px;height:16px;background:rgba(0,0,0,.45);border-radius:999px;overflow:hidden}
 #mineBar i{display:block;height:100%;background:#ffd94d;border-radius:999px}
+
+#panel.collection{width:min(880px,95vw)}
+#panel.inventory{width:min(760px,95vw)}
