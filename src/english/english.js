@@ -359,7 +359,10 @@ export class EnglishLayer {
     this.questBar.hidden = !playing;
     this.modeBtn.hidden = !playing;
     if (!playing) { this.buildPanel.hidden = true; this.flashBtn.hidden = true; }
-    else if (this.buildMode) this.buildPanel.hidden = false;
+    else if (this.buildMode) {
+      this.buildPanel.hidden = false;
+      if (!this.buildPanel.querySelector('[data-pal]')) this.renderPalette();
+    }
     const t = performance.now() / 300;
     for (const f of this.flash.values()) {
       const s = 0.85 + Math.sin(t) * 0.22;
@@ -418,10 +421,12 @@ export class EnglishLayer {
     const bp = this.blueprint;
     let html = '<div class="bp-title">🎨 调色板（读对单词解锁，方块无限）</div><div class="palette">';
     for (const id of this.paletteIds()) {
-      const w = wordOf(id);
+      const w = wordOf(id) || { en: 'block', cn: '方块' };
       const unlocked = this.buildUnlocked.has(id) || this.learned.has(id);
+      let icon = '';
+      try { icon = iconFor(id); } catch (e) {}
       html += '<button class="pal-item' + (unlocked ? '' : ' locked') + '" data-pal="' + id + '">' +
-        '<img alt="" src="' + iconFor(id) + '">' +
+        (icon ? '<img alt="" src="' + icon + '">' : '') +
         '<span>' + (unlocked ? w.en : '🔒 ' + w.en) + '</span><small>' + w.cn + '</small></button>';
     }
     html += '</div>';
