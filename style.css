@@ -695,3 +695,7 @@ body:has(dialog[open]) #status{display:none!important}
 #panel.collection #content{min-width:0!important;width:100%!important;margin:0!important}
 #panel .collection{grid-template-columns:repeat(4,1fr)!important;min-width:0!important;width:100%!important}
 @media (max-width:700px){#panel .collection{grid-template-columns:repeat(3,1fr)!important}}
+
+#panel[open]{display:flex!important;flex-direction:column!important}
+#panel header{width:100%}
+#panel #content{flex:1;width:100%!important}
