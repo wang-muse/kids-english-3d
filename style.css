@@ -660,3 +660,8 @@ dialog.inventory {
 
 #panel.collection{width:min(880px,95vw)}
 #panel.inventory{width:min(760px,95vw)}
+
+#panel #content{display:block;width:100%;box-sizing:border-box}
+.collection{width:100%}
+#buildPanel{display:block}
+#buildPanel[hidden]{display:none!important}
