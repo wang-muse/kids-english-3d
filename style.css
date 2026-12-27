@@ -665,3 +665,18 @@ dialog.inventory {
 .collection{width:100%}
 #buildPanel{display:block}
 #buildPanel[hidden]{display:none!important}
+
+/* 菜单不许堆叠：弹窗打开时藏起所有 HUD 条 */
+body:has(dialog[open]) #questBar,
+body:has(dialog[open]) #bpBar,
+body:has(dialog[open]) #modeBtn,
+body:has(dialog[open]) #buildPanel,
+body:has(dialog[open]) #flashBtn,
+body:has(dialog[open]) #starCount,
+body:has(dialog[open]) #status{display:none!important}
+#panel.collection{width:min(920px,96vw)!important}
+#panel.collection #content{width:100%!important;display:block!important}
+#panel .collection{display:grid!important;grid-template-columns:repeat(4,1fr)!important;
+  gap:12px!important;width:100%!important}
+#panel .col-item{min-width:0}
+@media (max-width:700px){#panel .collection{grid-template-columns:repeat(3,1fr)!important}}
