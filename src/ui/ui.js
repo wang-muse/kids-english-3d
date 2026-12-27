@@ -4,7 +4,8 @@ import { icon } from './icons.js';
 import { BLOCK_DATA } from '../utils/config.js';
 import { textureGenerator } from '../render/textures.js';
 import { RECIPES } from '../crafting/crafting.js';
-import { itemLabel, speak, wordOf } from '../english/english.js';
+import { iconFor, itemLabel, speak, wordOf } from '../english/english.js';
+import { BLOCKS, ITEMS } from '../utils/config.js';
 
 const $ = (s) => document.querySelector(s);
 const button = (name, label, primary = false) =>
@@ -311,10 +312,54 @@ export class UIController {
     if (item)
       el.innerHTML =
         '<img alt="" draggable="false" src="' +
-        textureGenerator.icon(item.id) +
+        iconFor(item.id) +
         '">' +
         (numbered ? '<small>' + item.count + '</small>' : '');
     return el;
+  }
+  furnace(x, y, z) {
+    const g = this.game, inv = g.player.inventory;
+    const count = (id) => inv.slots.reduce((n, it) => n + (it?.id === id ? it.count : 0), 0);
+    const consume = (id) => inv.removeItem(inv.slots.findIndex((it) => it?.id === id));
+    if (g.state === 'playing') { cancelAnimationFrame(g.frame); g.controls.clear(); g.save(); }
+    g.state = 'inventory';
+    if (document.pointerLockElement) document.exitPointerLock();
+    document.querySelector('#hud').hidden = true;
+    document.querySelector('#heading').textContent = '🔥 熔炉 furnace';
+    this.panel.className = 'glass inventory';
+    const row = (oreId, ingotId) => {
+      const can = count(oreId) > 0 && count(ITEMS.COAL) > 0;
+      return '<button class="glass" data-smelt="' + ingotId + '"' + (can ? '' : ' disabled') + '>' +
+        '熔炼 <b>' + wordOf(ingotId).en + '</b> <small>' + wordOf(ingotId).cn + '</small>' +
+        ' · 需要 1 ' + itemLabel(oreId) + '（有' + count(oreId) + '）+ 1 coal 煤（有' +
+        count(ITEMS.COAL) + '）</button>';
+    };
+    this.content.innerHTML =
+      '<p class="big-note">放矿石和煤，点熔炼，读对英文出锭。不算燃料，不用等！</p>' +
+      row(BLOCKS.IRON_ORE, ITEMS.IRON_INGOT) + row(BLOCKS.GOLD_ORE, ITEMS.GOLD_INGOT) +
+      '<button class="glass" id="furnaceTake">收回熔炉</button>' +
+      stack([['close', '返回游戏', true]]);
+    this.content.querySelectorAll('[data-smelt]').forEach((el) => {
+      el.onclick = () => {
+        const ingotId = el.dataset.smelt;
+        const oreId = ingotId === ITEMS.IRON_INGOT ? BLOCKS.IRON_ORE : BLOCKS.GOLD_ORE;
+        this.panel.close();
+        g.english.gateCraft(ingotId, () => {
+          consume(oreId); consume(ITEMS.COAL);
+          inv.addItem(ingotId, 1);
+          g.english.questEvent('smelt:' + ingotId);
+          g.ui.updateHotbar();
+          this.furnace(x, y, z);
+        }, () => this.furnace(x, y, z));
+      };
+    });
+    this.content.querySelector('#furnaceTake').onclick = () => {
+      g.world.setBlock(x, y, z, BLOCKS.AIR);
+      inv.addItem(BLOCKS.FURNACE, 1);
+      g.ui.updateHotbar();
+      this.close();
+    };
+    if (!this.panel.open) this.panel.showModal();
   }
   inventory() {
     const p = this.game.player,
@@ -341,7 +386,7 @@ export class UIController {
       grid.append(el);
     });
     {
-      for (const recipe of RECIPES.filter((r) => typeof r.output.id === 'number')) {
+      for (const recipe of RECIPES) {
         const inputs = recipe.input.flat();
         const needs = [...new Set(inputs)].map((id) => ({
           id,
@@ -355,7 +400,7 @@ export class UIController {
           '合成 <b>' + (w ? w.en : BLOCK_DATA[recipe.output.id].name) + '</b> ' +
           '<small>' + (w ? w.cn : '') + '</small> ×' + recipe.output.count +
           ' · 需要 ' +
-          needs.map((n) => n.count + ' ' + itemLabel(n.id)).join(' + ');
+          needs.map((n) => n.count + ' ' + itemLabel(n.id) + '（有' + n.available + '）').join(' + ');
         el.disabled = needs.some((n) => n.available < n.count);
         el.onclick = () => {
           const doCraft = () => {
@@ -363,6 +408,7 @@ export class UIController {
             for (const ingredient of inputs)
               inv.removeItem(inv.slots.findIndex((it) => it?.id === ingredient));
             if (inv.addItem(recipe.output.id, recipe.output.count)) inv.slots = before;
+            this.game.english.questEvent('craft:' + recipe.output.id);
             this.game.ui.open('inventory');
           };
           this.panel.close();
