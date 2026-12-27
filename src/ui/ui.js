@@ -196,7 +196,16 @@ export class UIController {
   collection() {
     this.content.innerHTML = this.game.english.collectionHTML() +
       '<button class="glass" id="colClose" style="width:100%;margin-top:14px;font-size:22px;font-weight:900;padding:16px">返回游戏</button>';
-    this.content.querySelector('#colClose').onclick = () => this.game.resume();
+    this.content.querySelector('#colClose').onclick = () => {
+      const g = this.game;
+      this.panel.close();
+      g.state = 'playing';
+      document.querySelector('#hud').hidden = false;
+      g.ui.updateHotbar();
+      g.lastTime = performance.now();
+      g.loop(g.lastTime);
+      g.ui.toast('点一下画面，继续玩');
+    };
   }
 
   worlds() {
