@@ -12,7 +12,7 @@ import { WorldRenderer } from './render/renderer.js';
 import { SkySystem } from './render/sky.js';
 import { textureGenerator } from './render/textures.js';
 import { UIController } from './ui/ui.js';
-import { BLOCK_DATA, BLOCKS, CONFIG } from './utils/config.js';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js';
 import { World } from './world/world.js';
 import { EnglishLayer, itemLabel } from './english/english.js';
 
@@ -263,32 +263,57 @@ class Game {
   }
 
   mineTargetBlock() {
-    if (!this.targetBlock) return;
+    if (!this.targetBlock || this.english.isOpen) return;
     const now = performance.now();
     if (now - this.lastMineTime < this.actionCooldownMs) return;
     this.lastMineTime = now;
-
-    const x = this.targetBlock.x;
-    const y = this.targetBlock.y;
-    const z = this.targetBlock.z;
-
+    const x = this.targetBlock.x, y = this.targetBlock.y, z = this.targetBlock.z;
     const blockId = this.world.getBlock(x, y, z);
     const data = BLOCK_DATA[blockId];
-
     if (!y || !blockId || !data || data.hardness < 0) return;
-
-    this.renderer.spawnBlockBreakParticles(x, y, z, blockId);
+    // 点熔炉打开熔炼（建造模式下可挖掉）
+    if (blockId === BLOCKS.FURNACE && !this.english.buildMode) {
+      this.ui.furnace(x, y, z);
+      return;
+    }
+    // 工具等级：徒手土木沙，木镐石头煤，石镐铁，铁镐金钻
+    const reqTier = { [BLOCKS.STONE]: 1, [BLOCKS.COBBLESTONE]: 1, [BLOCKS.COAL_ORE]: 1,
+      [BLOCKS.BRICKS]: 1, [BLOCKS.FURNACE]: 1, [BLOCKS.IRON_ORE]: 2,
+      [BLOCKS.GOLD_ORE]: 3, [BLOCKS.DIAMOND_ORE]: 3 }[blockId] || 0;
+    const held = this.player.inventory.getSlot(this.player.selectedSlot);
+    const heldData = held ? ITEM_DATA[held.id] : null;
+    const pickTier = heldData?.toolType === 'pickaxe' ? heldData.tier : 0;
+    if (reqTier && pickTier < reqTier && !this.english.buildMode) {
+      const need = ['', 'wood pickaxe', 'stone pickaxe', 'iron pickaxe'][reqTier];
+      const needCn = ['', '需要木镐', '需要石镐', '需要铁镐'][reqTier];
+      this.english.showNeedTool(needCn, need);
+      return;
+    }
+    // 硬度：要敲几下
+    const speed = heldData && data.tool && heldData.toolType === data.tool
+      ? heldData.speed / 2 : 1;
+    const hits = this.english.buildMode ? 1
+      : Math.max(1, Math.round((data.hardness * 1.4) / speed));
+    const key = x + ',' + y + ',' + z;
+    if (this.mineKey !== key) { this.mineKey = key; this.mineHits = 0; }
+    this.mineHits++;
     soundSystem.playMine(blockId);
-
+    this.english.showMineProgress(this.mineHits / hits);
+    if (this.mineHits < hits) return;
+    this.mineKey = null; this.mineHits = 0;
+    this.english.showMineProgress(0);
+    this.renderer.spawnBlockBreakParticles(x, y, z, blockId);
     this.world.setBlock(x, y, z, BLOCKS.AIR);
     const above = this.world.getBlock(x, y + 1, z);
     if (BLOCK_DATA[above].plant) this.world.setBlock(x, y + 1, z, BLOCKS.AIR);
     this.targetBlock = null;
-
-    if (data.drop) {
-      this.player.inventory.addItem(data.drop, 1);
+    if (!this.english.buildMode && data.drop) {
+      const bonus = this.english.flashDropBonus(x, y, z);
+      this.player.inventory.addItem(data.drop, 1 + bonus);
+      if (bonus) this.ui.toast('✨ 双倍掉落！');
       this.ui.updateHotbar();
-    }
+    } else this.english.flashDropBonus(x, y, z);
+    this.english.questEvent('mine:' + blockId);
     this.english.onMined(blockId);
   }
 
@@ -334,10 +359,11 @@ class Game {
     this.targetBlock = null;
     soundSystem.playPlace();
 
-    {
+    if (!this.english.buildMode) {
       this.player.inventory.removeItem(this.player.selectedSlot, 1);
       this.ui.updateHotbar();
     }
+    this.english.onPlaced();
   }
 }
 
