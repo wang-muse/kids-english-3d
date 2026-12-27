@@ -387,7 +387,7 @@ export class UIController {
     });
     {
       for (const recipe of RECIPES) {
-        const inputs = recipe.input.flat();
+        const inputs = recipe.input.flat().filter((id) => id !== null && id !== undefined);
         const needs = [...new Set(inputs)].map((id) => ({
           id,
           count: inputs.filter((input) => input === id).length,
