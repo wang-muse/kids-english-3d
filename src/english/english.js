@@ -4,7 +4,7 @@
  */
 import { BLOCKS, ITEMS } from '../utils/config.js';
 import { TOOL_ICONS } from './toolIcons.js?v=7';
-import { textureGenerator } from '../render/textures.js?v=16';
+import { textureGenerator } from '../render/textures.js?v=17';
 
 // 词库数据：以后加词只加这里
 export const WORDS = {
@@ -301,7 +301,8 @@ export class EnglishLayer {
       this.questIdx = q.idx || 0; this.questProg = q.prog || 0;
       this.buildUnlocked = new Set(JSON.parse(localStorage.getItem('kidsEnglish3d.build') || '[]'));
       this.houseName = localStorage.getItem('kidsEnglish3d.houseName') || '';
-    } catch (e) { this.questIdx = 0; this.questProg = 0; this.buildUnlocked = new Set(); this.houseName = ''; }
+      this.fed = new Set(JSON.parse(localStorage.getItem('kidsEnglish3d.fed') || '[]'));
+    } catch (e) { this.questIdx = 0; this.questProg = 0; this.buildUnlocked = new Set(); this.houseName = ''; this.fed = new Set(); }
     this.buildMode = false;
     this.flash = new Map(); // "x,y,z" -> {id, sprite, double}
     this.blueprint = null;
@@ -338,7 +339,8 @@ export class EnglishLayer {
     bp.id = 'bpBar'; bp.hidden = true;
     document.body.append(bp); this.bpBar = bp;
     this.updateQuestBar();
-    setInterval(() => this.scanFlash(), 2600);
+    this.checkQuestAuto();
+  setInterval(() => this.scanFlash(), 2600);
     setInterval(() => this.pulseFlash(), 120);
   }
   saveQuest() {
@@ -350,6 +352,16 @@ export class EnglishLayer {
     this.questBar.innerHTML = q
       ? '🎯 任务：<b>' + q.cn + '</b> <span>' + q.en + '</span>（' + this.questProg + '/' + q.need + '）'
       : '🏆 任务全部完成！你太棒了 All quests done!';
+  }
+  checkQuestAuto() {
+    let q = this.quests[this.questIdx];
+    while (q && ((q.ev.startsWith('animal:') && this.learned.has(q.ev.slice(7))) ||
+      (q.ev.startsWith('feed:') && this.fed && this.fed.has(q.ev.slice(5))))) {
+      this.questIdx++; this.questProg = 0;
+      this.stars++; this.save(); this.updateStars();
+      q = this.quests[this.questIdx];
+    }
+    this.saveQuest(); this.updateQuestBar();
   }
   questEvent(ev) {
     const q = this.quests[this.questIdx];
@@ -363,6 +375,7 @@ export class EnglishLayer {
       if (next) speak(next.en);
     }
     this.saveQuest(); this.updateQuestBar();
+  this.checkQuestAuto();
   }
   // ===== 闪光方块 =====
   scanFlash() {
@@ -737,9 +750,12 @@ export class EnglishLayer {
       });
       return;
     }
-    const held = g.player.inventory.getSlot(g.player.selectedSlot);
+    this.questEvent('animal:' + a.kind);
+  const held = g.player.inventory.getSlot(g.player.selectedSlot);
     const food = this.animalFood(a.kind);
     if (held && held.id === food) {
+      this.fed.add(a.kind);
+      try { localStorage.setItem('kidsEnglish3d.fed', JSON.stringify([...this.fed])); } catch (e) {}
       g.player.inventory.removeItem(g.player.selectedSlot);
       g.ui.updateHotbar();
       this.stars++; this.save(); this.updateStars(); this.starBurst();
