@@ -4,7 +4,7 @@
  */
 import { BLOCKS, ITEMS } from '../utils/config.js';
 import { TOOL_ICONS } from './toolIcons.js?v=7';
-import { textureGenerator } from '../render/textures.js?v=14';
+import { textureGenerator } from '../render/textures.js?v=15';
 
 // 词库数据：以后加词只加这里
 export const WORDS = {
@@ -51,6 +51,9 @@ Object.assign(WORDS, {
   [ITEMS.DIAMOND_PICKAXE]: { en: 'diamond pickaxe', cn: '钻石镐', ex: 'A diamond pickaxe is strong.' },
   [ITEMS.STONE_AXE]: { en: 'stone axe', cn: '石斧', ex: 'I cut with a stone axe.' },
   [ITEMS.IRON_AXE]: { en: 'iron axe', cn: '铁斧', ex: 'I cut with an iron axe.' },
+  cow: { en: 'cow', cn: '奶牛', ex: 'The cow says moo.' },
+  pig: { en: 'pig', cn: '小猪', ex: 'The pig is pink.' },
+  chicken: { en: 'chicken', cn: '小鸡', ex: 'The chicken lays eggs.' },
 });
 export const wordOf = (id) => WORDS[id] || null;
 const _iconCache = {};
@@ -73,6 +76,18 @@ export function iconFor(id) {
     x.fillStyle='rgba(255,255,255,.7)'; x.fillRect(22,30,16,4); }
   else if (id === 'diamond') { poly([[18,14],[46,14],[56,28],[32,54],[8,28]],'#54d8e8');
     poly([[18,14],[32,28],[8,28]],'#9beef7'); poly([[46,14],[56,28],[32,28]],'#2fb3c9'); }
+  else if (id === 'cow' || id === 'pig' || id === 'chicken') {
+    const face = id === 'cow' ? '#f5f0e8' : id === 'pig' ? '#f4a7b9' : '#ffffff';
+    x.fillStyle = face; x.fillRect(14, 16, 36, 34);
+    if (id === 'cow') { x.fillStyle = '#5a4632'; x.fillRect(14, 16, 14, 12); x.fillRect(38, 34, 12, 12);
+      x.fillStyle = '#e8dcc8'; x.fillRect(8, 10, 8, 6); x.fillRect(48, 10, 8, 6);
+      x.fillStyle = '#f4b8c4'; x.fillRect(22, 38, 20, 12); }
+    if (id === 'pig') { x.fillStyle = '#e87f9c'; x.fillRect(24, 34, 16, 12);
+      x.fillStyle = '#c65b7d'; x.fillRect(28, 38, 3, 5); x.fillRect(34, 38, 3, 5); }
+    if (id === 'chicken') { x.fillStyle = '#e8322a'; x.fillRect(26, 6, 12, 10);
+      x.fillStyle = '#f2a81d'; poly([[26,36],[38,36],[32,46]], '#f2a81d'); }
+    x.fillStyle = '#222'; x.fillRect(21, 27, 5, 6); x.fillRect(38, 27, 5, 6);
+  }
   return (_iconCache[id] = c.toDataURL());
 }
 export const itemLabel = (id) => {
@@ -274,6 +289,12 @@ export class EnglishLayer {
       { cn: '收3穗小麦', en: 'Pick 3 wheat', ev: 'mine:' + BLOCKS.WHEAT, need: 3 },
       { cn: '掰2根玉米', en: 'Pick 2 corn', ev: 'mine:' + BLOCKS.CORN, need: 2 },
       { cn: '抱1个大南瓜', en: 'Pick a pumpkin', ev: 'mine:' + BLOCKS.PUMPKIN, need: 1 },
+      { cn: '认识奶牛', en: 'Meet a cow', ev: 'animal:cow', need: 1 },
+      { cn: '认识小猪', en: 'Meet a pig', ev: 'animal:pig', need: 1 },
+      { cn: '认识小鸡', en: 'Meet a chicken', ev: 'animal:chicken', need: 1 },
+      { cn: '喂奶牛吃小麦', en: 'Feed the cow', ev: 'feed:cow', need: 1 },
+      { cn: '喂小猪吃胡萝卜', en: 'Feed the pig', ev: 'feed:pig', need: 1 },
+      { cn: '喂小鸡吃玉米', en: 'Feed the chicken', ev: 'feed:chicken', need: 1 },
     ];
     try {
       const q = JSON.parse(localStorage.getItem('kidsEnglish3d.quest') || '{}');
@@ -305,6 +326,11 @@ export class EnglishLayer {
       if (toFarm) speak('Welcome to the farm!');
     };
     document.body.append(farm); this.farmBtn = farm;
+    const ab = document.createElement('button');
+    ab.id = 'animalBtn'; ab.hidden = true;
+    ab.onclick = () => this.talkAnimal();
+    document.body.append(ab); this.animalBtn = ab;
+    this.animals = [];
     const panel = document.createElement('div');
     panel.id = 'buildPanel'; panel.hidden = true;
     document.body.append(panel); this.buildPanel = panel;
@@ -388,6 +414,7 @@ export class EnglishLayer {
       this.buildPanel.hidden = false;
       if (!this.buildPanel.querySelector('[data-pal]')) this.renderPalette();
     }
+    this.tickAnimals();
     const t = performance.now() / 300;
     for (const f of this.flash.values()) {
       const s = 0.85 + Math.sin(t) * 0.22;
@@ -595,6 +622,136 @@ export class EnglishLayer {
     };
     render();
     document.body.append(el);
+  }
+  animalFood(id) {
+    return { cow: BLOCKS.WHEAT, pig: BLOCKS.CARROT, chicken: BLOCKS.CORN }[id];
+  }
+  makeAnimal(kind, x, z) {
+    const g = new THREE.Group();
+    const box = (w, h, d, color, px, py, pz) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshLambertMaterial({ color }));
+      m.position.set(px, py, pz); g.add(m); return m;
+    };
+    const legs = [];
+    if (kind === 'cow') {
+      box(0.9, 0.7, 1.3, 0xf5f0e8, 0, 0.85, 0);
+      box(0.5, 0.5, 0.35, 0x5a4632, 0.25, 1.0, -0.2);
+      box(0.55, 0.55, 0.55, 0xf5f0e8, 0, 1.15, 0.9);
+      box(0.4, 0.3, 0.2, 0xf4b8c4, 0, 1.0, 1.22);
+      box(0.12, 0.12, 0.12, 0xe8dcc8, -0.35, 1.5, 0.85);
+      box(0.12, 0.12, 0.12, 0xe8dcc8, 0.35, 1.5, 0.85);
+      box(0.08, 0.6, 0.08, 0x5a4632, 0, 0.9, -0.72);
+      for (const [lx, lz] of [[-0.3, 0.45], [0.3, 0.45], [-0.3, -0.45], [0.3, -0.45]])
+        legs.push(box(0.2, 0.55, 0.2, 0xe8e0d0, lx, 0.28, lz));
+    } else if (kind === 'pig') {
+      box(0.8, 0.65, 1.1, 0xf4a7b9, 0, 0.65, 0);
+      box(0.55, 0.5, 0.5, 0xf4a7b9, 0, 0.8, 0.75);
+      box(0.34, 0.26, 0.16, 0xe87f9c, 0, 0.72, 1.05);
+      box(0.16, 0.2, 0.08, 0xe87f9c, -0.22, 1.12, 0.7);
+      box(0.16, 0.2, 0.08, 0xe87f9c, 0.22, 1.12, 0.7);
+      for (const [lx, lz] of [[-0.26, 0.36], [0.26, 0.36], [-0.26, -0.36], [0.26, -0.36]])
+        legs.push(box(0.18, 0.36, 0.18, 0xe87f9c, lx, 0.18, lz));
+    } else {
+      box(0.5, 0.5, 0.65, 0xffffff, 0, 0.5, 0);
+      box(0.34, 0.34, 0.34, 0xffffff, 0, 0.88, 0.42);
+      box(0.2, 0.14, 0.22, 0xf2a81d, 0, 0.8, 0.68);
+      box(0.12, 0.18, 0.24, 0xe8322a, 0, 1.14, 0.42);
+      box(0.4, 0.34, 0.14, 0xf0ead8, 0, 0.72, -0.4);
+      for (const lx of [-0.14, 0.14]) legs.push(box(0.08, 0.28, 0.08, 0xf2a81d, lx, 0.14, 0));
+    }
+    g.position.set(x, 25, z);
+    this.game.renderer.scene.add(g);
+    return { kind, group: g, legs, tx: x, tz: z, wait: Math.random() * 3, phase: Math.random() * 6 };
+  }
+  spawnAnimals() {
+    const spots = [['cow', 4, -6], ['cow', -2, 14], ['pig', 6, 2], ['pig', -4, -12],
+      ['chicken', 2, 6], ['chicken', 8, 14], ['chicken', -6, 18]];
+    this.animals = spots.map(([k, x, z]) => this.makeAnimal(k, x, z));
+  }
+  clearAnimals() {
+    for (const a of this.animals) this.game.renderer.scene.remove(a.group);
+    this.animals = [];
+    this.nearAnimal = null;
+    if (this.animalBtn) this.animalBtn.hidden = true;
+  }
+  tickAnimals() {
+    const g = this.game;
+    if (!g.renderer || !g.player) return;
+    if (g.seed !== 'Farm') { if (this.animals.length) this.clearAnimals(); return; }
+    if (!this.animals.length) this.spawnAnimals();
+    const p = g.player.position;
+    let near = null, nearD = 4;
+    for (const a of this.animals) {
+      const pos = a.group.position;
+      const dx = a.tx - pos.x, dz = a.tz - pos.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.4) {
+        a.wait -= 0.12;
+        if (a.wait <= 0) {
+          a.tx = -20 + Math.random() * 40;
+          a.tz = -20 + Math.random() * 40;
+          a.wait = 2 + Math.random() * 4;
+        }
+      } else {
+        const speed = a.kind === 'chicken' ? 0.055 : 0.035;
+        pos.x += (dx / dist) * speed;
+        pos.z += (dz / dist) * speed;
+        a.group.rotation.y = Math.atan2(dx, dz);
+        a.phase += 0.35;
+        a.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(a.phase + (i % 2) * Math.PI) * 0.5));
+      }
+      const d = Math.hypot(pos.x - p.x, pos.z - p.z);
+      if (d < nearD) { nearD = d; near = a; }
+    }
+    this.nearAnimal = near;
+    if (!near || g.state !== 'playing' || this.isOpen) { this.animalBtn.hidden = true; return; }
+    const w = wordOf(near.kind);
+    const held = g.player.inventory.getSlot(g.player.selectedSlot);
+    const food = this.animalFood(near.kind);
+    const foodWord = wordOf(food);
+    this.animalBtn.hidden = false;
+    this.animalBtn.textContent = !this.learned.has(near.kind)
+      ? '👋 这是' + w.cn + '！读一读 ' + w.en
+      : held && held.id === food
+        ? '💛 喂' + w.cn + '吃' + foodWord.cn + ' Feed the ' + w.en
+        : '🐾 ' + w.en + ' ' + w.cn + '（拿' + foodWord.cn + '喂它）';
+  }
+  talkAnimal() {
+    const a = this.nearAnimal;
+    if (!a) return;
+    const w = wordOf(a.kind);
+    const g = this.game;
+    if (!this.learned.has(a.kind)) {
+      this.open({
+        word: w, blockId: a.kind, title: '🐾 新朋友！读一读它的名字',
+        onPass: (withStar) => {
+          this.learned.add(a.kind);
+          if (withStar) { this.stars++; this.starBurst(); }
+          this.save(); this.updateStars();
+          this.questEvent('animal:' + a.kind);
+          g.ui.toast('图鉴解锁：' + w.en + ' ' + w.cn);
+          speak(w.ex);
+        },
+        onClose: null,
+      });
+      return;
+    }
+    const held = g.player.inventory.getSlot(g.player.selectedSlot);
+    const food = this.animalFood(a.kind);
+    if (held && held.id === food) {
+      g.player.inventory.removeItem(g.player.selectedSlot);
+      g.ui.updateHotbar();
+      this.stars++; this.save(); this.updateStars(); this.starBurst();
+      this.questEvent('feed:' + a.kind);
+      g.ui.toast('💛 ' + w.cn + '吃得好香！⭐+1');
+      speak('Yum! Thank you!');
+      a.group.position.y = 25.45;
+      setTimeout(() => (a.group.position.y = 25), 260);
+    } else {
+      speak(w.en + '. ' + w.ex);
+      g.ui.toast(w.en + ' ' + w.cn + '：拿' + wordOf(food).cn + ' ' + wordOf(food).en + ' 喂它');
+    }
   }
   showNeedTool(cn, en) {
     let el = document.querySelector('#needTool');
