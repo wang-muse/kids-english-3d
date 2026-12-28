@@ -73,6 +73,17 @@ class Textures {
     tile(B.BRICKS, 'bf5740', 34, masonry('#e7b99a', 4, 8));
     tile(B.COBBLESTONE, '878389', 45, masonry('#595664', 4, 8));
     tile(B.CRAFTING_TABLE, 'ad6f39', 20, masonry('#592e22', 4, 4));
+    tile(B.FURNACE, '7d7a80', 26, (r) => {
+      masonry('#4c4a52', 4, 8)(r);
+      r('#2b2b30', 4, 6, 8, 6);
+      r('#ff8c2e', 5, 9, 6, 2);
+      r('#ffd23e', 6, 8, 4, 1);
+      r('#17171b', 4, 5, 8, 1);
+    });
+    tile(B.CACTUS, '3e8f3a', 24, (r) => {
+      for (let x = 2; x < 16; x += 4) r('#2c6b29', x, 0, 1, 16);
+      for (let i = 0; i < 18; i++) r('#cfe8b8', (Math.random() * 16) | 0, (Math.random() * 16) | 0);
+    });
     for (const [i, color] of ['#343239', '#eab69c', '#ffdf59', '#49ffef'].entries()) {
       tile(10 + i, '89888b', 28, (r) => {
         for (let j = 0; j < 8; j++) r(color, (Math.random() * 14) | 0, (Math.random() * 14) | 0, 2, 2);
@@ -187,11 +198,11 @@ class Textures {
     if (!this.icons[id]) {
       const c = canvas(64);
       c.imageSmoothingEnabled = false;
-      if (BLOCK_DATA[id].plant || id === B.TORCH) c.drawImage(this.tiles[id], 0, 0, 64, 64);
+      if (BLOCK_DATA[id]?.plant || id === B.TORCH) c.drawImage(this.tiles[id] || this.tiles[B.STONE], 0, 0, 64, 64);
       else {
         const draw = (face, shade, ...matrix) => {
           c.setTransform(...matrix);
-          c.drawImage(this.tiles[this.tileFor(id, face)], 0, 0);
+          c.drawImage(this.tiles[this.tileFor(id, face)] || this.tiles[B.STONE], 0, 0);
           c.fillStyle = 'rgba(0,10,28,' + shade + ')';
           c.fillRect(0, 0, 16, 16);
         };
