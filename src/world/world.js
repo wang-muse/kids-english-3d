@@ -135,8 +135,9 @@ export class World {
       for (let z = -2; z < S + 2; z++) {
         const u = ox + x,
           v = oz + z;
-        const h = noise.getElevation(u, v),
-          zone = biome(h, noise.getBiomeNoise(u, v));
+        const farm = this.seed === 'Farm';
+        const h = farm ? 24 : noise.getElevation(u, v),
+          zone = farm ? { surface: B.GRASS, trees: 0 } : biome(h, noise.getBiomeNoise(u, v));
         const chance = noise.random(u, v);
         const tree = chance < zone.trees && (Math.abs(u) > 7 || v > 3 || v < -32);
         if (tree) trees.push([x, z, h + 1, noise.random(u, v, 77)]);
@@ -163,6 +164,7 @@ export class World {
           }
           chunk.setBlock(x, y, z, id);
         }
+        if (farm && x >= 0 && x < S && z >= 0 && z < S) this.farmDecor(chunk, x, z, u, v);
         if (!tree && zone.trees && chance < 0.18 && (u || v)) {
           const pick = noise.random(u, v, 81);
           chunk.setBlock(
@@ -189,6 +191,41 @@ export class World {
     }
     for (const [i, id] of this.edits.get(cx + ',' + cz) || []) chunk.blocks[i] = id;
     return chunk;
+  }
+
+  farmDecor(chunk, x, z, u, v) {
+    const y = 25;
+    const put = (id, dy = 0) => chunk.setBlock(x, y + dy, z, id);
+    if (Math.abs(u) <= 1 && v >= -20 && v <= 22) chunk.setBlock(x, 24, z, B.GRAVEL);
+    const fence = (Math.abs(u) === 24 && Math.abs(v) <= 24) || (Math.abs(v) === 24 && Math.abs(u) <= 24);
+    if (fence && !(v === 24 && Math.abs(u) <= 1)) { put(B.OAK_LOG); put(B.WOOD_PLANKS, 1); return; }
+    if (u >= -20 && u <= -5 && v >= -16 && v <= 8) {
+      if ((v + 16) % 6 === 5) return;
+      chunk.setBlock(x, 24, z, B.DIRT);
+      const row = Math.floor((v + 16) / 6);
+      put([B.CARROT, B.TOMATO, B.WHEAT, B.CORN][row] || B.CARROT);
+      return;
+    }
+    if (u >= -20 && u <= -6 && v >= 12 && v <= 20 && u % 3 === 0 && v % 3 === 0) { put(B.PUMPKIN); return; }
+    if (u >= 12 && u <= 20 && v >= 10 && v <= 18) { chunk.setBlock(x, 24, z, B.WATER); return; }
+    if (u >= 8 && u <= 16 && v >= -18 && v <= -10) {
+      const wall = u === 8 || u === 16 || v === -18 || v === -10;
+      if (wall && !(v === -10 && u >= 11 && u <= 12)) { put(B.BRICKS); put(B.BRICKS, 1); put(B.BRICKS, 2); }
+      if (u >= 7 && u <= 17 && v >= -19 && v <= -9) put(B.WOOD_PLANKS, 3);
+      return;
+    }
+    for (const [tx, tz] of [[10, -2], [16, 4], [6, 8], [18, -6], [-8, -20]]) {
+      const dx = u - tx, dz = v - tz;
+      if (dx === 0 && dz === 0) { for (let j = 0; j < 4; j++) put(B.OAK_LOG, j); return; }
+      if (Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && dx * dx + dz * dz <= 5) {
+        put(B.LEAVES, 4); put(B.LEAVES, 5);
+        if ((Math.abs(dx) === 2 || Math.abs(dz) === 2) && (u + v) % 2 === 0) put(B.APPLE, 3);
+        return;
+      }
+    }
+    const r = this.noise.random(u, v, 99);
+    if (Math.abs(u) < 23 && Math.abs(v) < 23 && r < 0.06)
+      put(r < 0.02 ? B.FLOWER_RED : r < 0.04 ? B.FLOWER_YELLOW : B.TALL_GRASS);
   }
 
   findSafeSpawn() {
