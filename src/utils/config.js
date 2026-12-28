@@ -66,6 +66,12 @@ export const BLOCKS = {
   TALL_GRASS: 24,
   SNOW_GRASS: 25,
   CACTUS: 26,
+  APPLE: 27,
+  CARROT: 28,
+  PUMPKIN: 29,
+  WHEAT: 30,
+  TOMATO: 33,
+  CORN: 34,
 };
 
 export const BLOCK_DATA = {
@@ -96,6 +102,12 @@ export const BLOCK_DATA = {
   [BLOCKS.TALL_GRASS]: { name: "Tall Grass", transparent: true, solid: false, plant: true, hardness: 0, drop: BLOCKS.AIR },
   [BLOCKS.SNOW_GRASS]: { name: "Snowy Grass", hardness: 0.6, tool: "shovel", drop: BLOCKS.DIRT, solid: true },
   [BLOCKS.CACTUS]: { name: "Cactus", hardness: 0.4, solid: true, drop: BLOCKS.CACTUS },
+  [BLOCKS.APPLE]: { name: "Apple", transparent: true, solid: false, plant: true, hardness: 0.1, drop: BLOCKS.APPLE },
+  [BLOCKS.CARROT]: { name: "Carrot", transparent: true, solid: false, plant: true, hardness: 0.1, drop: BLOCKS.CARROT },
+  [BLOCKS.PUMPKIN]: { name: "Pumpkin", hardness: 0.5, solid: true, drop: BLOCKS.PUMPKIN },
+  [BLOCKS.WHEAT]: { name: "Wheat", transparent: true, solid: false, plant: true, hardness: 0.1, drop: BLOCKS.WHEAT },
+  [BLOCKS.TOMATO]: { name: "Tomato", transparent: true, solid: false, plant: true, hardness: 0.1, drop: BLOCKS.TOMATO },
+  [BLOCKS.CORN]: { name: "Corn", transparent: true, solid: false, plant: true, hardness: 0.1, drop: BLOCKS.CORN },
 };
 
 export const ITEMS = {
