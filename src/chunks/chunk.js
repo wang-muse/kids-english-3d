@@ -1,4 +1,4 @@
-import { textureGenerator as textures } from '../render/textures.js?v=12';
+import { textureGenerator as textures } from '../render/textures.js?v=13';
 import { BLOCK_DATA, BLOCKS as B, CONFIG } from '../utils/config.js';
 
 const { CHUNK_SIZE: S, CHUNK_HEIGHT: H } = CONFIG;
