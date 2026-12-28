@@ -118,6 +118,29 @@ class Textures {
         }
       });
     }
+    tile(B.APPLE, null, 0, (r) => {
+      r('#7a4a21', 7, 1, 2, 3); r('#3e8f3a', 9, 1, 4, 2);
+      r('#e8322a', 4, 4, 8, 9); r('#ff7a6b', 5, 5, 2, 3);
+    });
+    tile(B.CARROT, null, 0, (r) => {
+      r('#3e8f3a', 7, 1, 2, 5); r('#57b34a', 4, 2, 3, 2); r('#57b34a', 10, 2, 3, 2);
+      r('#f07f13', 5, 6, 6, 4); r('#f07f13', 6, 10, 4, 3); r('#f07f13', 7, 13, 2, 2);
+    });
+    tile(B.PUMPKIN, 'e07b16', 22, (r) => {
+      for (let x = 3; x < 16; x += 4) r('#b85c0d', x, 0, 1, 16);
+      r('#4a7a2e', 7, 0, 2, 2);
+    });
+    tile(B.WHEAT, null, 0, (r) => {
+      for (const x of [3, 7, 11]) { r('#c9a227', x, 6, 2, 10); r('#e8c84a', x - 1, 2, 4, 5); }
+    });
+    tile(B.TOMATO, null, 0, (r) => {
+      r('#3e8f3a', 7, 0, 2, 16); r('#57b34a', 2, 4, 5, 2); r('#57b34a', 10, 8, 5, 2);
+      r('#e8322a', 3, 7, 4, 4); r('#e8322a', 10, 11, 4, 4); r('#ff7a6b', 4, 8, 1, 1);
+    });
+    tile(B.CORN, null, 0, (r) => {
+      r('#3e8f3a', 7, 0, 2, 16); r('#57b34a', 2, 9, 5, 2); r('#57b34a', 10, 12, 5, 2);
+      r('#f2c53d', 5, 4, 5, 8); r('#d9a41f', 6, 5, 1, 6); r('#d9a41f', 8, 5, 1, 6);
+    });
     const map = new THREE.CanvasTexture(atlas.canvas);
     map.magFilter = THREE.NearestFilter;
     map.minFilter = THREE.NearestMipmapLinearFilter;
