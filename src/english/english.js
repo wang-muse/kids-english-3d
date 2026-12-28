@@ -4,7 +4,7 @@
  */
 import { BLOCKS, ITEMS } from '../utils/config.js';
 import { TOOL_ICONS } from './toolIcons.js?v=7';
-import { textureGenerator } from '../render/textures.js?v=13';
+import { textureGenerator } from '../render/textures.js?v=14';
 
 // 词库数据：以后加词只加这里
 export const WORDS = {
@@ -31,6 +31,12 @@ export const WORDS = {
   [BLOCKS.TALL_GRASS]: { en: 'tall grass', cn: '高草', ex: 'Tall grass is green.' },
   [BLOCKS.SNOW_GRASS]: { en: 'snowy grass', cn: '雪草方块', ex: 'Snowy grass is white.' },
   [BLOCKS.CACTUS]: { en: 'cactus', cn: '仙人掌', ex: 'A cactus is sharp.' },
+  [BLOCKS.APPLE]: { en: 'apple', cn: '苹果', ex: 'I eat an apple.' },
+  [BLOCKS.CARROT]: { en: 'carrot', cn: '胡萝卜', ex: 'A carrot is orange.' },
+  [BLOCKS.PUMPKIN]: { en: 'pumpkin', cn: '南瓜', ex: 'A pumpkin is big.' },
+  [BLOCKS.WHEAT]: { en: 'wheat', cn: '小麦', ex: 'Wheat is yellow.' },
+  [BLOCKS.TOMATO]: { en: 'tomato', cn: '西红柿', ex: 'A tomato is red.' },
+  [BLOCKS.CORN]: { en: 'corn', cn: '玉米', ex: 'I like corn.' },
 };
 Object.assign(WORDS, {
   [ITEMS.STICK]: { en: 'stick', cn: '木棍', ex: 'I have a stick.' },
@@ -262,6 +268,12 @@ export class EnglishLayer {
       { cn: '熔3块铁锭', en: 'Smelt 3 iron ingots', ev: 'smelt:' + ITEMS.IRON_INGOT, need: 3 },
       { cn: '做一把铁镐', en: 'Make an iron pickaxe', ev: 'craft:' + ITEMS.IRON_PICKAXE, need: 1 },
       { cn: '挖1块钻石矿石', en: 'Mine a diamond ore', ev: 'mine:' + BLOCKS.DIAMOND_ORE, need: 1 },
+      { cn: '去农场摘3个苹果', en: 'Pick 3 apples', ev: 'mine:' + BLOCKS.APPLE, need: 3 },
+      { cn: '拔3根胡萝卜', en: 'Pick 3 carrots', ev: 'mine:' + BLOCKS.CARROT, need: 3 },
+      { cn: '摘2个西红柿', en: 'Pick 2 tomatoes', ev: 'mine:' + BLOCKS.TOMATO, need: 2 },
+      { cn: '收3穗小麦', en: 'Pick 3 wheat', ev: 'mine:' + BLOCKS.WHEAT, need: 3 },
+      { cn: '掰2根玉米', en: 'Pick 2 corn', ev: 'mine:' + BLOCKS.CORN, need: 2 },
+      { cn: '抱1个大南瓜', en: 'Pick a pumpkin', ev: 'mine:' + BLOCKS.PUMPKIN, need: 1 },
     ];
     try {
       const q = JSON.parse(localStorage.getItem('kidsEnglish3d.quest') || '{}');
@@ -284,6 +296,15 @@ export class EnglishLayer {
     mb.id = 'modeBtn'; mb.textContent = '🏠 建造模式';
     mb.onclick = () => this.toggleBuildMode();
     document.body.append(mb); this.modeBtn = mb;
+    const farm = document.createElement('button');
+    farm.id = 'farmBtn'; farm.hidden = true;
+    farm.onclick = () => {
+      const toFarm = this.game.seed !== 'Farm';
+      this.game.portalTo(toFarm ? 'Farm' : 'Sunlit Valley');
+      this.game.ui.toast(toFarm ? '🚜 到农场啦！摘苹果、拔胡萝卜吧' : '⛏ 回到矿场啦');
+      if (toFarm) speak('Welcome to the farm!');
+    };
+    document.body.append(farm); this.farmBtn = farm;
     const panel = document.createElement('div');
     panel.id = 'buildPanel'; panel.hidden = true;
     document.body.append(panel); this.buildPanel = panel;
@@ -358,6 +379,9 @@ export class EnglishLayer {
     const playing = this.game.state === 'playing';
     this.questBar.hidden = !playing;
     this.modeBtn.hidden = !playing;
+    const farmOpen = this.questIdx >= 9 || this.game.seed === 'Farm';
+    this.farmBtn.hidden = !(playing && farmOpen);
+    this.farmBtn.textContent = this.game.seed === 'Farm' ? '⛏ 回矿场' : '🚜 去农场';
     if (!playing) { this.buildPanel.hidden = true; this.flashBtn.hidden = true; this.bpBar.hidden = true; }
     else { if (this.blueprint) this.bpBar.hidden = false; }
     if (playing && this.buildMode) {
