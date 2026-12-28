@@ -2,9 +2,9 @@ import { soundSystem } from '../audio/audio.js';
 import { Music, scores } from '../audio/music.js';
 import { icon } from './icons.js';
 import { BLOCK_DATA } from '../utils/config.js';
-import { textureGenerator } from '../render/textures.js?v=12';
+import { textureGenerator } from '../render/textures.js?v=13';
 import { RECIPES } from '../crafting/crafting.js';
-import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=12';
+import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=13';
 import { BLOCKS, ITEMS } from '../utils/config.js';
 
 const $ = (s) => document.querySelector(s);
@@ -400,6 +400,32 @@ export class UIController {
       grid.append(el);
     });
     {
+      // 熔炼入口也放在背包里，孩子不用先把熔炉放地上才找得到
+      const count = (id) => inv.slots.reduce((n, it) => n + (it?.id === id ? it.count : 0), 0);
+      const note = document.createElement('p');
+      note.className = 'big-note';
+      note.textContent = '🔥 熔炼（也可以把熔炉放到地上，点它熔炼）';
+      this.content.append(note);
+      for (const [oreId, ingotId] of [[BLOCKS.IRON_ORE, ITEMS.IRON_INGOT], [BLOCKS.GOLD_ORE, ITEMS.GOLD_INGOT]]) {
+        const el = document.createElement('button');
+        el.className = 'glass';
+        el.innerHTML = '熔炼 <b>' + wordOf(ingotId).en + '</b> <small>' + wordOf(ingotId).cn +
+          '</small> · 需要 1 ' + itemLabel(oreId) + '（有' + count(oreId) + '）+ 1 coal 煤（有' +
+          count(ITEMS.COAL) + '）';
+        el.disabled = count(oreId) < 1 || count(ITEMS.COAL) < 1;
+        el.onclick = () => {
+          this.panel.close();
+          this.game.english.gateCraft(ingotId, () => {
+            inv.removeItem(inv.slots.findIndex((it) => it?.id === oreId));
+            inv.removeItem(inv.slots.findIndex((it) => it?.id === ITEMS.COAL));
+            inv.addItem(ingotId, 1);
+            this.game.english.questEvent('smelt:' + ingotId);
+            this.game.ui.updateHotbar();
+            this.game.ui.open('inventory');
+          }, () => this.game.ui.open('inventory'));
+        };
+        this.content.append(el);
+      }
       for (const recipe of RECIPES) {
         const inputs = recipe.input.flat().filter((id) => id !== null && id !== undefined);
         const needs = [...new Set(inputs)].map((id) => ({
