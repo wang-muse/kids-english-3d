@@ -5,16 +5,16 @@
 
 import { soundSystem } from './audio/audio.js';
 import { GameCamera } from './camera/camera.js';
-import { InputController } from './controls/controls.js?v=13';
+import { InputController } from './controls/controls.js?v=14';
 import { Physics } from './physics/physics.js';
 import { Player } from './player/player.js';
 import { WorldRenderer } from './render/renderer.js';
 import { SkySystem } from './render/sky.js';
-import { textureGenerator } from './render/textures.js?v=13';
-import { UIController } from './ui/ui.js?v=13';
+import { textureGenerator } from './render/textures.js?v=14';
+import { UIController } from './ui/ui.js?v=14';
 import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js';
 import { World } from './world/world.js';
-import { EnglishLayer, itemLabel } from './english/english.js?v=13';
+import { EnglishLayer, itemLabel } from './english/english.js?v=14';
 
 const read = (key, fallback) => {
   try {
@@ -134,6 +134,18 @@ class Game {
         ? '拖动屏幕转视角 · 左摇杆移动'
         : 'W A S D 移动 · E 背包 · Esc 暂停',
     );
+  }
+
+  portalTo(seed) {
+    const slots = this.player ? this.player.inventory.slots.map((it) => (it ? { ...it } : null)) : null;
+    const selected = this.player ? this.player.selectedSlot : 0;
+    this.start(seed);
+    if (slots && this.player) {
+      this.player.inventory.slots = slots;
+      this.player.selectedSlot = selected;
+      this.ui.updateHotbar();
+      this.save();
+    }
   }
 
   resume() {
@@ -315,6 +327,11 @@ class Game {
     } else this.english.flashDropBonus(x, y, z);
     this.english.questEvent('mine:' + blockId);
     this.english.onMined(blockId);
+    if (this.seed === 'Farm' && [BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.WHEAT, BLOCKS.TOMATO, BLOCKS.CORN].includes(blockId)) {
+      setTimeout(() => {
+        if (this.seed === 'Farm' && !this.world.getBlock(x, y, z)) this.world.setBlock(x, y, z, blockId);
+      }, 60000);
+    }
   }
 
   placeSelectedBlock() {
