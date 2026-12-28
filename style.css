@@ -627,6 +627,9 @@ dialog.inventory {
 #modeBtn{position:fixed;left:14px;top:118px;z-index:8000;font-size:20px;font-weight:900;
   padding:12px 20px;border-radius:999px;border:3px solid #2b7a3d;background:#fff6e3;
   color:#234d2a;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#farmBtn{position:fixed;left:14px;top:182px;z-index:8000;font-size:20px;font-weight:900;
+  padding:12px 20px;border-radius:999px;border:3px solid #c96a1b;background:#fff0d6;
+  color:#6b3a0a;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #buildPanel{position:fixed;right:12px;top:118px;z-index:8000;width:min(430px,92vw);
   max-height:72vh;overflow:auto;background:rgba(255,250,238,.96);border:3px solid #c9a05e;
   border-radius:20px;padding:14px;color:#3a2a1a}
@@ -663,6 +666,9 @@ dialog.inventory {
 
 #panel #content{display:block;width:100%;box-sizing:border-box}
 .collection{width:100%}
+#farmBtn{position:fixed;left:14px;top:182px;z-index:8000;font-size:20px;font-weight:900;
+  padding:12px 20px;border-radius:999px;border:3px solid #c96a1b;background:#fff0d6;
+  color:#6b3a0a;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #buildPanel{display:block}
 #buildPanel[hidden]{display:none!important}
 
@@ -670,6 +676,7 @@ dialog.inventory {
 body:has(dialog[open]) #questBar,
 body:has(dialog[open]) #bpBar,
 body:has(dialog[open]) #modeBtn,
+body:has(dialog[open]) #farmBtn,
 body:has(dialog[open]) #buildPanel,
 body:has(dialog[open]) #flashBtn,
 body:has(dialog[open]) #starCount,
@@ -712,6 +719,10 @@ body:has(dialog[open]) #status{display:none!important}
 body:has(#collectionPanel:not([hidden])) #questBar,
 body:has(#collectionPanel:not([hidden])) #bpBar,
 body:has(#collectionPanel:not([hidden])) #modeBtn,
-body:has(#collectionPanel:not([hidden])) #buildPanel{display:none!important}
+body:has(#collectionPanel:not([hidden])) #farmBtn,
+body:has(#collectionPanel:not([hidden])) #farmBtn{position:fixed;left:14px;top:182px;z-index:8000;font-size:20px;font-weight:900;
+  padding:12px 20px;border-radius:999px;border:3px solid #c96a1b;background:#fff0d6;
+  color:#6b3a0a;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#buildPanel{display:none!important}
 #collectionPanel .collection{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}
 @media (max-width:700px){#collectionPanel .collection{grid-template-columns:repeat(3,1fr)}}
