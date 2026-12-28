@@ -4,7 +4,7 @@
  */
 
 import { CONFIG } from '../utils/config.js';
-import { textureGenerator } from './textures.js?v=15';
+import { textureGenerator } from './textures.js?v=16';
 
 export class WorldRenderer {
   constructor(canvas, camera) {

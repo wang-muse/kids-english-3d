@@ -5,16 +5,16 @@
 
 import { soundSystem } from './audio/audio.js';
 import { GameCamera } from './camera/camera.js';
-import { InputController } from './controls/controls.js?v=15';
+import { InputController } from './controls/controls.js?v=16';
 import { Physics } from './physics/physics.js';
 import { Player } from './player/player.js';
 import { WorldRenderer } from './render/renderer.js';
 import { SkySystem } from './render/sky.js';
-import { textureGenerator } from './render/textures.js?v=15';
-import { UIController } from './ui/ui.js?v=15';
+import { textureGenerator } from './render/textures.js?v=16';
+import { UIController } from './ui/ui.js?v=16';
 import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js';
 import { World } from './world/world.js';
-import { EnglishLayer, itemLabel } from './english/english.js?v=15';
+import { EnglishLayer, itemLabel } from './english/english.js?v=16';
 
 const read = (key, fallback) => {
   try {
@@ -319,7 +319,8 @@ class Game {
     const above = this.world.getBlock(x, y + 1, z);
     if (BLOCK_DATA[above].plant) this.world.setBlock(x, y + 1, z, BLOCKS.AIR);
     this.targetBlock = null;
-    if (!this.english.buildMode && data.drop) {
+    const farmCrop = [BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT, BLOCKS.TOMATO, BLOCKS.CORN].includes(blockId);
+    if ((!this.english.buildMode || farmCrop) && data.drop) {
       const bonus = this.english.flashDropBonus(x, y, z);
       this.player.inventory.addItem(data.drop, 1 + bonus);
       if (bonus) this.ui.toast('✨ 双倍掉落！');

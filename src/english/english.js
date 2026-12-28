@@ -4,7 +4,7 @@
  */
 import { BLOCKS, ITEMS } from '../utils/config.js';
 import { TOOL_ICONS } from './toolIcons.js?v=7';
-import { textureGenerator } from '../render/textures.js?v=15';
+import { textureGenerator } from '../render/textures.js?v=16';
 
 // 词库数据：以后加词只加这里
 export const WORDS = {
