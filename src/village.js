@@ -65,7 +65,7 @@ export class Village{
   this.bubble.innerHTML='<div style="font-size:30px;font-weight:900">'+en+'</div><div style="font-size:18px;color:#666">'+cn+'</div>';this.bubble.style.display='block';clearTimeout(this._bt);this._bt=setTimeout(()=>this.bubble.style.display='none',4200);speak(en);}
  questOf(id){return id==='grandma'?GQUESTS[this.state.g%GQUESTS.length]:TQUESTS[this.state.t%TQUESTS.length];}
  questReady(id){const q=this.questOf(id);if(q.type==='item')return this.count(q.id)>=q.n;if(q.type==='cat')return this.state.catFound;if(q.type==='kite')return this.state.kiteTaken;return false;}
- tick(){if(!this.npcs||this.panelOpen)return;const p=this.game.player.position;let best=null,bd=1e9;
+ tick(){if(!this.npcs||this.panelOpen)return;if(!this._tp){this._tp=1;const q=new URLSearchParams(location.search).get('village');const spots={grandma:[-14,33],furniture:[11,41],plaza:[0,36],tom:[14,33]};if(spots[q])this.game.player.position.set(spots[q][0],26,spots[q][1]);}const p=this.game.player.position;let best=null,bd=1e9;
   for(const n of this.npcs){const d=Math.hypot(p.x-n.x,p.z-n.z);if(d<bd){bd=d;best=n;}}
   const catD=this.cat?Math.hypot(p.x-this.cat.position.x,p.z-this.cat.position.z):99;
   const kiteD=this.kite?Math.hypot(p.x-3.5,p.z-46.5):99;
