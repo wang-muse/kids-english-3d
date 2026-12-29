@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 60">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 242 60">
 <defs>
-  <g id="letters" fill-rule="evenodd"><path transform="translate(0)" d="M0 0H12V13H18V0H30V18H25V23H21V40H9V23H5V18H0Z"/><path transform="translate(34)" d="M0 0H30V40H0ZM11 9V31H19V9Z"/><path transform="translate(68)" d="M0 0H11V30H19V0H30V40H0Z"/><path transform="translate(102)" d="M0 0H30V21H25V26H30V40H19V29H15V24H11V40H0ZM11 9V16H19V9Z"/><path transform="translate(136)" d="M0 0H30V14H19V9H11V31H19V26H30V40H0Z"/><path transform="translate(170)" d="M0 0H30V21H25V26H30V40H19V29H15V24H11V40H0ZM11 9V16H19V9Z"/><path transform="translate(204)" d="M0 0H30V40H19V28H11V40H0ZM11 9V19H19V9Z"/><path transform="translate(238)" d="M0 0H29V10H11V16H25V25H11V40H0Z"/><path transform="translate(272)" d="M0 0H30V10H21V40H9V10H0Z"/></g>
-  <linearGradient id="face" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fffef2"/><stop offset="1" stop-color="#c7cbd1"/></linearGradient>
+  <g id="letters" fill-rule="evenodd"><g id="zj"><path fill-rule="nonzero" transform="translate(0)" d="M0 0H30V10H0ZM19 10H30V16H19ZM14 16H25V22H14ZM9 22H20V28H9ZM4 28H15V30H4ZM0 30H30V40H0Z"/><path transform="translate(34)" d="M0 0H30V31H24V40H0V27H11V31H19V9H0Z"/></g><path transform="translate(68)" d="M0 0H30V14H19V9H11V31H19V26H30V40H0Z"/><path transform="translate(102)" d="M0 0H30V21H25V26H30V40H19V29H15V24H11V40H0ZM11 9V16H19V9Z"/><path transform="translate(136)" d="M0 0H30V40H19V28H11V40H0ZM11 9V19H19V9Z"/><path transform="translate(170)" d="M0 0H29V10H11V16H25V25H11V40H0Z"/><path transform="translate(204)" d="M0 0H30V10H21V40H9V10H0Z"/></g>
+  <linearGradient id="zjface" x2="0" y2="1"><stop stop-color="#fff7ae"/><stop offset=".35" stop-color="#ffd23f"/><stop offset=".7" stop-color="#ff8a00"/><stop offset="1" stop-color="#f25c05"/></linearGradient><linearGradient id="face" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fffef2"/><stop offset="1" stop-color="#c7cbd1"/></linearGradient>
   <pattern id="grain" width="36" height="34" patternUnits="userSpaceOnUse">
     <path fill="#7a8498" opacity=".18" d="M2 4h4v3H2zM6 7h2v2H6zM26 12h4v2h-4zM23 14h3v3h-3zM13 27h4v4h-4zM17 25h2v2h-2zM33 23h3v3h-3zM8 19h2v2H8zM0 31h3v3H0z"/>
     <path fill="#fff" opacity=".42" d="M10 12h4v4h-4zM25 30h4v4h-4zM2 26h3v3H2zM29 7h3v3h-3z"/>
@@ -14,6 +14,6 @@
 <use href="#letters" stroke="#181a29" stroke-width="3.3"/>
 <use href="#letters" fill="#85899b"/>
 <use href="#letters" transform="scale(1 .933)" fill="#fff"/>
-<use href="#letters" transform="translate(0 1.5) scale(1 .89)" fill="url(#face)"/>
+<use href="#letters" transform="translate(0 1.5) scale(1 .89)" fill="url(#face)"/><use href="#zj" transform="translate(0 1.5) scale(1 .89)" fill="url(#zjface)"/>
 <use href="#letters" fill="url(#grain)"/>
 </g></svg>
