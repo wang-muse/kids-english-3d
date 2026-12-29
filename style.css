@@ -740,3 +740,4 @@ body:has(#collectionPanel:not([hidden])) #farmBtn{position:fixed;left:14px;top:1
 body:has(dialog[open]) #dailyPanel{display:none!important} #wordCard,#wordCard *, .sentence-bubble,.sentence-bubble *{color:#222222!important} .sentence-bubble{background:#fff8dc!important}
 
  button[aria-label='背包']{position:relative;z-index:9998!important;pointer-events:auto!important}
+ #questBar{pointer-events:none!important;max-width:calc(100vw - 280px)!important}
