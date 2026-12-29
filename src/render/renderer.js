@@ -3,8 +3,8 @@
  * Handles Three.js WebGLRenderer, particle systems, selection outline, and render pipeline
  */
 
-import { CONFIG } from '../utils/config.js?v=25';
-import { textureGenerator } from './textures.js?v=25';
+import { CONFIG } from '../utils/config.js?v=26';
+import { textureGenerator } from './textures.js?v=26';
 
 export class WorldRenderer {
   constructor(canvas, camera) {

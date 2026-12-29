@@ -3,19 +3,19 @@
  * Developer: Wyzuk (https://github.com/wyzuk)
  */
 
-import { soundSystem } from './audio/audio.js?v=25';
-import { GameCamera } from './camera/camera.js?v=25';
-import { InputController } from './controls/controls.js?v=25';
-import { Physics } from './physics/physics.js?v=25';
-import { Player } from './player/player.js?v=25';
-import { WorldRenderer } from './render/renderer.js?v=25';
-import { SkySystem } from './render/sky.js?v=25';
-import { textureGenerator } from './render/textures.js?v=25';
-import { UIController } from './ui/ui.js?v=25';
-import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=25';
-import { World } from './world/world.js?v=25';
-import { EnglishLayer, itemLabel } from './english/english.js?v=25';
-import { Village } from './village.js?v=25';
+import { soundSystem } from './audio/audio.js?v=26';
+import { GameCamera } from './camera/camera.js?v=26';
+import { InputController } from './controls/controls.js?v=26';
+import { Physics } from './physics/physics.js?v=26';
+import { Player } from './player/player.js?v=26';
+import { WorldRenderer } from './render/renderer.js?v=26';
+import { SkySystem } from './render/sky.js?v=26';
+import { textureGenerator } from './render/textures.js?v=26';
+import { UIController } from './ui/ui.js?v=26';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=26';
+import { World } from './world/world.js?v=26';
+import { EnglishLayer, itemLabel } from './english/english.js?v=26';
+import { Village } from './village.js?v=26';
 
 const read = (key, fallback) => {
   try {
@@ -116,7 +116,7 @@ class Game {
       this.applySettings();
       this.player = new Player(this.camera, new Physics(this.world));
       const spawn = this.world.findSafeSpawn();
-      this.camera.pitch = Number.isFinite(saved?.pitch) ? Math.max(-0.9, Math.min(0.9, saved.pitch)) : -0.24;
+      this.camera.pitch = -0.24;
       this.camera.yaw = saved?.yaw ?? 0;
       this.sky.dayTime = saved?.time ?? 0.079;
       if (saved) {

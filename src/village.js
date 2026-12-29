@@ -1,6 +1,6 @@
 // Village: coins, shops, NPCs, quests, furniture blueprints. Passive seeing/listening; reading at most once per 60s.
-import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js?v=25';const FARM_SEED = 'Farm';
-import { speak } from './english/english.js?v=25';
+import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js?v=26';const FARM_SEED = 'Farm';
+import { speak } from './english/english.js?v=26';
 const KEY='kidsEnglish3d.village';
 const NUM=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 const numWord=n=>NUM[n]||String(n);
