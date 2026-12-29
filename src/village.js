@@ -28,7 +28,7 @@ export class Village{
  constructor(game){this.game=game;this.en=game.english;this.inv=null;this.state={g:0,t:0,affection:0,blueprints:[],furniture:[],streak:[],catSpot:0,catFound:false,kiteTaken:false,tomBp:0};try{Object.assign(this.state,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
   this.near=null;this.lastSpeak={};this.lineIdx={};this.panelOpen=false;
   window.__village=this;const init=()=>{if(this.ready||!game.world||!game.player||!game.renderer)return;if(game.world.seed!==FARM_SEED&&game.seed!==FARM_SEED)return;this.inv=game.player.inventory;this.ready=true;
-  this.buildNPCs();this.buildCatKite();this.buildDOM();this.checkStreak();};
+  this.buildNPCs();this.buildCatKite();this.buildDOM();this.checkStreak();if(location.search.includes('village')){game.player.position.set(-20,26,41);this.give(27,3);}};
   setInterval(()=>{init();this.tick();},250);const loop=()=>{this.animate();requestAnimationFrame(loop);};loop();
   window.__village=this;}
  save(){localStorage.setItem(KEY,JSON.stringify(this.state));}
