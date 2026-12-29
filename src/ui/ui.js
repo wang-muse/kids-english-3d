@@ -20,7 +20,7 @@ const stack = (items) => '<div class="stack">' + items.map((row) => button(...ro
 
 export class UIController {
   constructor(game) {
-    this.game = game;
+    this.game = game; document.querySelector('[data-action="inventory"]')?.addEventListener('click',()=>{try{this.open('inventory');}catch(e){console.warn(e);}});
     this.panel = $('#panel');
     this.content = $('#content');
     this.music = new Music(soundSystem, () => this.audioState());
