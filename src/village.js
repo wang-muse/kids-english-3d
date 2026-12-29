@@ -90,7 +90,7 @@ const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书燈灯�
   d.querySelector('.listen').onclick=()=>speak(en);
   d.querySelector('.done').onclick=finish;
   d.querySelector('.mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const msg=d.querySelector('.msg');if(!SR){msg.textContent='呢部機冇咪高峰，讀完撳 ✅ 就得！';return;}
-   const r=new SR();r.lang='en-US';r.interimResults=false;msg.textContent='🎤 聽緊…';
+   const r=new SR();r.lang='en-US';r.interimResults=false;msg.textContent='🎤 听着…';
    r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();const keys=en.toLowerCase().replace(/[^a-z ]/g,'').split(' ').filter(w=>w.length>2);const hit=keys.some(k=>said.includes(k));tries++;if(hit||tries>=3){msg.textContent='🌟 Great!';setTimeout(finish,500);}else msg.textContent='再試一次，你得嘅！ ('+said+')';};
    r.onerror=()=>{tries++;msg.textContent=tries>=3?'🌟 Great!':'再試一次，你得嘅！';if(tries>=3)setTimeout(finish,500);};
    try{r.start();}catch(e){}};
@@ -128,7 +128,7 @@ const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书燈灯�
   const d=this.openPanel('<h2 style="text-align:center">📐 '+f.icon+' '+f.en+' '+f.cn+'</h2><div>材料: '+matText+'</div><div class="steps" style="text-align:center;font-size:28px;margin:16px"></div><div style="text-align:center"><button class="step" style="font-size:24px;padding:12px 30px;border-radius:999px;background:#e8a33d;color:#fff;border:0"></button></div><div class="colors" style="text-align:center;margin-top:14px"></div>');
   const stepBtn=d.querySelector('.step'),stepsEl=d.querySelector('.steps'),colorsEl=d.querySelector('.colors');
   const render=()=>{stepsEl.textContent=steps.map((s,i)=>i<step?'✅ '+s:s).join('  →  ');stepBtn.textContent=step<3?'🔨 '+steps[step]:'🎨 揀顏色';stepBtn.style.display=step<3?'inline-block':'none';};render();
-  stepBtn.onclick=()=>{if(step===0&&!f.mat.every(([id,n])=>this.count(id)>=n)){this.toast('材料唔夠，慢慢收集 💪');return;}
+  stepBtn.onclick=()=>{if(step===0&&!f.mat.every(([id,n])=>this.count(id)>=n)){this.toast('材料不够，慢慢收集 💪');return;}
    if(step===0)f.mat.forEach(([id,n])=>this.remove(id,n));
    const w=steps[step];this.floatText(w,'');speak(w);step++;render();
    if(step>=3){colorsEl.innerHTML=['red','blue','yellow','green'].map(c=>'<button data-color="'+c+'" style="font-size:22px;padding:10px 22px;border-radius:999px;margin:4px;background:'+c+';color:#fff;border:2px solid #fff">'+c+'</button>').join('');
