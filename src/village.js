@@ -1,6 +1,6 @@
 // Village: coins, shops, NPCs, quests, furniture blueprints. Passive seeing/listening; reading at most once per 60s.
-import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js?v=26';const FARM_SEED = 'Farm';
-import { speak } from './english/english.js?v=26';
+import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js?v=27';const FARM_SEED = 'Farm';
+import { speak } from './english/english.js?v=27';
 const KEY='kidsEnglish3d.village';
 const NUM=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 const numWord=n=>NUM[n]||String(n);
@@ -22,12 +22,12 @@ const NPCS=[
 const GQUESTS=[{type:'item',id:'egg',n:3,en:'three eggs',cn:'3個雞蛋'},{type:'item',id:'milk',n:2,en:'two milk',cn:'2瓶牛奶'},{type:'item',id:28,n:3,en:'three carrots',cn:'3根胡蘿蔔'},{type:'cat',en:'find my cat',cn:'找到我的貓'}];
 const TQUESTS=[{type:'item',id:'diamond',n:1,en:'one diamond',cn:'1顆鑽石'},{type:'item',id:27,n:3,en:'three apples',cn:'3個蘋果'},{type:'kite',en:'find my kite',cn:'找到我的風箏'}];
 const CAT_SPOTS=[[-24,52],[24,52],[-24,28],[24,28]];
-function textSprite(main,sub,scale=1){const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.fillStyle='rgba(60,40,20,0.88)';g.beginPath();g.roundRect(6,6,500,148,24);g.fill();g.strokeStyle='#ffd98a';g.lineWidth=6;g.stroke();g.textAlign='center';g.fillStyle='#fff';g.font='bold 58px sans-serif';g.fillText(main,256,sub?72:98);if(sub){g.fillStyle='#ffe9b0';g.font='bold 40px sans-serif';g.fillText(sub,256,128);}const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(6*scale,1.9*scale,1);return s;}
+function textSprite(main,sub,scale=1){sub=simp(sub);const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.fillStyle='rgba(60,40,20,0.88)';g.beginPath();g.roundRect(6,6,500,148,24);g.fill();g.strokeStyle='#ffd98a';g.lineWidth=6;g.stroke();g.textAlign='center';g.fillStyle='#fff';g.font='bold 58px sans-serif';g.fillText(main,256,sub?72:98);if(sub){g.fillStyle='#ffe9b0';g.font='bold 40px sans-serif';g.fillText(sub,256,128);}const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(6*scale,1.9*scale,1);return s;}
 function box(w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color}));m.position.set(x,y,z);return m;}
-export class Village{
+const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书燈灯雜杂貨货鐵铁傢家俬具擺摆嚟来連连續续幫帮邊边門门進进農农場场換换種种麥麦蘿萝蔔卜採采獲获幣币錢钱夠够麼么點点擊击選选擇择開开啟启務务勵励獎奖領领還还沒没這这個个們们來来時时會会過过後后讓让給给賣卖價价餘余庫库倉仓備备裝装牆墙樓楼層层頂顶戶户樂乐歡欢節节氣气溫温熱热濕湿乾干淨净髒脏亂乱齊齐滿满輕轻遠远長长寬宽淺浅綠绿藍蓝黃黄紅红顏颜間间裡里貓猫風风箏筝帶带聽听讀读寫写學学习习練练愛爱護护雙双墜坠搵找雞鸡鴨鸭豬猪魚鱼蝦虾鹽盐醬酱湯汤餃饺條条櫻樱棗枣蘋苹檸柠麵面飯饭謝谢請请對对錯错壞坏晝昼曉晓陰阴雲云霧雾電电閃闪醫医館馆郵邮銀银廣广園园橋桥莊庄鎮镇鄉乡區区島岛灣湾釣钓獵猎澆浇穫获餵喂撫抚牽牵運运掛挂貼贴畫画說说講讲談谈鎬镐鍬锹鋤锄鐮镰劍剑籃篮鍋锅盤盘壺壶櫃柜墊垫簾帘鏡镜筆笔膠胶繩绳線线針针釘钉鎚锤鉗钳鋸锯鑽钻鋪铺顆颗鮮鲜堅坚固固麼么';function simp(s){if(typeof s!=='string')return s;s=s.split('未有圖紙（幫 Tom / Grandma 或連續7日每日任務）').join('还没有图纸（帮 Tom / Grandma 或连续7天每日任务）').split('建造模式擺出嚟').join('建造模式摆出来').split('傢俬').join('家具');let o='';for(const c of s){const i=SIMP_PAIRS.indexOf(c);o+=(i>=0&&i%2===0)?SIMP_PAIRS[i+1]:c;}return o;}export class Village{
  constructor(game){this.game=game;this.en=game.english;this.inv=null;this.state={g:0,t:0,affection:0,blueprints:[],furniture:[],streak:[],catSpot:0,catFound:false,kiteTaken:false,tomBp:0};try{Object.assign(this.state,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
   this.near=null;this.lastSpeak={};this.lineIdx={};this.panelOpen=false;
-  window.__village=this;const init=()=>{if(this.ready||!game.world||!game.player||!game.renderer)return;if(game.world.seed!==FARM_SEED&&game.seed!==FARM_SEED)return;this.inv=game.player.inventory;this.ready=true;
+  window.__village=this;const init=()=>{if(this.ready||!game.world||!game.player||!game.renderer)return;if(game.world.seed!==FARM_SEED&&game.seed!==FARM_SEED)return;this.inv=game.player.inventory;this.ready=true;this.migrateFurniture(false);setTimeout(()=>this.migrateFurniture(false),2500);setTimeout(()=>this.migrateFurniture(true),7000);
   this.buildNPCs();this.buildCatKite();this.buildDOM();this.checkStreak();if(location.search.includes('village')){game.player.position.set(-20,26,41);this.give(27,3);}};
   setInterval(()=>{init();this.tick();},250);const loop=()=>{this.animate();requestAnimationFrame(loop);};loop();
   window.__village=this;}
@@ -36,10 +36,10 @@ export class Village{
  addCoins(n){if(this.en.addCoins)this.en.addCoins(n);else{this.en.stars+=n;this.en.updateStars?.();this.en.save?.();}}
  count(id){return this.inv.slots.reduce((s,x)=>s+(x&&x.id===id?x.count:0),0);}
  remove(id,n){let left=n;for(const s of this.inv.slots){if(s&&s.id===id&&left>0){const t=Math.min(s.count,left);s.count-=t;left-=t;if(s.count<=0){s.id=null;s.count=0;}}}this.game.ui.updateHotbar?.();return left===0;}
- give(id,n=1){this.inv.addItem(id,n);this.game.ui.updateHotbar?.();}
+ migrateFurniture(final){try{if(this.state.furnMig27||!this.inv||!this.inv.slots)return;const owned={};(this.state.furniture||[]).forEach(id=>{owned[id]=(owned[id]||0)+1;});Object.keys(owned).forEach(k=>{const id=+k;if(id<36||id>40)return;const have=this.inv.slots.reduce((a,s)=>a+((s&&s.id===id)?(s.count||0):0),0);const need=owned[k]-have;if(need>0)this.give(id,need);});if(final){this.state.furnMig27=1;this.save();}}catch(e){}}give(id,n=1){let done=false;if(this.inv&&this.inv.slots&&id>=36&&id<=40){const s=this.inv.slots.slice(9).find(x=>x&&x.id===id)||this.inv.slots.slice(9).find(x=>!x||x.id==null);if(s){s.id=id;s.count=(s.count||0)+n;done=true;}}if(!done)this.inv.addItem(id,n);this.game.ui.updateHotbar?.();}
  learn(en){const ids={cat:201,kite:202,chair:36,table:37,lamp:38,bed:39,bookshelf:40};if(ids[en]&&this.en.learned){this.en.learned.add(ids[en]);this.en.save?.();}}
  toast(m){this.game.ui.toast(m);}
- floatText(en,cn){const d=document.createElement('div');d.className='sentence-bubble';d.style.cssText='position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9999;background:#fff8dc;color:#222222;border:3px solid #d9a441;border-radius:18px;padding:14px 24px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;max-width:88vw;font-family:sans-serif;';d.innerHTML='<div style="font-size:34px;font-weight:900">'+en+'</div><div>'+(cn||'')+'</div>';d.style.cssText='position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:90;background:rgba(255,248,220,.95);border:3px solid #e8a33d;border-radius:18px;padding:12px 26px;text-align:center;color:#5a3a1a;pointer-events:none';document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+ floatText(en,cn){cn=simp(cn);const d=document.createElement('div');d.className='sentence-bubble';d.style.cssText='position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9999;background:#fff8dc;color:#222222;border:3px solid #d9a441;border-radius:18px;padding:14px 24px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;max-width:88vw;font-family:sans-serif;';d.innerHTML='<div style="font-size:34px;font-weight:900">'+en+'</div><div>'+(cn||'')+'</div>';d.style.cssText='position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:90;background:rgba(255,248,220,.95);border:3px solid #e8a33d;border-radius:18px;padding:12px 26px;text-align:center;color:#5a3a1a;pointer-events:none';document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
  buildNPCs(){const scene=this.game.renderer.scene;this.npcs=NPCS.map(n=>{const g=new THREE.Group();const s=n.small?0.72:1;
    g.add(box(0.34*s,0.7*s,0.34*s,n.pants,-0.2*s,0.35*s,0));g.add(box(0.34*s,0.7*s,0.34*s,n.pants,0.2*s,0.35*s,0));
    g.add(box(0.85*s,0.85*s,0.5*s,n.shirt,0,1.12*s,0));g.add(box(0.28*s,0.75*s,0.28*s,n.shirt,-0.58*s,1.1*s,0));g.add(box(0.28*s,0.75*s,0.28*s,n.shirt,0.58*s,1.1*s,0));
@@ -95,7 +95,7 @@ export class Village{
    r.onerror=()=>{tries++;msg.textContent=tries>=3?'🌟 Great!':'再試一次，你得嘅！';if(tries>=3)setTimeout(finish,500);};
    try{r.start();}catch(e){}};
   speak(en);}
- openPanel(html){this.closePanel();document.exitPointerLock?.();this.panelOpen=true;this.en.overlayOpen=true;const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:94;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
+ openPanel(html){html=simp(html);this.closePanel();document.exitPointerLock?.();this.panelOpen=true;this.en.overlayOpen=true;const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:94;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
   d.innerHTML='<div style="background:#fff8e6;border:4px solid #e8a33d;border-radius:24px;padding:22px 28px;max-width:92vw;max-height:86vh;overflow:auto;color:#4a3018;min-width:min(520px,92vw)">'+html+'<div style="text-align:center;margin-top:14px"><button class="close" style="font-size:20px;padding:10px 28px;border-radius:999px">關閉 Close</button></div></div>';
   document.body.appendChild(d);this.panel=d;d.querySelector('.close').onclick=()=>this.closePanel();return d;}
  closePanel(){if(this.panel){this.panel.remove();this.panel=null;}this.panelOpen=false;if(this.en)this.en.overlayOpen=false;}
