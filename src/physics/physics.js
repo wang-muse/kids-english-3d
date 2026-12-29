@@ -3,7 +3,7 @@
  * AABB collision detection, gravity, step-assist up 1-block steps, and swimming
  */
 
-import { BLOCK_DATA, BLOCKS, CONFIG } from '../utils/config.js?v=26';
+import { BLOCK_DATA, BLOCKS, CONFIG } from '../utils/config.js?v=27';
 
 export class Physics {
   constructor(world) {
