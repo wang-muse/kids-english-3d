@@ -1,11 +1,11 @@
-import { soundSystem } from '../audio/audio.js?v=27';
-import { Music, scores } from '../audio/music.js?v=27';
-import { icon } from './icons.js?v=27';
-import { BLOCK_DATA } from '../utils/config.js?v=27';
-import { textureGenerator } from '../render/textures.js?v=27';
-import { RECIPES } from '../crafting/crafting.js?v=27';
-import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=27';
-import { BLOCKS, ITEMS } from '../utils/config.js?v=27';
+import { soundSystem } from '../audio/audio.js?v=28';
+import { Music, scores } from '../audio/music.js?v=28';
+import { icon } from './icons.js?v=28';
+import { BLOCK_DATA } from '../utils/config.js?v=28';
+import { textureGenerator } from '../render/textures.js?v=28';
+import { RECIPES } from '../crafting/crafting.js?v=28';
+import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=28';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=28';
 
 const $ = (s) => document.querySelector(s);
 const button = (name, label, primary = false) =>
@@ -322,14 +322,14 @@ export class UIController {
   slot(item, active, numbered = false) {
     const el = document.createElement('button');
     el.className = 'slot' + (active ? ' active' : '');
-    el.title = item ? itemLabel(item.id) || (BLOCK_DATA[item.id]?.name || String(item.id)) : '空';
+    el.title = item && item.id ? itemLabel(item.id) || (BLOCK_DATA[item.id]?.name || String(item.id)) : '空';
     el.setAttribute('aria-label', el.title);
     if (item)
       el.innerHTML =
         '<img alt="" draggable="false" src="' +
         iconFor(item.id) +
         '">' +
-        (numbered ? '<small>' + item.count + '</small>' : '');
+        (numbered && item.id && item.count>0 ? '<small>' + item.count + '</small>' : '');
     return el;
   }
   furnace(x, y, z) {

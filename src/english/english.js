@@ -2,9 +2,9 @@
  * 英语跟读层：第一次挖到新方块弹单词卡跟读解锁图鉴；
  * 合成时读全称，读对才成功；试3次不过放行不给星。
  */
-import { BLOCKS, ITEMS } from '../utils/config.js?v=27';
-import { TOOL_ICONS } from './toolIcons.js?v=27';
-import { textureGenerator } from '../render/textures.js?v=27';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=28';
+import { TOOL_ICONS } from './toolIcons.js?v=28';
+import { textureGenerator } from '../render/textures.js?v=28';
 
 // 词库数据：以后加词只加这里
 export const WORDS = {
