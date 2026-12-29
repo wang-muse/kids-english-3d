@@ -72,6 +72,7 @@ export const BLOCKS = {
   WHEAT: 30,
   TOMATO: 33,
   CORN: 34,
+  FENCE: 35,
 };
 
 export const BLOCK_DATA = {
@@ -108,6 +109,7 @@ export const BLOCK_DATA = {
   [BLOCKS.WHEAT]: { name: "Wheat", transparent: true, solid: false, plant: true, hardness: 0.1, drop: BLOCKS.WHEAT },
   [BLOCKS.TOMATO]: { name: "Tomato", transparent: true, solid: false, plant: true, hardness: 0.1, drop: BLOCKS.TOMATO },
   [BLOCKS.CORN]: { name: "Corn", transparent: true, solid: false, plant: true, hardness: 0.1, drop: BLOCKS.CORN },
+  [BLOCKS.FENCE]: { name: "Fence", transparent: true, solid: true, hardness: 1.0, drop: BLOCKS.FENCE },
 };
 
 export const ITEMS = {
@@ -126,6 +128,9 @@ export const ITEMS = {
   IRON_INGOT: "iron_ingot",
   GOLD_INGOT: "gold_ingot",
   DIAMOND: "diamond",
+  EGG: "egg",
+  MILK: "milk",
+  FISH: "fish",
 };
 
 export const ITEM_DATA = {
@@ -144,4 +149,7 @@ export const ITEM_DATA = {
   [ITEMS.GOLD_INGOT]: { name: "Gold Ingot", type: "item" },
   [ITEMS.GOLD_PICKAXE]: { name: "Gold Pickaxe", type: "tool", toolType: "pickaxe", tier: 4, speed: 7, maxDurability: 400 },
   [ITEMS.DIAMOND]: { name: "Diamond", type: "item" },
+  [ITEMS.EGG]: { name: "Egg", type: "item" },
+  [ITEMS.MILK]: { name: "Milk", type: "item" },
+  [ITEMS.FISH]: { name: "Fish", type: "item" },
 };

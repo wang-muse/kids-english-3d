@@ -730,3 +730,12 @@ body:has(#collectionPanel:not([hidden])) #farmBtn{position:fixed;left:14px;top:1
 #buildPanel{display:none!important}
 #collectionPanel .collection{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}
 @media (max-width:700px){#collectionPanel .collection{grid-template-columns:repeat(3,1fr)}}
+#dailyPanel{position:fixed;inset:0;z-index:9200;display:grid;place-items:center;background:rgba(6,27,54,.45)}
+#dailyPanel[hidden]{display:none!important}
+.dailyCard{width:min(560px,94vw);max-height:92dvh;overflow:auto;background:rgba(255,250,238,.98);border:4px solid #e8a91c;border-radius:24px;padding:20px 26px 24px;color:#3a2a1a;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.dailyCard h2{font-size:32px;font-weight:900;text-align:center;margin-bottom:14px}
+.dailyRow{font-size:24px;font-weight:800;padding:10px 6px;border-bottom:2px dashed #e8d5ae}
+.dailyRow span{color:#b97a10}
+#dailyClose{width:100%;margin-top:18px;font-size:24px;font-weight:900;padding:15px;border-radius:16px;border:3px solid #2b7a3d;background:#c4ff8d;color:#173715;cursor:pointer}
+body:has(dialog[open]) #dailyPanel{display:none!important}
+

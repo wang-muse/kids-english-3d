@@ -4,7 +4,7 @@
  */
 import { BLOCKS, ITEMS } from '../utils/config.js';
 import { TOOL_ICONS } from './toolIcons.js?v=7';
-import { textureGenerator } from '../render/textures.js?v=17';
+import { textureGenerator } from '../render/textures.js?v=18';
 
 // 词库数据：以后加词只加这里
 export const WORDS = {
@@ -54,6 +54,9 @@ Object.assign(WORDS, {
   cow: { en: 'cow', cn: '奶牛', ex: 'The cow says moo.' },
   pig: { en: 'pig', cn: '小猪', ex: 'The pig is pink.' },
   chicken: { en: 'chicken', cn: '小鸡', ex: 'The chicken lays eggs.' },
+  egg: { en: 'egg', cn: '鸡蛋', ex: 'I see an egg.' },
+  milk: { en: 'milk', cn: '牛奶', ex: 'I drink milk.' },
+  fish: { en: 'fish', cn: '鱼', ex: 'The fish can swim.' },
 });
 export const wordOf = (id) => WORDS[id] || null;
 const _iconCache = {};
@@ -76,6 +79,9 @@ export function iconFor(id) {
     x.fillStyle='rgba(255,255,255,.7)'; x.fillRect(22,30,16,4); }
   else if (id === 'diamond') { poly([[18,14],[46,14],[56,28],[32,54],[8,28]],'#54d8e8');
     poly([[18,14],[32,28],[8,28]],'#9beef7'); poly([[46,14],[56,28],[32,28]],'#2fb3c9'); }
+  else if (id === 'egg') { x.fillStyle = '#fff8ee'; x.strokeStyle = '#d8c49a'; x.lineWidth = 3; x.beginPath(); x.ellipse(32, 34, 16, 21, 0, 0, 7); x.fill(); x.stroke(); }
+  else if (id === 'milk') { x.fillStyle = '#ffffff'; x.fillRect(20, 20, 24, 36); poly([[20,20],[32,10],[44,20]], '#e8f2ff'); x.fillStyle = '#4a90d9'; x.fillRect(20, 30, 24, 8); x.fillRect(20, 46, 24, 5); }
+  else if (id === 'fish') { poly([[44,32],[60,18],[60,46]], '#e8762b'); x.fillStyle = '#f59a3c'; x.beginPath(); x.ellipse(30, 32, 20, 13, 0, 0, 7); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(20, 28, 3, 0, 7); x.fill(); }
   else if (id === 'cow' || id === 'pig' || id === 'chicken') {
     const face = id === 'cow' ? '#f5f0e8' : id === 'pig' ? '#f4a7b9' : '#ffffff';
     x.fillStyle = face; x.fillRect(14, 16, 36, 34);
@@ -160,7 +166,16 @@ export class EnglishLayer {
   // 第一次挖到新方块：弹卡，读对解锁+星，3次不过解锁不给星，挖过的永不弹
   onMined(blockId) {
     const word = wordOf(blockId);
-    if (!word || this.learned.has(blockId) || this.isOpen) return;
+    if (!word || this.isOpen) return;
+    const crops = [BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT, BLOCKS.TOMATO, BLOCKS.CORN];
+    if (this.game.seed === 'Farm' && crops.includes(blockId)) {
+      this.dailyCount('pick', 3);
+      if (this.learned.has(blockId) && !this.dailyState().done['crop:' + blockId]) {
+        this.open({ word, blockId, title: '📅 每日复习！读一读', onPass: (withStar) => { this.dailyDone('crop:' + blockId); if (withStar) { this.stars++; this.starBurst(); } this.save(); this.updateStars(); }, onClose: null });
+        return;
+      }
+    }
+    if (this.learned.has(blockId)) return;
     this.open({
       word, blockId, title: '✨ 新方块！读一读，解锁图鉴',
       onPass: (withStar) => {
@@ -332,6 +347,9 @@ export class EnglishLayer {
     ab.onclick = () => this.talkAnimal();
     document.body.append(ab); this.animalBtn = ab;
     this.animals = [];
+    const dp = document.createElement('div');
+    dp.id = 'dailyPanel'; dp.hidden = true;
+    document.body.append(dp); this.dailyPanel = dp;
     const panel = document.createElement('div');
     panel.id = 'buildPanel'; panel.hidden = true;
     document.body.append(panel); this.buildPanel = panel;
@@ -636,6 +654,71 @@ export class EnglishLayer {
     render();
     document.body.append(el);
   }
+  dailyTasks() { return [
+    { key: 'read:cow', cn: '读一读奶牛', en: 'cow' },
+    { key: 'read:pig', cn: '读一读小猪', en: 'pig' },
+    { key: 'read:chicken', cn: '读一读小鸡', en: 'chicken' },
+    { key: 'feed', cn: '喂3次小动物', en: 'feed', need: 3 },
+    { key: 'pick', cn: '采摘3个作物', en: 'pick', need: 3 },
+    { key: 'egg', cn: '收1个鸡蛋', en: 'egg' },
+    { key: 'milk', cn: '挤1次牛奶', en: 'milk' },
+    { key: 'fish', cn: '捕1条鱼', en: 'fish' },
+  ]; }
+  dailyState() {
+    const today = new Date().toDateString(); let s = null;
+    try { s = JSON.parse(localStorage.getItem('kidsEnglish3d.daily') || 'null'); } catch (e) {}
+    if (!s || s.date !== today) { s = { date: today, done: {}, counts: {} }; this.saveDaily(s); }
+    return s;
+  }
+  saveDaily(s) { try { localStorage.setItem('kidsEnglish3d.daily', JSON.stringify(s)); } catch (e) {} }
+  dailyDone(key) {
+    const s = this.dailyState(); if (s.done[key]) return;
+    s.done[key] = true; this.saveDaily(s);
+    if (this.dailyTasks().every((t) => s.done[t.key])) {
+      this.stars += 3; this.save(); this.updateStars(); this.starBurst();
+      this.game.ui.toast('🏆 今日任务全部完成！⭐+3'); speak('Great job!');
+    }
+  }
+  dailyCount(key, need) {
+    const s = this.dailyState(); if (s.done[key]) return;
+    s.counts[key] = (s.counts[key] || 0) + 1; this.saveDaily(s);
+    if (s.counts[key] >= need) this.dailyDone(key);
+  }
+  showDaily() {
+    if (!this.dailyPanel) return;
+    const s = this.dailyState();
+    const rows = this.dailyTasks().map((t) => {
+      const prog = t.need ? ' (' + Math.min(s.counts[t.key] || 0, t.need) + '/' + t.need + ')' : '';
+      return '<div class="dailyRow">' + (s.done[t.key] ? '✅' : '⬜') + ' ' + t.cn + ' <span>' + t.en + '</span>' + prog + '</div>';
+    }).join('');
+    this.dailyPanel.innerHTML = '<div class="dailyCard"><h2>📅 每日任务</h2>' + rows + '<button id="dailyClose">返回游戏</button></div>';
+    this.dailyPanel.hidden = false;
+    this.dailyPanel.querySelector('#dailyClose').onclick = () => { this.dailyPanel.hidden = true; };
+  }
+  bubbleSprite(emoji) {
+    const c = document.createElement('canvas'); c.width = c.height = 96;
+    const x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.beginPath(); x.arc(48, 42, 34, 0, 7); x.fill();
+    x.beginPath(); x.moveTo(38, 70); x.lineTo(58, 70); x.lineTo(48, 92); x.closePath(); x.fill();
+    x.font = '42px serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(emoji, 48, 44);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+    sp.scale.set(0.95, 0.95, 1); return sp;
+  }
+  setBubble(a, emoji) {
+    if (a.bubbleEmoji === emoji) return;
+    a.bubbleEmoji = emoji;
+    if (a.bubble) { a.group.remove(a.bubble); a.bubble = null; }
+    if (!emoji) return;
+    const sp = this.bubbleSprite(emoji); sp.position.set(0, 2.1, 0);
+    a.group.add(sp); a.bubble = sp;
+  }
+  collectWord(id, cn, dailyKey, onDone) {
+    const give = () => { this.game.player.inventory.addItem(id, 1); this.game.ui.updateHotbar?.(); this.game.ui.toast('🎒 得到 ' + cn + ' ' + id + '！'); this.dailyDone(dailyKey); if (onDone) onDone(); };
+    if (!this.learned.has(id) || !this.dailyState().done[dailyKey]) {
+      this.open({ word: wordOf(id), blockId: id, title: this.learned.has(id) ? '📅 每日复习！读一读' : '🎉 读一读，收下它！', onPass: (withStar) => { this.learned.add(id); if (withStar) { this.stars++; this.starBurst(); } this.save(); this.updateStars(); give(); }, onClose: null });
+    } else give();
+  }
   animalFood(id) {
     return { cow: BLOCKS.WHEAT, pig: BLOCKS.CARROT, chicken: BLOCKS.CORN }[id];
   }
@@ -675,16 +758,33 @@ export class EnglishLayer {
     }
     g.position.set(x, 25, z);
     this.game.renderer.scene.add(g);
-    return { kind, group: g, legs, tx: x, tz: z, wait: Math.random() * 3, phase: Math.random() * 6 };
+    return { kind, group: g, legs, tx: x, tz: z, wait: Math.random() * 3, phase: Math.random() * 6, hungryIn: 45 + Math.random() * 45, eggIn: 40 + Math.random() * 40, hasEgg: false, milkReady: false, bubble: null, bubbleEmoji: null };
+  }
+  spawnFish() {
+    this.fish = [];
+    for (let i = 0; i < 3; i++) {
+      const grp = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.28, 0.2), new THREE.MeshLambertMaterial({ color: 0xf59a3c }));
+      grp.add(body);
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.36, 0.08), new THREE.MeshLambertMaterial({ color: 0xe8762b }));
+      tail.position.x = -0.36; grp.add(tail);
+      const cx = 14 + i * 2.5, cz = 12 + i * 2;
+      grp.position.set(cx, 24.75, cz);
+      this.game.renderer.scene.add(grp);
+      this.fish.push({ group: grp, cx, cz, r: 1.6 + i * 0.5, phase: i * 2.1, hiddenUntil: 0 });
+    }
   }
   spawnAnimals() {
     const spots = [['cow', 4, -6], ['cow', -2, 14], ['pig', 6, 2], ['pig', -4, -12],
       ['chicken', 2, 6], ['chicken', 8, 14], ['chicken', -6, 18]];
     this.animals = spots.map(([k, x, z]) => this.makeAnimal(k, x, z));
+    this.spawnFish();
   }
   clearAnimals() {
     for (const a of this.animals) this.game.renderer.scene.remove(a.group);
     this.animals = [];
+    for (const f of this.fish || []) this.game.renderer.scene.remove(f.group);
+    this.fish = []; this.nearFish = null;
     this.nearAnimal = null;
     if (this.animalBtn) this.animalBtn.hidden = true;
   }
@@ -702,8 +802,14 @@ export class EnglishLayer {
       if (dist < 0.4) {
         a.wait -= 0.12;
         if (a.wait <= 0) {
-          a.tx = -20 + Math.random() * 40;
+          for (let tries = 0; tries < 12; tries++) {
+            a.tx = -20 + Math.random() * 40;
           a.tz = -20 + Math.random() * 40;
+            const inPond = a.tx >= 11 && a.tx <= 21 && a.tz >= 9 && a.tz <= 19;
+            const inCrops = a.tx >= -21 && a.tx <= -4 && a.tz >= -17 && a.tz <= 9;
+            const inBarn = a.tx >= 7 && a.tx <= 17 && a.tz >= -19 && a.tz <= -9;
+            if (!inPond && !inCrops && !inBarn) break;
+          }
           a.wait = 2 + Math.random() * 4;
         }
       } else {
@@ -714,17 +820,35 @@ export class EnglishLayer {
         a.phase += 0.35;
         a.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(a.phase + (i % 2) * Math.PI) * 0.5));
       }
+      a.hungryIn -= 0.12;
+      if (a.kind === 'chicken' && !a.hasEgg) { a.eggIn -= 0.12; if (a.eggIn <= 0) a.hasEgg = true; }
+      this.setBubble(a, a.hasEgg ? '🥚' : a.milkReady ? '🥛' : a.hungryIn <= 0 ? (a.kind === 'cow' ? '🌾' : a.kind === 'pig' ? '🥕' : '🌽') : null);
       const d = Math.hypot(pos.x - p.x, pos.z - p.z);
       if (d < nearD) { nearD = d; near = a; }
     }
+    let nearFish = null, nearFishD = 4.5;
+    const nowMs = Date.now();
+    for (const f of this.fish || []) {
+      const hidden = nowMs < f.hiddenUntil;
+      f.group.visible = !hidden;
+      if (hidden) continue;
+      f.phase += 0.03;
+      const fx = f.cx + Math.cos(f.phase) * f.r, fz = f.cz + Math.sin(f.phase) * f.r * 0.7;
+      f.group.position.set(fx, 24.75 + Math.sin(f.phase * 2) * 0.06, fz);
+      f.group.rotation.y = -f.phase;
+      const fd = Math.hypot(fx - p.x, fz - p.z);
+      if (fd < nearFishD) { nearFishD = fd; nearFish = f; }
+    }
+    this.nearFish = nearFish;
     this.nearAnimal = near;
-    if (!near || g.state !== 'playing' || this.isOpen) { this.animalBtn.hidden = true; return; }
+    if ((!near && !this.nearFish) || g.state !== 'playing' || this.isOpen) { this.animalBtn.hidden = true; return; }
+    if (!near) { this.animalBtn.hidden = false; this.animalBtn.textContent = '🎣 捕鱼！读一读 fish'; return; }
     const w = wordOf(near.kind);
     const held = g.player.inventory.getSlot(g.player.selectedSlot);
     const food = this.animalFood(near.kind);
     const foodWord = wordOf(food);
     this.animalBtn.hidden = false;
-    this.animalBtn.textContent = !this.learned.has(near.kind)
+    this.animalBtn.textContent = near.hasEgg ? '🥚 收鸡蛋！读一读 egg' : near.milkReady ? '🥛 挤牛奶！读一读 milk' : !this.learned.has(near.kind)
       ? '👋 这是' + w.cn + '！读一读 ' + w.en
       : held && held.id === food
         ? '💛 喂' + w.cn + '吃' + foodWord.cn + ' Feed the ' + w.en
@@ -732,7 +856,10 @@ export class EnglishLayer {
   }
   talkAnimal() {
     const a = this.nearAnimal;
-    if (!a) return;
+    if (this.isOpen) return;
+    if (!a) { if (this.nearFish) { const f = this.nearFish; this.collectWord('fish', '鱼', 'fish', () => { f.hiddenUntil = Date.now() + 30000; f.group.visible = false; }); } return; }
+    if (a.hasEgg) { this.collectWord('egg', '鸡蛋', 'egg', () => { a.hasEgg = false; a.eggIn = 60 + Math.random() * 60; }); return; }
+    if (a.milkReady) { this.collectWord('milk', '牛奶', 'milk', () => { a.milkReady = false; }); return; }
     const w = wordOf(a.kind);
     const g = this.game;
     if (!this.learned.has(a.kind)) {
@@ -742,7 +869,7 @@ export class EnglishLayer {
           this.learned.add(a.kind);
           if (withStar) { this.stars++; this.starBurst(); }
           this.save(); this.updateStars();
-          this.questEvent('animal:' + a.kind);
+          this.questEvent('animal:' + a.kind); this.dailyDone('read:' + a.kind);
           g.ui.toast('图鉴解锁：' + w.en + ' ' + w.cn);
           speak(w.ex);
         },
@@ -750,16 +877,20 @@ export class EnglishLayer {
       });
       return;
     }
-    this.questEvent('animal:' + a.kind);
+    this.questEvent('animal:' + a.kind); this.dailyDone('read:' + a.kind);
   const held = g.player.inventory.getSlot(g.player.selectedSlot);
     const food = this.animalFood(a.kind);
+    if (!(held && held.id === food) && !this.dailyState().done['read:' + a.kind]) {
+      this.open({ word: w, blockId: a.kind, title: '📅 每日复习！读一读', onPass: (withStar) => { this.dailyDone('read:' + a.kind); if (withStar) { this.stars++; this.starBurst(); } this.save(); this.updateStars(); }, onClose: null });
+      return;
+    }
     if (held && held.id === food) {
       this.fed.add(a.kind);
       try { localStorage.setItem('kidsEnglish3d.fed', JSON.stringify([...this.fed])); } catch (e) {}
       g.player.inventory.removeItem(g.player.selectedSlot);
       g.ui.updateHotbar();
       this.stars++; this.save(); this.updateStars(); this.starBurst();
-      this.questEvent('feed:' + a.kind);
+      this.questEvent('feed:' + a.kind); this.dailyDone('read:' + a.kind); this.dailyCount('feed', 3); a.hungryIn = 90 + Math.random() * 60; if (a.kind === 'cow') a.milkReady = true;
       g.ui.toast('💛 ' + w.cn + '吃得好香！⭐+1');
       speak('Yum! Thank you!');
       a.group.position.y = 25.45;

@@ -198,7 +198,7 @@ export class World {
     const put = (id, dy = 0) => chunk.setBlock(x, y + dy, z, id);
     if (Math.abs(u) <= 1 && v >= -20 && v <= 22) chunk.setBlock(x, 24, z, B.GRAVEL);
     const fence = (Math.abs(u) === 24 && Math.abs(v) <= 24) || (Math.abs(v) === 24 && Math.abs(u) <= 24);
-    if (fence && !(v === 24 && Math.abs(u) <= 1)) { put(B.OAK_LOG); put(B.WOOD_PLANKS, 1); return; }
+    if (fence && !(v === 24 && Math.abs(u) <= 1)) { put(B.FENCE); return; }
     if (u >= -20 && u <= -5 && v >= -16 && v <= 8) {
       if ((v + 16) % 6 === 5) return;
       chunk.setBlock(x, 24, z, B.DIRT);

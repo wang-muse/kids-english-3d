@@ -5,16 +5,16 @@
 
 import { soundSystem } from './audio/audio.js';
 import { GameCamera } from './camera/camera.js';
-import { InputController } from './controls/controls.js?v=17';
+import { InputController } from './controls/controls.js?v=18';
 import { Physics } from './physics/physics.js';
 import { Player } from './player/player.js';
 import { WorldRenderer } from './render/renderer.js';
 import { SkySystem } from './render/sky.js';
-import { textureGenerator } from './render/textures.js?v=17';
-import { UIController } from './ui/ui.js?v=17';
+import { textureGenerator } from './render/textures.js?v=18';
+import { UIController } from './ui/ui.js?v=18';
 import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js';
 import { World } from './world/world.js';
-import { EnglishLayer, itemLabel } from './english/english.js?v=17';
+import { EnglishLayer, itemLabel } from './english/english.js?v=18';
 
 const read = (key, fallback) => {
   try {
@@ -283,6 +283,11 @@ class Game {
     const blockId = this.world.getBlock(x, y, z);
     const data = BLOCK_DATA[blockId];
     if (!y || !blockId || !data || data.hardness < 0) return;
+    if (this.seed === 'Farm' && ![BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT,
+      BLOCKS.TOMATO, BLOCKS.CORN, BLOCKS.FLOWER_RED, BLOCKS.FLOWER_YELLOW, BLOCKS.TALL_GRASS].includes(blockId)) {
+      this.ui.toast('🌻 农场要爱护哦，去菜地采摘吧');
+      return;
+    }
     // 点熔炉打开熔炼（建造模式下可挖掉）
     if (blockId === BLOCKS.FURNACE && !this.english.buildMode) {
       this.ui.furnace(x, y, z);
