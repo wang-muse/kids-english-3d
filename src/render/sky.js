@@ -1,5 +1,5 @@
-import { CONFIG } from '../utils/config.js';
-import { textureGenerator } from './textures.js?v=22';
+import { CONFIG } from '../utils/config.js?v=24';
+import { textureGenerator } from './textures.js?v=24';
 
 export class SkySystem {
   constructor(scene) {
@@ -68,7 +68,7 @@ export class SkySystem {
     });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(280, 32, 18), mat);
     scene.add(this.ambient, this.light, this.light.target, this.dome);
-    textureGenerator.water.uniforms = this.uniforms;
+    if (textureGenerator.water) textureGenerator.water.uniforms = this.uniforms;
   }
   update(dt, pos, distance, underwater) {
     this.dayTime = (this.dayTime + dt / CONFIG.DAY_DURATION_SECONDS) % 1;

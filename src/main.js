@@ -3,19 +3,19 @@
  * Developer: Wyzuk (https://github.com/wyzuk)
  */
 
-import { soundSystem } from './audio/audio.js';
-import { GameCamera } from './camera/camera.js';
-import { InputController } from './controls/controls.js?v=23';
-import { Physics } from './physics/physics.js';
-import { Player } from './player/player.js';
-import { WorldRenderer } from './render/renderer.js';
-import { SkySystem } from './render/sky.js';
-import { textureGenerator } from './render/textures.js?v=23';
-import { UIController } from './ui/ui.js?v=23';
-import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js';
-import { World } from './world/world.js';
-import { EnglishLayer, itemLabel } from './english/english.js?v=23';
-import { Village } from './village.js?v=23';
+import { soundSystem } from './audio/audio.js?v=24';
+import { GameCamera } from './camera/camera.js?v=24';
+import { InputController } from './controls/controls.js?v=24';
+import { Physics } from './physics/physics.js?v=24';
+import { Player } from './player/player.js?v=24';
+import { WorldRenderer } from './render/renderer.js?v=24';
+import { SkySystem } from './render/sky.js?v=24';
+import { textureGenerator } from './render/textures.js?v=24';
+import { UIController } from './ui/ui.js?v=24';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=24';
+import { World } from './world/world.js?v=24';
+import { EnglishLayer, itemLabel } from './english/english.js?v=24';
+import { Village } from './village.js?v=24';
 
 const read = (key, fallback) => {
   try {
@@ -95,15 +95,15 @@ class Game {
   }
 
   start(seed = this.seed) {
-    if (!this.renderer) {
+    if (this.starting) return; this.starting = true; if (!this.renderer || !this.sky) {
       try {
-        textureGenerator.generateAll();
+        if (!textureGenerator.solid) textureGenerator.generateAll();
         this.camera = new GameCamera();
-        this.renderer = new WorldRenderer(this.canvas, this.camera);
-        this.sky = new SkySystem(this.renderer.scene);
+        if (!this.renderer) this.renderer = new WorldRenderer(this.canvas, this.camera);
+        if (!this.sky) this.sky = new SkySystem(this.renderer.scene); if (!this.contextGuard) { this.contextGuard = true; this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.starting = false; this.ui.toast('WebGL 上下文已丢失，请重新加载页面再试'); }); window.addEventListener('pagehide', () => { try { this.renderer.renderer.forceContextLoss(); } catch (err) {} }); }
       } catch (error) {
         console.error(error);
-        this.ui.toast('WebGL 启动失败，请检查浏览器硬件加速');
+        this.starting = false; this.ui.toast('WebGL 启动失败: ' + (error && error.message ? error.message : error));
         return;
       }
     }
@@ -151,7 +151,7 @@ class Game {
 
   resume() {
     this.ui.panel.close();
-    this.state = 'playing';
+    this.state = 'playing'; this.starting = false;
     document.querySelector('#home').hidden = true;
     document.querySelector('#hud').hidden = false;
     document.activeElement?.blur();
