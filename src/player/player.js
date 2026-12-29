@@ -3,9 +3,9 @@
  * First-person movement, camera-relative WASD vectors, inertia/acceleration, and Creative flying mode
  */
 
-import { soundSystem } from '../audio/audio.js?v=28';
-import { Inventory } from '../inventory/inventory.js?v=28';
-import { CONFIG } from '../utils/config.js?v=28';
+import { soundSystem } from '../audio/audio.js?v=29';
+import { Inventory } from '../inventory/inventory.js?v=29';
+import { CONFIG } from '../utils/config.js?v=29';
 
 export class Player {
   constructor(camera, physics) {

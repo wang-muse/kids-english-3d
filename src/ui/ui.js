@@ -1,11 +1,11 @@
-import { soundSystem } from '../audio/audio.js?v=28';
-import { Music, scores } from '../audio/music.js?v=28';
-import { icon } from './icons.js?v=28';
-import { BLOCK_DATA } from '../utils/config.js?v=28';
-import { textureGenerator } from '../render/textures.js?v=28';
-import { RECIPES } from '../crafting/crafting.js?v=28';
-import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=28';
-import { BLOCKS, ITEMS } from '../utils/config.js?v=28';
+import { soundSystem } from '../audio/audio.js?v=29';
+import { Music, scores } from '../audio/music.js?v=29';
+import { icon } from './icons.js?v=29';
+import { BLOCK_DATA } from '../utils/config.js?v=29';
+import { textureGenerator } from '../render/textures.js?v=29';
+import { RECIPES } from '../crafting/crafting.js?v=29';
+import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=29';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=29';
 
 const $ = (s) => document.querySelector(s);
 const button = (name, label, primary = false) =>
@@ -299,7 +299,7 @@ export class UIController {
 
   credits() {
     this.content.innerHTML =
-      '<img src="assets/block.svg" alt=""><h2>ZJCRAFT</h2>' +
+      '<img src="assets/block.svg" alt=""><h2>ZJ CRAFT</h2>' +
       '<p>作者 <a href="https://github.com/wyzuk" target="_blank" rel="noopener">Wyzuk</a></p>' +
       '<p>Browser edition rebuilt with OpenAI Codex. Title artwork created with OpenAI Imagegen.</p>' +
       '<p>Original music</p><div id="songs"></div>' +
