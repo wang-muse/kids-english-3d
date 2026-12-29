@@ -2,9 +2,9 @@ import { soundSystem } from '../audio/audio.js';
 import { Music, scores } from '../audio/music.js';
 import { icon } from './icons.js';
 import { BLOCK_DATA } from '../utils/config.js';
-import { textureGenerator } from '../render/textures.js?v=20';
+import { textureGenerator } from '../render/textures.js?v=21';
 import { RECIPES } from '../crafting/crafting.js';
-import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=20';
+import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=21';
 import { BLOCKS, ITEMS } from '../utils/config.js';
 
 const $ = (s) => document.querySelector(s);
