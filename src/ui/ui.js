@@ -2,9 +2,9 @@ import { soundSystem } from '../audio/audio.js';
 import { Music, scores } from '../audio/music.js';
 import { icon } from './icons.js';
 import { BLOCK_DATA } from '../utils/config.js';
-import { textureGenerator } from '../render/textures.js?v=19';
+import { textureGenerator } from '../render/textures.js?v=20';
 import { RECIPES } from '../crafting/crafting.js';
-import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=19';
+import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=20';
 import { BLOCKS, ITEMS } from '../utils/config.js';
 
 const $ = (s) => document.querySelector(s);
@@ -322,7 +322,7 @@ export class UIController {
   slot(item, active, numbered = false) {
     const el = document.createElement('button');
     el.className = 'slot' + (active ? ' active' : '');
-    el.title = item ? itemLabel(item.id) || BLOCK_DATA[item.id].name : '空';
+    el.title = item ? itemLabel(item.id) || (BLOCK_DATA[item.id]?.name || String(item.id)) : '空';
     el.setAttribute('aria-label', el.title);
     if (item)
       el.innerHTML =

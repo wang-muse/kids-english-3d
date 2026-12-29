@@ -4,7 +4,7 @@
  */
 import { BLOCKS, ITEMS } from '../utils/config.js';
 import { TOOL_ICONS } from './toolIcons.js?v=7';
-import { textureGenerator } from '../render/textures.js?v=19';
+import { textureGenerator } from '../render/textures.js?v=20';
 
 // 词库数据：以后加词只加这里
 export const WORDS = {
@@ -67,7 +67,7 @@ Object.assign(WORDS, {
 });
 export const wordOf = (id) => WORDS[id] || null;
 const _iconCache = {};
-export function iconFor(id) {
+function iconForRaw(id) {
   if (TOOL_ICONS[id]) return TOOL_ICONS[id];
   if (typeof id === 'number') return textureGenerator.icon(id);
   if (_iconCache[id]) return _iconCache[id];
@@ -103,7 +103,7 @@ export function iconFor(id) {
   }
   return (_iconCache[id] = c.toDataURL());
 }
-export const itemLabel = (id) => {
+export const PLACEHOLDER_ICON='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="12" fill="#ffe9b8"/><text x="32" y="46" font-size="38" text-anchor="middle" fill="#8a5a2b">?</text></svg>'); export function iconFor(id){try{return iconForRaw(id)||PLACEHOLDER_ICON;}catch(e){console.warn('iconFor fallback',id,e);return PLACEHOLDER_ICON;}} export const itemLabel = (id) => {
   const w = WORDS[id];
   return w ? w.en + ' ' + w.cn : '';
 };

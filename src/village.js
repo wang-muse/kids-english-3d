@@ -1,6 +1,6 @@
 // Village: coins, shops, NPCs, quests, furniture blueprints. Passive seeing/listening; reading at most once per 60s.
 import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js';const FARM_SEED = 'Farm';
-import { speak } from './english/english.js?v=19';
+import { speak } from './english/english.js?v=20';
 const KEY='kidsEnglish3d.village';
 const NUM=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 const numWord=n=>NUM[n]||String(n);
@@ -39,7 +39,7 @@ export class Village{
  give(id,n=1){this.inv.addItem(id,n);this.game.ui.updateHotbar?.();}
  learn(en){const ids={cat:201,kite:202,chair:36,table:37,lamp:38,bed:39,bookshelf:40};if(ids[en]&&this.en.learned){this.en.learned.add(ids[en]);this.en.save?.();}}
  toast(m){this.game.ui.toast(m);}
- floatText(en,cn){const d=document.createElement('div');d.innerHTML='<div style="font-size:34px;font-weight:900">'+en+'</div><div>'+(cn||'')+'</div>';d.style.cssText='position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:90;background:rgba(255,248,220,.95);border:3px solid #e8a33d;border-radius:18px;padding:12px 26px;text-align:center;color:#5a3a1a;pointer-events:none';document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+ floatText(en,cn){const d=document.createElement('div');d.className='sentence-bubble';d.style.cssText='position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9999;background:#fff8dc;color:#222222;border:3px solid #d9a441;border-radius:18px;padding:14px 24px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;max-width:88vw;font-family:sans-serif;';d.innerHTML='<div style="font-size:34px;font-weight:900">'+en+'</div><div>'+(cn||'')+'</div>';d.style.cssText='position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:90;background:rgba(255,248,220,.95);border:3px solid #e8a33d;border-radius:18px;padding:12px 26px;text-align:center;color:#5a3a1a;pointer-events:none';document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
  buildNPCs(){const scene=this.game.renderer.scene;this.npcs=NPCS.map(n=>{const g=new THREE.Group();const s=n.small?0.72:1;
    g.add(box(0.34*s,0.7*s,0.34*s,n.pants,-0.2*s,0.35*s,0));g.add(box(0.34*s,0.7*s,0.34*s,n.pants,0.2*s,0.35*s,0));
    g.add(box(0.85*s,0.85*s,0.5*s,n.shirt,0,1.12*s,0));g.add(box(0.28*s,0.75*s,0.28*s,n.shirt,-0.58*s,1.1*s,0));g.add(box(0.28*s,0.75*s,0.28*s,n.shirt,0.58*s,1.1*s,0));
@@ -80,7 +80,7 @@ export class Village{
  onAction(){if(!this.near)return;if(this.near.kind==='cat'){this.readingGate('cat','貓',()=>{this.state.catFound=true;this.learn('cat');this.save();this.toast('🐱 cat! 帶貓返去搵 Grandma');speak('cat');});return;}
   if(this.near.kind==='kite'){this.readingGate('kite','風箏',()=>{this.state.kiteTaken=true;this.learn('kite');this.kite.visible=false;this.save();this.toast('🪁 kite! 帶風箏返去搵 Tom');speak('kite');});return;}
   const id=this.near.id;if(id==='grandma'||id==='tom')this.openQuest(id);else this.openShop(id);}
- readingGate(en,cn,cb){const now=Date.now(),last=this.en.lastReadAt||0;
+ readingGate(en,cn,cb){if(en&&en.trim().includes(' ')){speak(en);this.floatText(en,cn);if(cb)cb();return;}const now=Date.now(),last=this.en.lastReadAt||0;
   if(now-last<60000){this.floatText(en,cn);cb();return;}
   this.en.lastReadAt=now;this.panelOpen=true;this.en.overlayOpen=true;
   const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';

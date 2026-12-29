@@ -5,17 +5,17 @@
 
 import { soundSystem } from './audio/audio.js';
 import { GameCamera } from './camera/camera.js';
-import { InputController } from './controls/controls.js?v=19';
+import { InputController } from './controls/controls.js?v=20';
 import { Physics } from './physics/physics.js';
 import { Player } from './player/player.js';
 import { WorldRenderer } from './render/renderer.js';
 import { SkySystem } from './render/sky.js';
-import { textureGenerator } from './render/textures.js?v=19';
-import { UIController } from './ui/ui.js?v=19';
+import { textureGenerator } from './render/textures.js?v=20';
+import { UIController } from './ui/ui.js?v=20';
 import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js';
 import { World } from './world/world.js';
-import { EnglishLayer, itemLabel } from './english/english.js?v=19';
-import { Village } from './village.js?v=19';
+import { EnglishLayer, itemLabel } from './english/english.js?v=20';
+import { Village } from './village.js?v=20';
 
 const read = (key, fallback) => {
   try {
