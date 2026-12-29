@@ -3,19 +3,19 @@
  * Developer: Wyzuk (https://github.com/wyzuk)
  */
 
-import { soundSystem } from './audio/audio.js?v=33';
-import { GameCamera } from './camera/camera.js?v=33';
-import { InputController } from './controls/controls.js?v=33';
-import { Physics } from './physics/physics.js?v=33';
-import { Player } from './player/player.js?v=33';
-import { WorldRenderer } from './render/renderer.js?v=33';
-import { SkySystem } from './render/sky.js?v=33';
-import { textureGenerator } from './render/textures.js?v=33';
-import { UIController } from './ui/ui.js?v=33';
-import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=33';
-import { World } from './world/world.js?v=33';
-import { EnglishLayer, itemLabel } from './english/english.js?v=33';
-import { Village } from './village.js?v=33';
+import { soundSystem } from './audio/audio.js?v=34';
+import { GameCamera } from './camera/camera.js?v=34';
+import { InputController } from './controls/controls.js?v=34';
+import { Physics } from './physics/physics.js?v=34';
+import { Player } from './player/player.js?v=34';
+import { WorldRenderer } from './render/renderer.js?v=34';
+import { SkySystem } from './render/sky.js?v=34';
+import { textureGenerator } from './render/textures.js?v=34';
+import { UIController } from './ui/ui.js?v=34';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=34';
+import { World } from './world/world.js?v=34';
+import { EnglishLayer, itemLabel } from './english/english.js?v=34';
+import { Village } from './village.js?v=34';
 
 const read = (key, fallback) => {
   try {

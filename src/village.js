@@ -1,6 +1,6 @@
 // Village: coins, shops, NPCs, quests, furniture blueprints. Passive seeing/listening; reading at most once per 60s.
-import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js?v=33';const FARM_SEED = 'Farm';
-import { speak } from './english/english.js?v=33';
+import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js?v=34';const FARM_SEED = 'Farm';
+import { speak } from './english/english.js?v=34';
 const KEY='kidsEnglish3d.village';
 const NUM=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 const numWord=n=>NUM[n]||String(n);
@@ -28,7 +28,7 @@ const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书燈灯�
  constructor(game){this.game=game;this.en=game.english;this.inv=null;this.state={g:0,t:0,affection:0,blueprints:[],furniture:[],streak:[],catSpot:0,catFound:false,kiteTaken:false,tomBp:0};try{Object.assign(this.state,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
   this.near=null;this.lastSpeak={};this.lineIdx={};this.panelOpen=false;
   window.__village=this;const init=()=>{if(this.ready||!game.world||!game.player||!game.renderer)return;if(game.world.seed!==FARM_SEED&&game.seed!==FARM_SEED)return;this.inv=game.player.inventory;this.ready=true;this.migrateFurniture(false);setTimeout(()=>this.migrateFurniture(false),2500);setTimeout(()=>this.migrateFurniture(true),7000);setInterval(()=>this.migrateFurniture(false),15000);
-  this.buildNPCs();this.buildCatKite();this.buildDOM();this.checkStreak();if(location.search.includes('village')){game.player.position.set(-20,26,41);this.give(27,3);}};
+  this.buildNPCs();this.buildCatKite();this.buildDOM();this.checkStreak();};
   setInterval(()=>{init();this.tick();},250);const loop=()=>{this.animate();requestAnimationFrame(loop);};loop();
   window.__village=this;}
  save(){localStorage.setItem(KEY,JSON.stringify(this.state));}
@@ -65,7 +65,7 @@ const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书燈灯�
   this.bubble.innerHTML='<div style="font-size:30px;font-weight:900">'+en+'</div><div style="font-size:18px;color:#666">'+simp(cn)+'</div>';this.bubble.style.display='block';clearTimeout(this._bt);this._bt=setTimeout(()=>this.bubble.style.display='none',4200);speak(en);}
  questOf(id){return id==='grandma'?GQUESTS[this.state.g%GQUESTS.length]:TQUESTS[this.state.t%TQUESTS.length];}
  questReady(id){const q=this.questOf(id);if(q.type==='item')return this.count(q.id)>=q.n;if(q.type==='cat')return this.state.catFound;if(q.type==='kite')return this.state.kiteTaken;return false;}
- tick(){if(!this.npcs||this.panelOpen)return;if(!this._tp){this._tp=1;const q=new URLSearchParams(location.search).get('village');const spots={grandma:[-14,33],furniture:[11,41],plaza:[0,36],tom:[14,33]};if(spots[q])this.game.player.position.set(spots[q][0],26,spots[q][1]);}const p=this.game.player.position;let best=null,bd=1e9;
+ tick(){if(!this.npcs||this.panelOpen)return;const p=this.game.player.position;let best=null,bd=1e9;
   for(const n of this.npcs){const d=Math.hypot(p.x-n.x,p.z-n.z);if(d<bd){bd=d;best=n;}}
   const catD=this.cat?Math.hypot(p.x-this.cat.position.x,p.z-this.cat.position.z):99;
   const kiteD=this.kite?Math.hypot(p.x-3.5,p.z-46.5):99;
