@@ -42,7 +42,7 @@ class Game {
     this.actionCooldownMs = 220;
     this.lastMineTime = this.lastPlaceTime = 0;
     this.ui = new UIController(this);
-    try { this.english = new EnglishLayer(this); } catch (e) { console.error(e); setTimeout(() => alert('English error: ' + e.message), 800); }    try { this.village = new Village(this); } catch (e) { console.error(e); setTimeout(() => alert('Village error: ' + e.message), 800); }
+    try { this.english = new EnglishLayer(this); } catch (e) { console.error(e); setTimeout(() => console.error('English error: ' + e.message), 800); }    try { this.village = new Village(this); } catch (e) { console.error(e); setTimeout(() => console.error('Village error: ' + e.message), 800); }
     this.controls = new InputController(this);
     this.applySettings();
     window.addEventListener('pagehide', () => this.save());
