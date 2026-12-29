@@ -1,6 +1,6 @@
 // Village: coins, shops, NPCs, quests, furniture blueprints. Passive seeing/listening; reading at most once per 60s.
-import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js?v=31';const FARM_SEED = 'Farm';
-import { speak } from './english/english.js?v=31';
+import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js?v=32';const FARM_SEED = 'Farm';
+import { speak } from './english/english.js?v=32';
 const KEY='kidsEnglish3d.village';
 const NUM=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 const numWord=n=>NUM[n]||String(n);
@@ -80,18 +80,18 @@ const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书燈灯�
  onAction(){if(!this.near)return;if(this.near.kind==='cat'){this.readingGate('cat','貓',()=>{this.state.catFound=true;this.learn('cat');this.save();this.toast('🐱 cat! 帶貓返去搵 Grandma');speak('cat');});return;}
   if(this.near.kind==='kite'){this.readingGate('kite','風箏',()=>{this.state.kiteTaken=true;this.learn('kite');this.kite.visible=false;this.save();this.toast('🪁 kite! 帶風箏返去搵 Tom');speak('kite');});return;}
   const id=this.near.id;if(id==='grandma'||id==='tom')this.openQuest(id);else this.openShop(id);}
- readingGate(en,cn,cb){cn=simp(cn);if(en&&en.trim().includes(' ')){speak(en);this.floatText(en,cn);if(cb)cb();return;}const now=Date.now(),last=this.en.lastReadAt||0;
+ readingGate(en,cn,cb){cn=simp(cn);if(en&&en.trim().includes(' ')){speak(en);this.floatText(en,cn);if(cb)cb();return;}const now=Date.now(),last=(this.en.lastReadByWord||{})[en]||0;
   if(now-last<60000){this.floatText(en,cn);cb();return;}
-  this.en.lastReadAt=now;this.panelOpen=true;this.en.overlayOpen=true;
+  this.panelOpen=true;this.en.overlayOpen=true;
   const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
-  d.innerHTML='<div style="background:#fff8e6;border:4px solid #e8a33d;border-radius:24px;padding:28px 36px;text-align:center;max-width:90vw"><div style="font-size:20px">🎤 讀一讀 Read aloud</div><div style="font-size:44px;font-weight:900;margin:12px 0">'+en+'</div><div style="font-size:20px;color:#666">'+simp(cn)+'</div><div class="msg" style="min-height:28px;margin:8px"></div><button class="listen" style="font-size:20px;padding:10px 20px;border-radius:999px;margin:4px">🔊 聽一聽</button><button class="mic" style="font-size:20px;padding:10px 20px;border-radius:999px;margin:4px;background:#7ab648;color:#fff;border:0">🎤 我讀</button><button class="done" style="font-size:20px;padding:10px 20px;border-radius:999px;margin:4px">✅ 我讀完</button></div>';
+  d.innerHTML='<div style="background:#fff8e6;border:4px solid #e8a33d;border-radius:24px;padding:28px 36px;text-align:center;max-width:90vw"><div style="font-size:20px">🎤 讀一讀 Read aloud</div><div style="font-size:60px;line-height:1.1">'+({chair:'🪑',table:'🪵',lamp:'💡',bed:'🛏️',bookshelf:'📚',apple:'🍎',carrot:'🥕',egg:'🥚',milk:'🥛',fish:'🐟',wood:'🪵',stone:'🪨',coal:'⚫',bread:'🍞',cat:'🐱',kite:'🪁'}[en]||'🔤')+'</div><div style="font-size:44px;font-weight:900;margin:12px 0">'+en+'</div><div style="font-size:20px;color:#666">'+simp(cn)+'</div><div class="msg" style="min-height:28px;margin:8px"></div><button class="listen" style="font-size:20px;padding:10px 20px;border-radius:999px;margin:4px">🔊 聽一聽</button><button class="mic" style="font-size:20px;padding:10px 20px;border-radius:999px;margin:4px;background:#7ab648;color:#fff;border:0">🎤 我讀</button><button class="done" style="font-size:20px;padding:10px 20px;border-radius:999px;margin:4px">✅ 我讀好了</button><button class="close" style="font-size:20px;padding:12px 16px;border-radius:16px">✕</button></div>';
   document.body.appendChild(d);let tries=0;
-  const finish=()=>{d.remove();this.panelOpen=false;this.en.overlayOpen=false;this.en.lastReadAt=Date.now();cb();};
-  d.querySelector('.listen').onclick=()=>speak(en);
+  const finish=()=>{d.remove();this.panelOpen=false;this.en.overlayOpen=false;(this.en.lastReadByWord=this.en.lastReadByWord||{})[en]=Date.now();cb();};
+  d.querySelector('.close').onclick=()=>{d.remove();this.panelOpen=false;this.en.overlayOpen=false;this.toast('取消 Cancelled');};d.querySelector('.listen').onclick=()=>speak(en);
   d.querySelector('.done').onclick=finish;
   d.querySelector('.mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const msg=d.querySelector('.msg');if(!SR){msg.textContent='呢部機冇咪高峰，讀完撳 ✅ 就得！';return;}
    const r=new SR();r.lang='en-US';r.interimResults=false;msg.textContent='🎤 听着…';
-   r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();const keys=en.toLowerCase().replace(/[^a-z ]/g,'').split(' ').filter(w=>w.length>2);const hit=keys.some(k=>said.includes(k));tries++;if(hit||tries>=3){msg.textContent='🌟 Great!';setTimeout(finish,500);}else msg.textContent='再試一次，你可以的！ ('+said+')';};
+   r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();const keys=en.toLowerCase().replace(/[^a-z ]/g,'').split(' ').filter(w=>w.length>2);const hit=keys.some(k=>said.includes(k));tries++;if(hit||tries>=3){if(hit)this.addCoins(2);msg.textContent=hit?'🌟 Great! +2 coins':'🌟 Great!';setTimeout(finish,500);}else msg.textContent='再試一次，你可以的！ ('+said+')';};
    r.onerror=()=>{tries++;msg.textContent=tries>=3?'🌟 Great!':'再試一次，你可以的！';if(tries>=3)setTimeout(finish,500);};
    try{r.start();}catch(e){}};
   speak(en);}
@@ -105,14 +105,14 @@ const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书燈灯�
   let rows=list.map(([iid,en,cn,price])=>{const c=this.count(iid);return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #d9b878"><span style="font-size:22px"><b>'+en+'</b> '+simp(cn)+' × '+c+'</span><span>🪙 '+price+' each</span>'+(c>0?'<button data-sell="'+iid+'" style="font-size:18px;padding:8px 16px;border-radius:999px;background:#7ab648;color:#fff;border:0">賣 Sell 1</button><button data-sellall="'+iid+'" style="font-size:18px;padding:8px 16px;border-radius:999px">賣晒 All</button>':'<span style="color:#999">没有货</span>')+'</div>';}).join('');
   const d=this.openPanel('<h2 style="text-align:center;margin:4px">'+title+'</h2><div style="text-align:center;font-size:22px">🪙 '+this.coins()+' coins</div>'+rows);
   const doSell=(iid,all)=>{const item=list.find(x=>String(x[0])===String(iid));iid=item[0];const n=all?this.count(iid):1;if(n<=0)return;const total=n*item[3];this.closePanel();
-   this.readingGate('I want to sell '+this.plural(item[1]),'我想賣'+item[2],()=>{this.remove(iid,n);this.addCoins(total);const reply=numWord(total)+(total===1?' coin!':' coins!');this.floatText(reply,'🪙 +'+total);this.toast('🪙 +'+total+' · '+reply);speak(reply);});};
+   speak('I want to sell '+this.plural(item[1]));this.readingGate(item[1],item[2],()=>{this.remove(iid,n);this.addCoins(total);const reply=numWord(total)+(total===1?' coin!':' coins!');this.floatText(reply,'🪙 +'+total);this.toast('🪙 +'+total+' · '+reply);speak(reply);});};
   d.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>doSell(+b.dataset.sell,false));
   d.querySelectorAll('[data-sellall]').forEach(b=>b.onclick=()=>doSell(+b.dataset.sellall,true));}
  ownedList(){if(!this.state.furniture.length)return '<div>还没有家具</div>';return this.state.furniture.map(f=>'<div style="font-size:20px">'+f.icon+' <b>'+f.en+'</b> '+f.cn+' · '+(f.color||'original')+' · '+(f.name||'my furniture')+'</div>').join('');}
  openFurniture(){let rows=FURN.map(f=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #d9b878"><span style="font-size:24px">'+f.icon+' <b>'+f.en+'</b> '+f.cn+'</span><span>🪙 '+f.price+'</span><button data-buy="'+f.id+'" style="font-size:18px;padding:8px 18px;border-radius:999px;background:#e8a33d;color:#fff;border:0">買 Buy</button></div>').join('');
   const bp=this.state.blueprints.length?FURN.filter(f=>this.state.blueprints.includes(f.en)).map(f=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><span style="font-size:22px">📐 '+f.icon+' <b>'+f.en+'</b> blueprint 圖紙</span><button data-craft="'+f.id+'" style="font-size:18px;padding:8px 18px;border-radius:999px;background:#7ab648;color:#fff;border:0">整 Craft</button></div>').join(''):'<div>未有圖紙（幫 Tom / Grandma 或連續7日每日任務）</div>';
   const d=this.openPanel('<h2 style="text-align:center;margin:4px">🪑 Furniture 家具店</h2><div style="text-align:center;font-size:22px">🪙 '+this.coins()+' coins</div>'+rows+'<h3>我的家具 My furniture（建造模式擺出嚟）</h3>'+this.ownedList()+'<h3>📐 圖紙 Blueprints</h3>'+bp);
-  d.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const f=FURN.find(x=>x.id===+b.dataset.buy);if(this.coins()<f.price){this.toast('🪙 唔夠金幣！賣啲嘢先啦');speak('More coins, please.');return;}this.addCoins(-f.price);this.give(f.id,1);this.state.furniture.push({id:f.id,en:f.en,cn:f.cn,icon:f.icon,color:'original',name:this.en.houseName||'my furniture'});this.learn(f.en);this.save();this.toast(f.icon+' '+f.en+' '+f.cn+' 🪙 -'+f.price);speak(f.en);this.openFurniture();});
+  d.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const f=FURN.find(x=>x.id===+b.dataset.buy);if(this.coins()<f.price){this.toast('🪙 唔夠金幣！賣啲嘢先啦');speak('More coins, please.');return;}speak('I want a '+f.en+'.');this.readingGate(f.en,f.cn,()=>{this.addCoins(-f.price);this.give(f.id,1);this.state.furniture.push({id:f.id,en:f.en,cn:f.cn,icon:f.icon,color:'original',name:this.en.houseName||'my furniture'});this.learn(f.en);this.save();this.toast(f.icon+' '+f.en+' '+f.cn+' 🪙 -'+f.price);speak(f.en);this.openFurniture();});});
   d.querySelectorAll('[data-craft]').forEach(b=>b.onclick=()=>this.openCraft(FURN.find(x=>x.id===+b.dataset.craft)));}
  grantBlueprint(en){if(!this.state.blueprints.includes(en)){this.state.blueprints.push(en);this.toast('📐 blueprint! '+en+' 圖紙');this.floatText(en+' blueprint','圖紙');speak(en+' blueprint');}}
  openQuest(id){const q=this.questOf(id);const ready=this.questReady(id);const who=id==='grandma'?'👵 Grandma 奶奶':'👦 Tom';
