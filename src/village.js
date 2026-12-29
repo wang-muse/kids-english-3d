@@ -1,12 +1,12 @@
 // Village: coins, shops, NPCs, quests, furniture blueprints. Passive seeing/listening; reading at most once per 60s.
-import { BLOCKS, ITEMS, FARM_SEED } from './utils/config.js';
+import { BLOCKS, BLOCK_DATA, ITEM_DATA, FARM_SEED } from './utils/config.js';
 import { speak } from './english/english.js?v=19';
 const KEY='kidsEnglish3d.village';
 const NUM=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 const numWord=n=>NUM[n]||String(n);
-const FURN=[{id:36,en:'chair',cn:'椅子',icon:'🪑',price:20,mat:[[9,4]]},{id:37,en:'table',cn:'桌子',icon:'🪵',price:30,mat:[[9,6]]},{id:38,en:'lamp',cn:'燈',icon:'💡',price:25,mat:[[9,2],[101,1]]},{id:39,en:'bed',cn:'床',icon:'🛏️',price:50,mat:[[9,6],[30,3]]},{id:40,en:'bookshelf',cn:'書架',icon:'📚',price:40,mat:[[9,8]]}];
-const GROCERY=[[26,'apple','蘋果',2],[27,'carrot','胡蘿蔔',2],[33,'tomato','西紅柿',2],[30,'wheat','小麥',2],[34,'corn','玉米',2],[28,'pumpkin','南瓜',2],[31,'egg','雞蛋',3],[32,'milk','牛奶',4],[35,'fish','魚',5]];
-const SMITH=[[6,'oak log','橡木原木',1],[4,'cobblestone','圓石',1],[3,'stone','石頭',1],[101,'coal','煤',3],[11,'iron ore','鐵礦石',4],[12,'gold ore','金礦石',6],[104,'diamond','鑽石',15]];
+const FURN=[{id:36,en:'chair',cn:'椅子',icon:'🪑',price:20,mat:[[9,4]]},{id:37,en:'table',cn:'桌子',icon:'🪵',price:30,mat:[[9,6]]},{id:38,en:'lamp',cn:'燈',icon:'💡',price:25,mat:[[9,2],['coal',1]]},{id:39,en:'bed',cn:'床',icon:'🛏️',price:50,mat:[[9,6],[30,3]]},{id:40,en:'bookshelf',cn:'書架',icon:'📚',price:40,mat:[[9,8]]}];
+const GROCERY=[[27,'apple','蘋果',2],[28,'carrot','胡蘿蔔',2],[33,'tomato','西紅柿',2],[30,'wheat','小麥',2],[34,'corn','玉米',2],[29,'pumpkin','南瓜',2],['egg','egg','雞蛋',3],['milk','milk','牛奶',4],['fish','fish','魚',5]];
+const SMITH=[[7,'oak log','橡木原木',1],[4,'cobblestone','圓石',1],[3,'stone','石頭',1],['coal','coal','煤',3],[11,'iron ore','鐵礦石',4],[12,'gold ore','金礦石',6],['diamond','diamond','鑽石',15]];
 const LINES={
  grocery:[['Good morning!','早上好！'],['Nice carrots!','胡蘿蔔真好！'],['Fresh eggs today!','今天有新鮮雞蛋！'],['Thank you, dear!','謝謝你，親愛的！'],['Come again!','歡迎再來！']],
  blacksmith:[['Strong tools here!','這裡有堅固的工具！'],['Iron is heavy.','鐵很重。'],['Good work!','做得好！'],['Bring me stone.','給我帶來石頭。'],['See you soon!','很快再見！']],
@@ -19,8 +19,8 @@ const NPCS=[
  {id:'furniture',name:'Miss Wood',cn:'家具店',x:11,z:43.6,shirt:0xd97742,pants:0x7a4a21,hair:0x8a5a2b,sign:'Furniture 家具店',sx:11,sz:47},
  {id:'grandma',name:'Grandma',cn:'奶奶',x:-14,z:35.6,shirt:0x9b6bc3,pants:0x7a4a8a,hair:0xdddddd,bun:true},
  {id:'tom',name:'Tom',cn:'湯姆',x:14,z:35.6,shirt:0x3a7bd5,pants:0x2b4a7a,hair:0x3a2a1a,small:true}];
-const GQUESTS=[{type:'item',id:31,n:3,en:'three eggs',cn:'3個雞蛋'},{type:'item',id:32,n:2,en:'two milk',cn:'2瓶牛奶'},{type:'item',id:27,n:3,en:'three carrots',cn:'3根胡蘿蔔'},{type:'cat',en:'find my cat',cn:'找到我的貓'}];
-const TQUESTS=[{type:'item',id:104,n:1,en:'one diamond',cn:'1顆鑽石'},{type:'item',id:26,n:3,en:'three apples',cn:'3個蘋果'},{type:'kite',en:'find my kite',cn:'找到我的風箏'}];
+const GQUESTS=[{type:'item',id:'egg',n:3,en:'three eggs',cn:'3個雞蛋'},{type:'item',id:'milk',n:2,en:'two milk',cn:'2瓶牛奶'},{type:'item',id:28,n:3,en:'three carrots',cn:'3根胡蘿蔔'},{type:'cat',en:'find my cat',cn:'找到我的貓'}];
+const TQUESTS=[{type:'item',id:'diamond',n:1,en:'one diamond',cn:'1顆鑽石'},{type:'item',id:27,n:3,en:'three apples',cn:'3個蘋果'},{type:'kite',en:'find my kite',cn:'找到我的風箏'}];
 const CAT_SPOTS=[[-24,52],[24,52],[-24,28],[24,28]];
 function textSprite(main,sub,scale=1){const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.fillStyle='rgba(60,40,20,0.88)';g.beginPath();g.roundRect(6,6,500,148,24);g.fill();g.strokeStyle='#ffd98a';g.lineWidth=6;g.stroke();g.textAlign='center';g.fillStyle='#fff';g.font='bold 58px sans-serif';g.fillText(main,256,sub?72:98);if(sub){g.fillStyle='#ffe9b0';g.font='bold 40px sans-serif';g.fillText(sub,256,128);}const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(6*scale,1.9*scale,1);return s;}
 function box(w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color}));m.position.set(x,y,z);return m;}
@@ -104,7 +104,7 @@ export class Village{
   const list=id==='grocery'?GROCERY:SMITH;const title=id==='grocery'?'🛒 Grocery 雜貨鋪':'⚒️ Blacksmith 鐵匠鋪';
   let rows=list.map(([iid,en,cn,price])=>{const c=this.count(iid);return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #d9b878"><span style="font-size:22px"><b>'+en+'</b> '+cn+' × '+c+'</span><span>🪙 '+price+' each</span>'+(c>0?'<button data-sell="'+iid+'" style="font-size:18px;padding:8px 16px;border-radius:999px;background:#7ab648;color:#fff;border:0">賣 Sell 1</button><button data-sellall="'+iid+'" style="font-size:18px;padding:8px 16px;border-radius:999px">賣晒 All</button>':'<span style="color:#999">冇貨</span>')+'</div>';}).join('');
   const d=this.openPanel('<h2 style="text-align:center;margin:4px">'+title+'</h2><div style="text-align:center;font-size:22px">🪙 '+this.coins()+' coins</div>'+rows);
-  const doSell=(iid,all)=>{const item=list.find(x=>x[0]===iid);const n=all?this.count(iid):1;if(n<=0)return;const total=n*item[3];this.closePanel();
+  const doSell=(iid,all)=>{const item=list.find(x=>String(x[0])===String(iid));iid=item[0];const n=all?this.count(iid):1;if(n<=0)return;const total=n*item[3];this.closePanel();
    this.readingGate('I want to sell '+this.plural(item[1]),'我想賣'+item[2],()=>{this.remove(iid,n);this.addCoins(total);const reply=numWord(total)+(total===1?' coin!':' coins!');this.floatText(reply,'🪙 +'+total);this.toast('🪙 +'+total+' · '+reply);speak(reply);});};
   d.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>doSell(+b.dataset.sell,false));
   d.querySelectorAll('[data-sellall]').forEach(b=>b.onclick=()=>doSell(+b.dataset.sellall,true));}
@@ -124,7 +124,7 @@ export class Village{
   else{this.addCoins(10);const order=['chair','table','lamp'];this.grantBlueprint(order[this.state.tomBp%3]);this.state.tomBp++;this.toast('👦 Wow, cool! 🪙 +10');speak('Wow, cool!');this.state.t++;if(q.type==='kite'){this.state.kiteTaken=false;this.kite.visible=true;}}
   this.save();}
  openCraft(f){const steps=['wood','nail','paint'];let step=0;
-  const matText=f.mat.map(([id,n])=>{const it=ITEMS[id]||{};return (it.name||id)+' × '+n+' (有 '+this.count(id)+')';}).join('，');
+  const matText=f.mat.map(([id,n])=>{return ((BLOCK_DATA[id]||ITEM_DATA[id]||{}).name||id)+' × '+n+' (有 '+this.count(id)+')';}).join('，');
   const d=this.openPanel('<h2 style="text-align:center">📐 '+f.icon+' '+f.en+' '+f.cn+'</h2><div>材料: '+matText+'</div><div class="steps" style="text-align:center;font-size:28px;margin:16px"></div><div style="text-align:center"><button class="step" style="font-size:24px;padding:12px 30px;border-radius:999px;background:#e8a33d;color:#fff;border:0"></button></div><div class="colors" style="text-align:center;margin-top:14px"></div>');
   const stepBtn=d.querySelector('.step'),stepsEl=d.querySelector('.steps'),colorsEl=d.querySelector('.colors');
   const render=()=>{stepsEl.textContent=steps.map((s,i)=>i<step?'✅ '+s:s).join('  →  ');stepBtn.textContent=step<3?'🔨 '+steps[step]:'🎨 揀顏色';stepBtn.style.display=step<3?'inline-block':'none';};render();

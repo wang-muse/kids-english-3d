@@ -15,6 +15,7 @@ import { UIController } from './ui/ui.js?v=19';
 import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js';
 import { World } from './world/world.js';
 import { EnglishLayer, itemLabel } from './english/english.js?v=19';
+import { Village } from './village.js?v=19';
 
 const read = (key, fallback) => {
   try {
@@ -41,7 +42,7 @@ class Game {
     this.actionCooldownMs = 220;
     this.lastMineTime = this.lastPlaceTime = 0;
     this.ui = new UIController(this);
-    this.english = new EnglishLayer(this);
+    this.english = new EnglishLayer(this);    this.village = new Village(this);
     this.controls = new InputController(this);
     this.applySettings();
     window.addEventListener('pagehide', () => this.save());
@@ -284,7 +285,7 @@ class Game {
     const data = BLOCK_DATA[blockId];
     if (!y || !blockId || !data || data.hardness < 0) return;
     if (this.seed === 'Farm' && ![BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT,
-      BLOCKS.TOMATO, BLOCKS.CORN, BLOCKS.FLOWER_RED, BLOCKS.FLOWER_YELLOW, BLOCKS.TALL_GRASS].includes(blockId)) {
+      BLOCKS.TOMATO, BLOCKS.CORN, BLOCKS.FLOWER_RED, BLOCKS.FLOWER_YELLOW, BLOCKS.TALL_GRASS, 36, 37, 38, 39, 40].includes(blockId)) {
       this.ui.toast('🌻 农场要爱护哦，去菜地采摘吧');
       return;
     }

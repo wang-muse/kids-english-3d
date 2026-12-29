@@ -196,6 +196,32 @@ export class World {
   farmDecor(chunk, x, z, u, v) {
     const y = 25;
     const put = (id, dy = 0) => chunk.setBlock(x, y + dy, z, id);
+    if (v > 24 && v < 56 && Math.abs(u) < 28) {
+      const ground = (id) => chunk.setBlock(x, 24, z, id);
+      if (v >= 38 && v <= 40) ground(B.GRAVEL);
+      if (Math.abs(u) <= 1 && v <= 44) ground(B.GRAVEL);
+      if (Math.abs(u) <= 4 && v >= 42 && v <= 47) ground(B.GRAVEL);
+      const fd = Math.max(Math.abs(u), Math.abs(v - 44));
+      if (fd === 2) put(B.COBBLESTONE);
+      if (fd < 2) { ground(B.WATER); if (u === 0 && v === 44) { put(B.COBBLESTONE); put(B.COBBLESTONE, 1); put(B.TORCH, 2); } }
+      if ((u === -6 || u === 6 || u === -18 || u === 18) && (v === 37 || v === 41)) { put(B.FENCE); put(B.TORCH, 1); }
+      const houses = [[-20, 49, B.BRICKS, -1], [-11, 49, B.COBBLESTONE, -1], [11, 49, B.WOOD_PLANKS, -1], [-14, 31, B.BRICKS, 1], [14, 31, B.WOOD_PLANKS, 1]];
+      for (const [cx, cz, wall, front] of houses) {
+        const du = u - cx, dv = v - cz;
+        if (Math.abs(du) > 3 || Math.abs(dv) > 3) continue;
+        ground(B.WOOD_PLANKS);
+        const perim = Math.abs(du) === 3 || Math.abs(dv) === 3;
+        const door = du === 0 && dv === front * 3;
+        if (perim && !door) for (let dy = 0; dy < 3; dy++) put(dy === 1 && Math.abs(du) === 2 && dv === front * 3 ? B.GLASS : wall, dy);
+        if (perim && door) put(wall, 2);
+        put(B.WOOD_PLANKS, 3);
+        if (Math.abs(du) <= 2 && Math.abs(dv) <= 2) put(B.WOOD_PLANKS, 4);
+        if (Math.abs(du) <= 1 && dv === 0) put(B.WOOD_PLANKS, 5);
+        if (!perim && du === -2 && dv === -2) { put(B.CRAFTING_TABLE); put(B.TORCH, 1); }
+        return;
+      }
+      if (v >= 36) return;
+    }
     if (Math.abs(u) <= 1 && v >= -20 && v <= 22) chunk.setBlock(x, 24, z, B.GRAVEL);
     const fence = (Math.abs(u) === 24 && Math.abs(v) <= 24) || (Math.abs(v) === 24 && Math.abs(u) <= 24);
     if (fence && !(v === 24 && Math.abs(u) <= 1)) { put(B.FENCE); return; }

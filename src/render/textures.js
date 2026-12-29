@@ -147,6 +147,11 @@ class Textures {
       r('#3e8f3a', 7, 0, 2, 16); r('#57b34a', 2, 9, 5, 2); r('#57b34a', 10, 12, 5, 2);
       r('#f2c53d', 5, 4, 5, 8); r('#d9a41f', 6, 5, 1, 6); r('#d9a41f', 8, 5, 1, 6);
     });
+    tile(B.CHAIR, '#a06a35', 8, (r) => { r('#7a4a21', 2, 1, 3, 10); r('#c98a4b', 2, 8, 12, 3); r('#7a4a21', 3, 11, 2, 5); r('#7a4a21', 11, 11, 2, 5); });
+    tile(B.TABLE, '#b07a3f', 8, (r) => { r('#8a5a2b', 1, 5, 14, 3); r('#6b4423', 2, 8, 2, 8); r('#6b4423', 12, 8, 2, 8); });
+    tile(B.LAMP, '#5a4a3a', 4, (r) => { r('#ffd94d', 5, 2, 6, 6); r('#fff3a0', 6, 3, 4, 4); r('#333333', 7, 8, 2, 6); r('#333333', 5, 14, 6, 2); });
+    tile(B.BED, '#e84a6b', 10, (r) => { r('#ffffff', 1, 4, 6, 5); r('#c22a4a', 1, 9, 14, 4); r('#7a4a21', 1, 13, 2, 3); r('#7a4a21', 13, 13, 2, 3); });
+    tile(B.BOOKSHELF, '#8a5a2b', 6, (r) => { r('#e84a4a', 2, 2, 3, 5); r('#3a7bd5', 6, 2, 3, 5); r('#57b34a', 10, 2, 3, 5); r('#6b4423', 1, 7, 14, 2); r('#f2c53d', 2, 10, 3, 5); r('#9b6bc3', 6, 10, 3, 5); r('#e8e8e8', 10, 10, 3, 5); });
     const map = new THREE.CanvasTexture(atlas.canvas);
     map.magFilter = THREE.NearestFilter;
     map.minFilter = THREE.NearestMipmapLinearFilter;
