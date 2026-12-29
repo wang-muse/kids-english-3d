@@ -67,7 +67,7 @@ export class InputController {
     });
     window.addEventListener('pointerup', (e) => {
       if (e.pointerId === this.drag?.id) {
-        if (!this.drag.moved && !this.drag.touch && game.state === 'playing') game.mineTargetBlock();
+        if (!this.drag.moved && !this.drag.touch && game.state === 'playing') { const s = game.player.inventory.getSlot(game.player.selectedSlot); const t = game.targetBlock; const tb = t ? game.world.getBlock(t.x, t.y, t.z) : 0; if (s && s.id >= 36 && s.id <= 40 && !(tb >= 36 && tb <= 40)) game.placeSelectedBlock(); else game.mineTargetBlock(); }
         this.drag = null;
       }
       if (e.pointerType === 'mouse') this.keys.mine = this.keys.place = false;

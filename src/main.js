@@ -3,19 +3,19 @@
  * Developer: Wyzuk (https://github.com/wyzuk)
  */
 
-import { soundSystem } from './audio/audio.js?v=30';
-import { GameCamera } from './camera/camera.js?v=30';
-import { InputController } from './controls/controls.js?v=30';
-import { Physics } from './physics/physics.js?v=30';
-import { Player } from './player/player.js?v=30';
-import { WorldRenderer } from './render/renderer.js?v=30';
-import { SkySystem } from './render/sky.js?v=30';
-import { textureGenerator } from './render/textures.js?v=30';
-import { UIController } from './ui/ui.js?v=30';
-import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=30';
-import { World } from './world/world.js?v=30';
-import { EnglishLayer, itemLabel } from './english/english.js?v=30';
-import { Village } from './village.js?v=30';
+import { soundSystem } from './audio/audio.js?v=31';
+import { GameCamera } from './camera/camera.js?v=31';
+import { InputController } from './controls/controls.js?v=31';
+import { Physics } from './physics/physics.js?v=31';
+import { Player } from './player/player.js?v=31';
+import { WorldRenderer } from './render/renderer.js?v=31';
+import { SkySystem } from './render/sky.js?v=31';
+import { textureGenerator } from './render/textures.js?v=31';
+import { UIController } from './ui/ui.js?v=31';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=31';
+import { World } from './world/world.js?v=31';
+import { EnglishLayer, itemLabel } from './english/english.js?v=31';
+import { Village } from './village.js?v=31';
 
 const read = (key, fallback) => {
   try {
@@ -284,7 +284,7 @@ class Game {
     const blockId = this.world.getBlock(x, y, z);
     const data = BLOCK_DATA[blockId];
     if (!y || !blockId || !data || data.hardness < 0) return;
-    if (this.seed === 'Farm' && ![BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT,
+    if (this.seed === 'Farm' && ![BLOCKS.CHAIR, BLOCKS.TABLE, BLOCKS.LAMP, BLOCKS.BED, BLOCKS.BOOKSHELF, BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT,
       BLOCKS.TOMATO, BLOCKS.CORN, BLOCKS.FLOWER_RED, BLOCKS.FLOWER_YELLOW, BLOCKS.TALL_GRASS, 36, 37, 38, 39, 40].includes(blockId)) {
       this.ui.toast('🌻 农场要爱护哦，去菜地采摘吧');
       return;
@@ -325,7 +325,7 @@ class Game {
     const above = this.world.getBlock(x, y + 1, z);
     if (BLOCK_DATA[above].plant) this.world.setBlock(x, y + 1, z, BLOCKS.AIR);
     this.targetBlock = null;
-    const farmCrop = [BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT, BLOCKS.TOMATO, BLOCKS.CORN].includes(blockId);
+    const farmCrop = [BLOCKS.CHAIR, BLOCKS.TABLE, BLOCKS.LAMP, BLOCKS.BED, BLOCKS.BOOKSHELF, BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT, BLOCKS.TOMATO, BLOCKS.CORN].includes(blockId);
     if ((!this.english.buildMode || farmCrop) && data.drop) {
       const bonus = this.english.flashDropBonus(x, y, z);
       this.player.inventory.addItem(data.drop, 1 + bonus);
@@ -383,7 +383,7 @@ class Game {
     this.targetBlock = null;
     soundSystem.playPlace();
 
-    if (!this.english.buildMode) {
+    if (!this.english.buildMode || (activeSlot.id >= 36 && activeSlot.id <= 40)) {
       this.player.inventory.removeItem(this.player.selectedSlot, 1);
       this.ui.updateHotbar();
     }
