@@ -25,11 +25,11 @@ const CAT_SPOTS=[[-24,52],[24,52],[-24,28],[24,28]];
 function textSprite(main,sub,scale=1){const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.fillStyle='rgba(60,40,20,0.88)';g.beginPath();g.roundRect(6,6,500,148,24);g.fill();g.strokeStyle='#ffd98a';g.lineWidth=6;g.stroke();g.textAlign='center';g.fillStyle='#fff';g.font='bold 58px sans-serif';g.fillText(main,256,sub?72:98);if(sub){g.fillStyle='#ffe9b0';g.font='bold 40px sans-serif';g.fillText(sub,256,128);}const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(6*scale,1.9*scale,1);return s;}
 function box(w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color}));m.position.set(x,y,z);return m;}
 export class Village{
- constructor(game){this.game=game;this.en=game.english;this.inv=game.player.inventory;this.state={g:0,t:0,affection:0,blueprints:[],furniture:[],streak:[],catSpot:0,catFound:false,kiteTaken:false,tomBp:0};try{Object.assign(this.state,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+ constructor(game){this.game=game;this.en=game.english;this.inv=null;this.state={g:0,t:0,affection:0,blueprints:[],furniture:[],streak:[],catSpot:0,catFound:false,kiteTaken:false,tomBp:0};try{Object.assign(this.state,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
   this.near=null;this.lastSpeak={};this.lineIdx={};this.panelOpen=false;
-  if(game.world.seed!==FARM_SEED)return;
-  this.buildNPCs();this.buildCatKite();this.buildDOM();this.checkStreak();
-  setInterval(()=>this.tick(),250);const loop=()=>{this.animate();requestAnimationFrame(loop);};loop();
+  window.__village=this;const init=()=>{if(this.ready||!game.world||!game.player||!game.renderer)return;if(game.world.seed!==FARM_SEED&&game.seed!==FARM_SEED)return;this.inv=game.player.inventory;this.ready=true;
+  this.buildNPCs();this.buildCatKite();this.buildDOM();this.checkStreak();};
+  setInterval(()=>{init();this.tick();},250);const loop=()=>{this.animate();requestAnimationFrame(loop);};loop();
   window.__village=this;}
  save(){localStorage.setItem(KEY,JSON.stringify(this.state));}
  coins(){return this.en.stars|0;}
