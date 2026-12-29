@@ -57,7 +57,7 @@ export class Village{
   const spot=CAT_SPOTS[this.state.catSpot%4];c.position.set(spot[0],25,spot[1]);scene.add(c);this.cat=c;
   const k=new THREE.Group();const diamond=box(0.9,1.2,0.08,0xe84a6b,0,0.8,0);diamond.rotation.z=0.6;k.add(diamond);k.add(box(0.08,0.9,0.08,0xffffff,0,0.1,0));
   const ks=textSprite('kite','風箏',0.4);ks.position.set(0,2.0,0);k.add(ks);k.position.set(3.5,25,46.5);scene.add(k);this.kite=k;}
- buildDOM(){const b=document.createElement('button');b.id='villageBtn';b.style.cssText='position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:65;display:none;font-size:22px;font-weight:800;padding:12px 26px;border-radius:999px;border:3px solid #fff;background:#e8a33d;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer';b.onclick=()=>this.onAction();document.body.appendChild(b);this.btn=b;
+ buildDOM(){const b=document.createElement('button');b.id='villageBtn';b.style.cssText='position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:65;display:none;font-size:22px;font-weight:800;padding:12px 26px;border-radius:999px;border:3px solid #fff;background:#e8a33d;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer';b.onclick=()=>this.onAction();document.addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E')this.onAction();});document.body.appendChild(b);this.btn=b;
   const bub=document.createElement('div');bub.style.cssText='position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:64;display:none;background:rgba(255,255,255,.96);border:3px solid #7ab648;border-radius:20px;padding:10px 28px;text-align:center;color:#333;pointer-events:none;max-width:88vw';document.body.appendChild(bub);this.bubble=bub;}
  animate(){if(!this.npcs)return;const t=performance.now()/1000,p=this.game.player.position;this.npcs.forEach((n,i)=>{n.group.position.y=n.baseY+Math.sin(t*2+i)*0.06;const d=Math.hypot(p.x-n.x,p.z-n.z);if(d<7)n.group.rotation.y=Math.atan2(p.x-n.x,p.z-n.z);});
   if(this.state.catFound&&this.cat){const g=this.npcs.find(n=>n.id==='grandma');this.cat.position.x+=(g.x+1.2-this.cat.position.x)*0.02;this.cat.position.z+=(g.z-this.cat.position.z)*0.02;}}
@@ -95,7 +95,7 @@ export class Village{
    r.onerror=()=>{tries++;msg.textContent=tries>=3?'🌟 Great!':'再試一次，你得嘅！';if(tries>=3)setTimeout(finish,500);};
    try{r.start();}catch(e){}};
   speak(en);}
- openPanel(html){this.closePanel();this.panelOpen=true;this.en.overlayOpen=true;const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:94;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
+ openPanel(html){this.closePanel();document.exitPointerLock?.();this.panelOpen=true;this.en.overlayOpen=true;const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:94;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
   d.innerHTML='<div style="background:#fff8e6;border:4px solid #e8a33d;border-radius:24px;padding:22px 28px;max-width:92vw;max-height:86vh;overflow:auto;color:#4a3018;min-width:min(520px,92vw)">'+html+'<div style="text-align:center;margin-top:14px"><button class="close" style="font-size:20px;padding:10px 28px;border-radius:999px">關閉 Close</button></div></div>';
   document.body.appendChild(d);this.panel=d;d.querySelector('.close').onclick=()=>this.closePanel();return d;}
  closePanel(){if(this.panel){this.panel.remove();this.panel=null;}this.panelOpen=false;if(this.en)this.en.overlayOpen=false;}
