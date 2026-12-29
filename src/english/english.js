@@ -2,9 +2,9 @@
  * 英语跟读层：第一次挖到新方块弹单词卡跟读解锁图鉴；
  * 合成时读全称，读对才成功；试3次不过放行不给星。
  */
-import { BLOCKS, ITEMS } from '../utils/config.js?v=26';
-import { TOOL_ICONS } from './toolIcons.js?v=26';
-import { textureGenerator } from '../render/textures.js?v=26';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=27';
+import { TOOL_ICONS } from './toolIcons.js?v=27';
+import { textureGenerator } from '../render/textures.js?v=27';
 
 // 词库数据：以后加词只加这里
 export const WORDS = {
@@ -41,7 +41,7 @@ export const WORDS = {
   37: { en: 'table', cn: '桌子', ex: 'The table is big.' },
   38: { en: 'lamp', cn: '燈', ex: 'The lamp is bright.' },
   39: { en: 'bed', cn: '床', ex: 'I sleep in bed.' },
-  40: { en: 'bookshelf', cn: '書架', ex: 'Books on the bookshelf.' },
+  40: { en: 'bookshelf', cn: '书架', ex: 'Books on the bookshelf.' },
   201: { en: 'cat', cn: '貓', ex: 'The cat is cute.' },
   202: { en: 'kite', cn: '風箏', ex: 'My kite can fly.' },
 };
