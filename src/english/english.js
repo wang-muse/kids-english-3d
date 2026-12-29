@@ -4,7 +4,7 @@
  */
 import { BLOCKS, ITEMS } from '../utils/config.js';
 import { TOOL_ICONS } from './toolIcons.js?v=7';
-import { textureGenerator } from '../render/textures.js?v=18';
+import { textureGenerator } from '../render/textures.js?v=19';
 
 // 词库数据：以后加词只加这里
 export const WORDS = {
@@ -37,6 +37,13 @@ export const WORDS = {
   [BLOCKS.WHEAT]: { en: 'wheat', cn: '小麦', ex: 'Wheat is yellow.' },
   [BLOCKS.TOMATO]: { en: 'tomato', cn: '西红柿', ex: 'A tomato is red.' },
   [BLOCKS.CORN]: { en: 'corn', cn: '玉米', ex: 'I like corn.' },
+  36: { en: 'chair', cn: '椅子', ex: 'Sit on the chair.' },
+  37: { en: 'table', cn: '桌子', ex: 'The table is big.' },
+  38: { en: 'lamp', cn: '燈', ex: 'The lamp is bright.' },
+  39: { en: 'bed', cn: '床', ex: 'I sleep in bed.' },
+  40: { en: 'bookshelf', cn: '書架', ex: 'Books on the bookshelf.' },
+  201: { en: 'cat', cn: '貓', ex: 'The cat is cute.' },
+  202: { en: 'kite', cn: '風箏', ex: 'My kite can fly.' },
 };
 Object.assign(WORDS, {
   [ITEMS.STICK]: { en: 'stick', cn: '木棍', ex: 'I have a stick.' },
@@ -161,7 +168,7 @@ export class EnglishLayer {
   }
   updateStars() {
     const el = document.querySelector('#starCount');
-    if (el) el.textContent = '⭐ ' + this.stars;
+    if (el) el.textContent = '🪙 ' + this.stars;
   }
   // 第一次挖到新方块：弹卡，读对解锁+星，3次不过解锁不给星，挖过的永不弹
   onMined(blockId) {
@@ -171,7 +178,7 @@ export class EnglishLayer {
     if (this.game.seed === 'Farm' && crops.includes(blockId)) {
       this.dailyCount('pick', 3);
       if (this.learned.has(blockId) && !this.dailyState().done['crop:' + blockId]) {
-        this.open({ word, blockId, title: '📅 每日复习！读一读', onPass: (withStar) => { this.dailyDone('crop:' + blockId); if (withStar) { this.stars++; this.starBurst(); } this.save(); this.updateStars(); }, onClose: null });
+        this.open({ word, blockId, title: '📅 每日复习！读一读', onPass: (withStar) => { this.dailyDone('crop:' + blockId); if (withStar) { this.stars += 2; this.starBurst(); } this.save(); this.updateStars(); }, onClose: null });
         return;
       }
     }
@@ -180,9 +187,9 @@ export class EnglishLayer {
       word, blockId, title: '✨ 新方块！读一读，解锁图鉴',
       onPass: (withStar) => {
         this.learned.add(blockId);
-        if (withStar) { this.stars++; this.starBurst(); }
+        if (withStar) { this.stars += 2; this.starBurst(); }
         this.save(); this.updateStars();
-        this.game.ui.toast('图鉴解锁：' + word.en + ' ' + word.cn + (withStar ? ' ⭐' : ''));
+        this.game.ui.toast('图鉴解锁：' + word.en + ' ' + word.cn + (withStar ? ' 🪙' : ''));
       },
       onClose: null,
     });
@@ -194,14 +201,15 @@ export class EnglishLayer {
     this.open({
       word, blockId, title: '🔨 读对全称，才能合成',
       onPass: (withStar) => {
-        if (withStar) { this.stars++; this.starBurst(); this.save(); this.updateStars(); }
+        if (withStar) { this.stars += 2; this.starBurst(); this.save(); this.updateStars(); }
         this.learned.add(blockId); this.save();
         doCraft();
       },
       onClose: onCancel,
     });
   }
-  open(card) {
+  addCoins(n) { this.stars += n; this.updateStars(); this.save(); }
+  open(card) { if (Date.now() - (this.lastReadAt || 0) < 60000) { this.game.ui.toast('👀 ' + (card.word?.en || '') + ' ' + (card.word?.cn || '')); if (card.word?.en) speak(card.word.en); card.onPass?.(false); card.onClose?.(); return; } this.lastReadAt = Date.now();
     this.card = { ...card, attempts: 0 };
     this.isOpen = true;
     const el = this.el;
@@ -229,7 +237,7 @@ export class EnglishLayer {
   }
   pass(withStar) {
     if (!this.card) return;
-    this.el.querySelector('#wcMsg').textContent = withStar ? '读得好！⭐' : '没关系，这次也算你过啦！';
+    this.el.querySelector('#wcMsg').textContent = withStar ? '读得好！🪙+2' : '没关系，这次也算你过啦！';
     setTimeout(() => this.close(true, withStar), 550);
   }
   wrong() {
@@ -277,7 +285,7 @@ export class EnglishLayer {
     for (let i = 0; i < 16; i++) {
       const s = document.createElement('div');
       s.className = 'starp';
-      s.textContent = '⭐';
+      s.textContent = '🪙';
       s.style.left = 50 + (Math.random() - 0.5) * 30 + 'vw';
       s.style.top = '62vh';
       s.style.setProperty('--dx', (Math.random() - 0.5) * 320 + 'px');
@@ -376,7 +384,7 @@ export class EnglishLayer {
     while (q && ((q.ev.startsWith('animal:') && this.learned.has(q.ev.slice(7))) ||
       (q.ev.startsWith('feed:') && this.fed && this.fed.has(q.ev.slice(5))))) {
       this.questIdx++; this.questProg = 0;
-      this.stars++; this.save(); this.updateStars();
+      this.stars += 5; this.save(); this.updateStars();
       q = this.quests[this.questIdx];
     }
     this.saveQuest(); this.updateQuestBar();
@@ -387,9 +395,9 @@ export class EnglishLayer {
     this.questProg++;
     if (this.questProg >= q.need) {
       this.questIdx++; this.questProg = 0;
-      this.stars++; this.save(); this.updateStars(); this.starBurst();
+      this.stars += 5; this.save(); this.updateStars(); this.starBurst();
       const next = this.quests[this.questIdx];
-      this.game.ui.toast('🎉 任务完成！⭐+1' + (next ? ' 新任务：' + next.cn : ' 全部完成！'));
+      this.game.ui.toast('🎉 任务完成！🪙+5' + (next ? ' 新任务：' + next.cn : ' 全部完成！'));
       if (next) speak(next.en);
     }
     this.saveQuest(); this.updateQuestBar();
@@ -498,7 +506,7 @@ export class EnglishLayer {
     return [BLOCKS.GRASS, BLOCKS.DIRT, BLOCKS.STONE, BLOCKS.COBBLESTONE, BLOCKS.SAND,
       BLOCKS.OAK_LOG, BLOCKS.WOOD_PLANKS, BLOCKS.LEAVES, BLOCKS.GLASS, BLOCKS.BRICKS,
       BLOCKS.CRAFTING_TABLE, BLOCKS.FURNACE, BLOCKS.TORCH, BLOCKS.FLOWER_RED,
-      BLOCKS.FLOWER_YELLOW, BLOCKS.GRAVEL];
+      BLOCKS.FLOWER_YELLOW, BLOCKS.GRAVEL, 36, 37, 38, 39, 40];
   }
   renderPalette() {
     const bp = this.blueprint;
@@ -507,7 +515,7 @@ export class EnglishLayer {
       const w = wordOf(id) || { en: 'block', cn: '方块' };
       const unlocked = this.buildUnlocked.has(id) || this.learned.has(id);
       let icon = '';
-      try { icon = iconFor(id); } catch (e) {}
+      try { icon = iconFor(id); } catch (e) {} const _em = ({201:'🐱',202:'🪁',36:'🪑',37:'🪵',38:'💡',39:'🛏️',40:'📚'})[id]; if (_em) icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" font-size="64"><text y="64">' + _em + '</text></svg>');
       html += '<button class="pal-item' + (unlocked ? '' : ' locked') + '" data-pal="' + id + '">' +
         (icon ? '<img alt="" src="' + icon + '">' : '') +
         '<span>' + (unlocked ? w.en : '🔒 ' + w.en) + '</span><small>' + w.cn + '</small></button>';
@@ -540,7 +548,7 @@ export class EnglishLayer {
       word, blockId: id, title: '🔒 读对单词，解锁这个方块',
       onPass: (withStar) => {
         this.buildUnlocked.add(id); this.learned.add(id);
-        if (withStar) { this.stars++; this.starBurst(); }
+        if (withStar) { this.stars += 2; this.starBurst(); }
         this.save(); this.updateStars();
         try { localStorage.setItem('kidsEnglish3d.build',
           JSON.stringify([...this.buildUnlocked])); } catch (e) {}
@@ -572,7 +580,7 @@ export class EnglishLayer {
       blockId: BLOCKS.WOOD_PLANKS,
       title: '🏡 小木屋蓝图 第' + (bp.step + 1) + '步：' + st.cn,
       onPass: (withStar) => {
-        if (withStar) { this.stars++; this.save(); this.updateStars(); }
+        if (withStar) { this.stars += 2; this.save(); this.updateStars(); }
         this.game.ui.toast('开始' + st.cn + '：放 ' + st.need + ' 块方块');
       },
       onClose: null,
@@ -593,7 +601,7 @@ export class EnglishLayer {
     const st = bp.steps[bp.step];
     if (bp.placed >= st.need) {
       bp.step++;
-      this.stars++; this.save(); this.updateStars(); this.starBurst();
+      this.stars += 2; this.save(); this.updateStars(); this.starBurst();
       if (bp.step >= bp.steps.length) {
         this.blueprint = null; this.bpBar.hidden = true;
         this.game.ui.toast('🎉 小木屋盖完啦！给它起个英文名字吧');
@@ -641,7 +649,7 @@ export class EnglishLayer {
           onPass: (withStar) => {
             this.houseName = name;
             try { localStorage.setItem('kidsEnglish3d.houseName', name); } catch (e) {}
-            if (withStar) { this.stars++; this.save(); this.updateStars(); }
+            if (withStar) { this.stars += 2; this.save(); this.updateStars(); }
             this.starBurst();
             this.game.ui.toast('🏠 挂牌成功：' + name);
             speak(name);
@@ -673,10 +681,10 @@ export class EnglishLayer {
   saveDaily(s) { try { localStorage.setItem('kidsEnglish3d.daily', JSON.stringify(s)); } catch (e) {} }
   dailyDone(key) {
     const s = this.dailyState(); if (s.done[key]) return;
-    s.done[key] = true; this.saveDaily(s);
+    s.done[key] = true; this.saveDaily(s); const rw = key.startsWith('read:') ? 2 : 5; this.stars += rw; this.updateStars(); this.game.ui.toast('🪙 +' + rw);
     if (this.dailyTasks().every((t) => s.done[t.key])) {
-      this.stars += 3; this.save(); this.updateStars(); this.starBurst();
-      this.game.ui.toast('🏆 今日任务全部完成！⭐+3'); speak('Great job!');
+      this.stars += 10; this.save(); this.updateStars(); this.starBurst();
+      this.game.ui.toast('🏆 今日任务全部完成！🪙+10'); speak('Great job!');
     }
   }
   dailyCount(key, need) {
@@ -689,9 +697,9 @@ export class EnglishLayer {
     const s = this.dailyState();
     const rows = this.dailyTasks().map((t) => {
       const prog = t.need ? ' (' + Math.min(s.counts[t.key] || 0, t.need) + '/' + t.need + ')' : '';
-      return '<div class="dailyRow">' + (s.done[t.key] ? '✅' : '⬜') + ' ' + t.cn + ' <span>' + t.en + '</span>' + prog + '</div>';
+      return '<div class="dailyRow">' + (s.done[t.key] ? '✅' : '⬜') + ' ' + t.cn + ' <span>' + t.en + '</span>' + prog + ' 🪙+' + (t.key.startsWith('read:') ? 2 : 5) + '</div>';
     }).join('');
-    this.dailyPanel.innerHTML = '<div class="dailyCard"><h2>📅 每日任务</h2>' + rows + '<button id="dailyClose">返回游戏</button></div>';
+    this.dailyPanel.innerHTML = '<div class="dailyCard"><h2>📅 每日任务 · 全部完成 🪙+10</h2>' + rows + '<button id="dailyClose">返回游戏</button></div>';
     this.dailyPanel.hidden = false;
     this.dailyPanel.querySelector('#dailyClose').onclick = () => { this.dailyPanel.hidden = true; };
   }
@@ -716,7 +724,7 @@ export class EnglishLayer {
   collectWord(id, cn, dailyKey, onDone) {
     const give = () => { this.game.player.inventory.addItem(id, 1); this.game.ui.updateHotbar?.(); this.game.ui.toast('🎒 得到 ' + cn + ' ' + id + '！'); this.dailyDone(dailyKey); if (onDone) onDone(); };
     if (!this.learned.has(id) || !this.dailyState().done[dailyKey]) {
-      this.open({ word: wordOf(id), blockId: id, title: this.learned.has(id) ? '📅 每日复习！读一读' : '🎉 读一读，收下它！', onPass: (withStar) => { this.learned.add(id); if (withStar) { this.stars++; this.starBurst(); } this.save(); this.updateStars(); give(); }, onClose: null });
+      this.open({ word: wordOf(id), blockId: id, title: this.learned.has(id) ? '📅 每日复习！读一读' : '🎉 读一读，收下它！', onPass: (withStar) => { this.learned.add(id); if (withStar) { this.stars += 2; this.starBurst(); } this.save(); this.updateStars(); give(); }, onClose: null });
     } else give();
   }
   animalFood(id) {
@@ -867,7 +875,7 @@ export class EnglishLayer {
         word: w, blockId: a.kind, title: '🐾 新朋友！读一读它的名字',
         onPass: (withStar) => {
           this.learned.add(a.kind);
-          if (withStar) { this.stars++; this.starBurst(); }
+          if (withStar) { this.stars += 2; this.starBurst(); }
           this.save(); this.updateStars();
           this.questEvent('animal:' + a.kind); this.dailyDone('read:' + a.kind);
           g.ui.toast('图鉴解锁：' + w.en + ' ' + w.cn);
@@ -881,7 +889,7 @@ export class EnglishLayer {
   const held = g.player.inventory.getSlot(g.player.selectedSlot);
     const food = this.animalFood(a.kind);
     if (!(held && held.id === food) && !this.dailyState().done['read:' + a.kind]) {
-      this.open({ word: w, blockId: a.kind, title: '📅 每日复习！读一读', onPass: (withStar) => { this.dailyDone('read:' + a.kind); if (withStar) { this.stars++; this.starBurst(); } this.save(); this.updateStars(); }, onClose: null });
+      this.open({ word: w, blockId: a.kind, title: '📅 每日复习！读一读', onPass: (withStar) => { this.dailyDone('read:' + a.kind); if (withStar) { this.stars += 2; this.starBurst(); } this.save(); this.updateStars(); }, onClose: null });
       return;
     }
     if (held && held.id === food) {
@@ -889,9 +897,9 @@ export class EnglishLayer {
       try { localStorage.setItem('kidsEnglish3d.fed', JSON.stringify([...this.fed])); } catch (e) {}
       g.player.inventory.removeItem(g.player.selectedSlot);
       g.ui.updateHotbar();
-      this.stars++; this.save(); this.updateStars(); this.starBurst();
-      this.questEvent('feed:' + a.kind); this.dailyDone('read:' + a.kind); this.dailyCount('feed', 3); a.hungryIn = 90 + Math.random() * 60; if (a.kind === 'cow') a.milkReady = true;
-      g.ui.toast('💛 ' + w.cn + '吃得好香！⭐+1');
+      this.stars += 2; this.save(); this.updateStars(); this.starBurst();
+      this.questEvent('feed:' + a.kind); this.dailyDone('read:' + a.kind); this.dailyCount('feed', 3); this.addCoins(1); this.game.ui.toast('🪙 +1'); a.hungryIn = 90 + Math.random() * 60; if (a.kind === 'cow') a.milkReady = true;
+      g.ui.toast('💛 ' + w.cn + '吃得好香！🪙+1');
       speak('Yum! Thank you!');
       a.group.position.y = 25.45;
       setTimeout(() => (a.group.position.y = 25), 260);
@@ -946,12 +954,12 @@ export class EnglishLayer {
   collectionHTML() {
     const ids = Object.keys(WORDS).map((k) => (isNaN(Number(k)) ? k : Number(k)));
     const got = ids.filter((id) => this.learned.has(id)).length;
-    let html = '<p class="big-note">⭐ 星星 ' + this.stars + ' 颗 · 已解锁 ' + got + ' / ' + ids.length + '</p><div class="collection">';
+    let html = '<p class="big-note">🪙 金幣 ' + this.stars + ' 枚 · 已解锁 ' + got + ' / ' + ids.length + '</p><div class="collection">';
     for (const id of ids) {
       const w = WORDS[id];
       if (this.learned.has(id)) {
         let icon = '';
-        try { icon = iconFor(id); } catch (e) {}
+        try { icon = iconFor(id); } catch (e) {} const _em = ({201:'🐱',202:'🪁',36:'🪑',37:'🪵',38:'💡',39:'🛏️',40:'📚'})[id]; if (_em) icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" font-size="64"><text y="64">' + _em + '</text></svg>');
         html += '<div class="col-item"><img alt="" src="' + icon + '">' +
           '<div class="col-en">' + w.en + '</div><div class="col-cn">' + w.cn + '</div>' +
           '<button class="glass col-speak" data-speak="' + w.en + '">🔊</button></div>';

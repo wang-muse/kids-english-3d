@@ -72,7 +72,7 @@ export const BLOCKS = {
   WHEAT: 30,
   TOMATO: 33,
   CORN: 34,
-  FENCE: 35,
+  FENCE: 35,  CHAIR: 36,  TABLE: 37,  LAMP: 38,  BED: 39,  BOOKSHELF: 40,
 };
 
 export const BLOCK_DATA = {
@@ -110,6 +110,11 @@ export const BLOCK_DATA = {
   [BLOCKS.TOMATO]: { name: "Tomato", transparent: true, solid: false, plant: true, hardness: 0.1, drop: BLOCKS.TOMATO },
   [BLOCKS.CORN]: { name: "Corn", transparent: true, solid: false, plant: true, hardness: 0.1, drop: BLOCKS.CORN },
   [BLOCKS.FENCE]: { name: "Fence", transparent: true, solid: true, hardness: 1.0, drop: BLOCKS.FENCE },
+  [BLOCKS.CHAIR]: { name: "Chair", solid: true, hardness: 0.8, drop: BLOCKS.CHAIR },
+  [BLOCKS.TABLE]: { name: "Table", solid: true, hardness: 0.8, drop: BLOCKS.TABLE },
+  [BLOCKS.LAMP]: { name: "Lamp", solid: true, hardness: 0.5, light: 12, drop: BLOCKS.LAMP },
+  [BLOCKS.BED]: { name: "Bed", solid: true, hardness: 0.8, drop: BLOCKS.BED },
+  [BLOCKS.BOOKSHELF]: { name: "Bookshelf", solid: true, hardness: 1.0, drop: BLOCKS.BOOKSHELF },
 };
 
 export const ITEMS = {
