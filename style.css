@@ -746,7 +746,7 @@ body:has(dialog[open]) #dailyPanel{display:none!important} #wordCard,#wordCard *
 #home::before,#home::after{display:none!important}
 #home .menu h1{display:none!important}
 #home .menu{position:fixed!important;inset:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;padding:0 0 6vh!important;background:none!important;pointer-events:none}
-#home .stack{display:flex!important;flex-direction:column!important;gap:12px!important;width:min(360px,82vw)!important;pointer-events:auto}
-#home .stack button{font-size:26px!important;font-weight:900!important;padding:14px 20px!important;border-radius:999px!important;color:#fff!important;background:linear-gradient(#42b7ff,#1976d2)!important;border:3px solid #fff!important;box-shadow:0 6px 0 rgba(0,0,0,.25),0 10px 24px rgba(0,0,0,.3)!important;cursor:pointer}
-#home .stack button:first-child{background:linear-gradient(#8ee63a,#43a047)!important;font-size:32px!important;padding:17px 20px!important}
-#home .tools,#home .foot{position:relative!important;z-index:5!important;color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#home .stack{display:flex!important;flex-direction:column!important;gap:8px!important;width:min(300px,72vw)!important;pointer-events:auto}
+#home .stack button{font-size:21px!important;font-weight:900!important;padding:9px 16px!important;border-radius:999px!important;color:#fff!important;background:linear-gradient(#42b7ff,#1976d2)!important;border:3px solid #fff!important;box-shadow:0 6px 0 rgba(0,0,0,.25),0 10px 24px rgba(0,0,0,.3)!important;cursor:pointer}
+#home .stack button:first-child{background:linear-gradient(#8ee63a,#43a047)!important;font-size:25px!important;padding:12px 16px!important}
+#home .tools{z-index:6!important}#home .foot{color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.7)}
