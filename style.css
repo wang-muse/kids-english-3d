@@ -741,3 +741,4 @@ body:has(dialog[open]) #dailyPanel{display:none!important} #wordCard,#wordCard *
 
  button[aria-label='背包']{position:relative;z-index:9998!important;pointer-events:auto!important}
  #questBar{pointer-events:none!important;max-width:calc(100vw - 280px)!important}
+ #questBar{left:12px!important;transform:none!important;max-width:min(52vw,520px)!important}
