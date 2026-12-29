@@ -1,7 +1,7 @@
-import { Chunk } from '../chunks/chunk.js?v=32';
-import { biome } from '../terrain/biomes.js?v=32';
-import { TerrainNoise } from '../terrain/noise.js?v=32';
-import { BLOCKS as B, CONFIG } from '../utils/config.js?v=32';
+import { Chunk } from '../chunks/chunk.js?v=33';
+import { biome } from '../terrain/biomes.js?v=33';
+import { TerrainNoise } from '../terrain/noise.js?v=33';
+import { BLOCKS as B, CONFIG } from '../utils/config.js?v=33';
 
 const { CHUNK_SIZE: S, CHUNK_HEIGHT: H, WATER_LEVEL: W } = CONFIG;
 export class World {
@@ -56,7 +56,7 @@ export class World {
     return this.chunks.get(cx + ',' + cz)?.getBlock(x - cx * S, y, z - cz * S) ?? B.AIR;
   }
 
-  setBlock(x, y, z, id) {
+  isPlayerPlaced(x, y, z, id) { const cx = Math.floor(x / S), cz = Math.floor(z / S), chunk = this.chunks.get(cx + ',' + cz); return !!id && !!chunk && this.edits.get(cx + ',' + cz)?.get(chunk.getBlockIndex(x - cx * S, y, z - cz * S)) === id; } setBlock(x, y, z, id) {
     if (y <= 0 || y >= H) return false;
     const cx = Math.floor(x / S),
       cz = Math.floor(z / S),
