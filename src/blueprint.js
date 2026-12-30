@@ -26,7 +26,7 @@ const ready = f => f && count(f.bp) > 0 && f.mat.every(([m, n]) => count(m.id) >
 function learnBp(f) { try { if (game.english && game.english.learned) { game.english.learned.add(f.bp); game.english.save && game.english.save(); } } catch (e) {} }
 function giveBp(f) { if (count(f.bp) === 0) V.give(f.bp, 1); learnBp(f); }
 function el(tag, css, html) { const e = document.createElement(tag); if (css) e.style.cssText = css; if (html != null) e.innerHTML = html; return e; }
-const BTN = 'border:0;border-radius:14px;padding:10px 14px;font-size:17px;font-weight:700;cursor:pointer;background:#ffd54f;color:#4e342e;box-shadow:0 3px 0 #c49000';
+const BTN = 'display:inline-block;border:0;border-radius:14px;padding:10px 14px;font-size:17px;font-weight:700;cursor:pointer;background:#ffd54f;color:#4e342e;box-shadow:0 3px 0 #c49000';
 function modal(id) { document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (e) {} }); closeModal(id); const m = el('div', 'position:fixed;inset:0;z-index:12000;background:rgba(30,20,10,.55);display:flex;align-items:center;justify-content:center;padding:12px'); m.id = id; document.body.appendChild(m); return m; }
 function closeModal(id) { const m = document.getElementById(id); if (m) m.remove(); }
 function card(m, title) { const c = el('div', 'background:#fff8e1;border:4px solid #8d6e63;border-radius:22px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:18px;font-family:sans-serif;color:#3e2723'); c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:24px">' + title + '</h2><button id="bp-x" style="' + BTN + '">✖</button></div>'; m.appendChild(c); c.querySelector('#bp-x').onclick = () => m.remove(); return c; }
@@ -36,7 +36,7 @@ export function openChoose() {
   const grid = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px'); c.appendChild(grid);
   for (const f of FURN) {
     const have = count(f.bp);
-    const b = el('button', 'text-align:left;border:3px solid ' + (have ? '#66bb6a' : '#bdbdbd') + ';border-radius:18px;padding:12px;background:' + (have ? '#e8f5e9' : '#f5f5f5') + ';cursor:pointer;font-size:16px;color:#3e2723');
+    const b = el('button', 'display:block;width:100%;text-align:left;border:3px solid ' + (have ? '#66bb6a' : '#bdbdbd') + ';border-radius:18px;padding:12px;background:' + (have ? '#e8f5e9' : '#f5f5f5') + ';cursor:pointer;font-size:16px;color:#3e2723');
     b.innerHTML = '<div style="font-size:34px">' + f.icon + ' 📐</div><b>' + f.en + ' ' + f.cn + '</b><br>' + f.en + ' blueprint ' + f.cn + '图纸 ×' + have + (have ? '' : ' 🔒') + '<hr>' + matLine(f);
     b.onclick = () => { V.state.bpGoal = f.en; V.save(); m.remove(); renderHud(); speak(f.en + ' blueprint'); };
     grid.appendChild(b);
@@ -84,7 +84,7 @@ function openColors(f) {
   const m = modal('bp-colors'); const c = card(m, '🎨 paint 油漆 · choose a color 选择颜色');
   const grid = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px'); c.appendChild(grid);
   for (const color of COLORS) {
-    const b = el('button', 'border:3px solid #8d6e63;border-radius:18px;padding:12px;cursor:pointer;background:#fff;font-size:18px;font-weight:700;color:#3e2723');
+    const b = el('button', 'display:block;width:100%;border:3px solid #8d6e63;border-radius:18px;padding:12px;cursor:pointer;background:#fff;font-size:18px;font-weight:700;color:#3e2723');
     b.innerHTML = '<span style="display:block;width:54px;height:54px;margin:0 auto 6px;border-radius:50%;border:3px solid #8d6e63;background:' + color[2] + '"></span>' + color[0] + ' ' + color[1];
     b.onclick = () => { m.remove(); readColor(color, () => finishCraft(f, color)); };
     grid.appendChild(b);
