@@ -1,11 +1,11 @@
-import { soundSystem } from '../audio/audio.js?v=40';
-import { Music, scores } from '../audio/music.js?v=40';
-import { icon } from './icons.js?v=40';
-import { BLOCK_DATA } from '../utils/config.js?v=40';
-import { textureGenerator } from '../render/textures.js?v=40';
-import { RECIPES } from '../crafting/crafting.js?v=40';
-import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=40';
-import { BLOCKS, ITEMS } from '../utils/config.js?v=40';
+import { soundSystem } from '../audio/audio.js?v=41';
+import { Music, scores } from '../audio/music.js?v=41';
+import { icon } from './icons.js?v=41';
+import { BLOCK_DATA } from '../utils/config.js?v=41';
+import { textureGenerator } from '../render/textures.js?v=41';
+import { RECIPES } from '../crafting/crafting.js?v=41';
+import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=41';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=41';
 
 const $ = (s) => document.querySelector(s);
 const button = (name, label, primary = false) =>
@@ -156,7 +156,7 @@ export class UIController {
     }
     g.state = page;
     if (document.pointerLockElement) document.exitPointerLock();
-    $('#hud').hidden = true;
+    $('#hud').hidden = true; if (page === 'home') { document.body.classList.add('on-title'); try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll('#bp-hud,#bp-choose,#villageBtn,#englishBtn,#questBar,#flashBtn,#modeBtn,#farmBtn,#animalBtn,#buildPanel,#bpBar,#dailyPanel,#namePanel,#needTool,#mineBar,.sentence-bubble').forEach(e => e.style.display = 'none'); }
     $('#toast').hidden = true;
     const titles = {
       pause: '暂停',
@@ -376,7 +376,7 @@ export class UIController {
     };
     if (!this.panel.open) this.panel.showModal();
   }
-  inventory() {
+  inventory() { if (this.game.player.inventory.normalize) this.game.player.inventory.normalize();
     const p = this.game.player,
       inv = p.inventory;
     this.content.innerHTML =
@@ -460,7 +460,7 @@ export class UIController {
       }
     }
   }
-  updateHotbar() {
+  updateHotbar() { if (this.game.player.inventory.normalize) this.game.player.inventory.normalize();
     const p = this.game.player;
     $('#hotbar').replaceChildren(
       ...p.inventory.slots.slice(0, 9).map((item, i) => {

@@ -4,7 +4,7 @@
 // bookshelf 书架, blueprint 图纸, oak planks 橡木木板, coal 煤, wheat 小麦,
 // wood 木头, nail 钉子, paint 油漆, red 红色, blue 蓝色, yellow 黄色,
 // green 绿色, pink 粉红色, purple 紫色, orange 橙色, white 白色, black 黑色.
-import { speak } from './english/english.js?v=40';
+import { speak } from './english/english.js?v=41';
 const PLANK = { id: 9, en: 'oak planks', cn: '橡木木板', icon: '🪵' };
 const FURN = [
   { en: 'chair', cn: '椅子', icon: '🪑', id: 36, bp: 301, mat: [[PLANK, 4]] },
@@ -24,13 +24,13 @@ let V = null, game = null;
 const count = id => V ? V.count(id) : 0;
 const ready = f => f && count(f.bp) > 0 && f.mat.every(([m, n]) => count(m.id) >= n);
 function learnBp(f) { try { if (game.english && game.english.learned) { game.english.learned.add(f.bp); game.english.save && game.english.save(); } } catch (e) {} }
-function giveBp(f) { if (count(f.bp) === 0) V.give(f.bp, 1); learnBp(f); }
+function bpBackpackCount(f) { return V.inv.slots.slice(9).reduce((s, x) => s + (x && x.id === f.bp ? x.count : 0), 0); } function moveBpToBackpack(f) { const hot = V.inv.slots.findIndex((x, i) => i < 9 && x && x.id === f.bp); if (hot < 0) return false; const empty = V.inv.slots.findIndex((x, i) => i >= 9 && !x); if (empty >= 0) V.inv.slots[empty] = V.inv.slots[hot]; else V.inv.slots.push(V.inv.slots[hot]); V.inv.slots[hot] = null; return true; } function ensureBp(f) { if (V.inv.normalize) V.inv.normalize(); if (bpBackpackCount(f) < 1 && count(f.bp) >= 1) moveBpToBackpack(f); if (bpBackpackCount(f) < 1) { V.give(f.bp, 1); if (V.inv.normalize) V.inv.normalize(); } if (bpBackpackCount(f) < 1 && count(f.bp) >= 1) moveBpToBackpack(f); if (bpBackpackCount(f) < 1) { const empty = V.inv.slots.findIndex((x, i) => i >= 9 && !x); if (empty >= 0) V.inv.slots[empty] = { id: f.bp, count: 1 }; else V.inv.slots.push({ id: f.bp, count: 1 }); } if (V.state) { V.state.bpDelivered = V.state.bpDelivered || []; if (!V.state.bpDelivered.includes(f.en)) V.state.bpDelivered.push(f.en); } if (V.refreshInv) V.refreshInv(); return bpBackpackCount(f) >= 1; } function giveBp(f) { ensureBp(f); learnBp(f); }
 function el(tag, css, html) { const e = document.createElement(tag); if (css) e.style.cssText = css; if (html != null) e.innerHTML = html; return e; }
 const BTN = 'display:inline-block;border:0;border-radius:14px;padding:10px 14px;font-size:17px;font-weight:700;cursor:pointer;background:#ffd54f;color:#4e342e;box-shadow:0 3px 0 #c49000';
 function modal(id) { document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (e) {} }); closeModal(id); const m = el('div', 'position:fixed;inset:0;z-index:12000;background:rgba(30,20,10,.55);display:flex;align-items:center;justify-content:center;padding:12px'); m.id = id; document.body.appendChild(m); return m; }
 function closeModal(id) { const m = document.getElementById(id); if (m) m.remove(); }
 function card(m, title) { const c = el('div', 'background:#fff8e1;border:4px solid #8d6e63;border-radius:22px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:18px;font-family:sans-serif;color:#3e2723'); c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:24px">' + title + '</h2><button id="bp-x" style="' + BTN + '">✖</button></div>'; m.appendChild(c); c.querySelector('#bp-x').onclick = () => m.remove(); return c; }
-function matLine(f) { return f.mat.map(([m, n]) => m.icon + ' ' + m.en + ' ' + m.cn + ' ×' + n + ' (' + Math.min(count(m.id), n) + '/' + n + (count(m.id) >= n ? ' ✓' : '') + ')').join('<br>'); }
+function matLine(f) { return f.mat.map(([m, n]) => m.en + ' ' + m.cn + ' 需要' + n + ' 有' + count(m.id) + ' ' + (count(m.id) >= n ? '✓' : '✗')).join('<br>'); }
 export function openChoose() {
   if (!V) return; const m = modal('bp-choose'); const c = card(m, '📐 blueprint 图纸 · choose furniture 选择家具');
   const grid = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px'); c.appendChild(grid);
@@ -42,14 +42,14 @@ export function openChoose() {
     grid.appendChild(b);
   }
 }
-let hudSig = ''; function renderHud() { const sig = JSON.stringify([V && V.state.bpGoal, FURN.map(f => [count(f.bp), f.mat.map(([m]) => count(m.id))])]); if (sig === hudSig && document.getElementById('bp-hud')) return; hudSig = sig;
+let hudSig = ''; function renderHud() { if (!game || game.state !== 'playing') { const h = document.getElementById('bp-hud'); if (h) h.style.display = 'none'; hudSig = ''; return; } if (!game || game.state !== 'playing') { const h = document.getElementById('bp-hud'); if (h) h.style.display = 'none'; hudSig = ''; return; } const sig = JSON.stringify([V && V.state.bpGoal, FURN.map(f => [count(f.bp), f.mat.map(([m]) => count(m.id))])]); if (sig === hudSig && document.getElementById('bp-hud')) return; hudSig = sig;
   let hud = document.getElementById('bp-hud');
   if (!hud) { hud = el('div', 'position:fixed;right:10px;top:120px;z-index:11000;background:rgba(255,248,225,.96);border:3px solid #8d6e63;border-radius:18px;padding:12px;font-family:sans-serif;color:#3e2723;max-width:250px;box-shadow:0 4px 14px rgba(0,0,0,.25)'); hud.id = 'bp-hud'; document.body.appendChild(hud); }
   const f = byEn(V && V.state.bpGoal);
   if (!f) { hud.innerHTML = '<button id="bp-open" style="' + BTN + '">📐 blueprint 图纸</button>'; hud.querySelector('#bp-open').onclick = openChoose; return; }
   const ok = ready(f);
-  hud.innerHTML = '<b>📐 ' + f.en + ' blueprint ' + f.cn + '图纸 ×' + count(f.bp) + '</b><div style="margin:8px 0;line-height:1.5">' + f.icon + ' ' + f.en + ' ' + f.cn + '<br>' + matLine(f) + '</div>' +
-    '<button id="bp-craft" ' + (ok ? '' : 'disabled') + ' style="' + BTN + ';display:block;width:100%;margin-bottom:8px;opacity:' + (ok ? 1 : .45) + '">🔨 craft 合成</button> ' +
+  hud.innerHTML = '<b>我要做 ' + f.en + ' ' + f.cn + '</b><div style="margin:8px 0;line-height:1.8;text-align:left">📐 ' + f.en + ' blueprint ' + f.cn + '图纸 需要1 有' + count(f.bp) + ' ' + (count(f.bp) >= 1 ? '✓' : '✗') + '<br>' + matLine(f) + '</div>' +
+    '<button id="bp-craft" ' + (ok ? '' : 'disabled') + ' style="' + BTN + ';display:block;width:100%;margin-bottom:8px;opacity:' + (ok ? 1 : .45) + '">' + (ok ? '合成 craft' : (count(f.bp) < 1 ? '还差图纸' : '材料不够')) + '</button> ' +
     '<button id="bp-switch" style="' + BTN + ';background:#b3e5fc">📐 blueprint 图纸</button> ' +
     '<button id="bp-clear" style="' + BTN + ';background:#eeeeee">✖</button>';
   hud.querySelector('#bp-craft').onclick = () => startCraft(f);
@@ -102,7 +102,7 @@ function finishCraft(f, color) {
 }
 function startCraft(f) {
   if (!ready(f)) { V.toast && V.toast('📐 ' + f.en + ' blueprint ' + f.cn + '图纸'); renderHud(); return; }
-  let i = 0; const m = modal('bp-craft'); const c = card(m, '🔨 craft 合成 · ' + f.en + ' ' + f.cn);
+  let i = 0; const m = modal('bp-craft'); const c = card(m, '' + (ok ? '合成 craft' : (count(f.bp) < 1 ? '还差图纸' : '材料不够')) + ' · ' + f.en + ' ' + f.cn);
   const body = el('div', 'text-align:center;padding:10px'); c.appendChild(body);
   const show = () => {
     if (i >= STEPS.length) { m.remove(); openColors(f); return; }
@@ -120,10 +120,10 @@ function startCraft(f) {
 function setup() {
   V.state.blueprints = V.state.blueprints || [];
   V.state.furnitureColors = V.state.furnitureColors || {};
-  if (!V.state.bpMigrated) { for (const en of V.state.blueprints) { const f = byEn(en); if (f) giveBp(f); } V.state.bpMigrated = true; V.save(); }
+  if (V.inv.normalize) V.inv.normalize(); for (const en of V.state.blueprints) { const f = byEn(en); if (f && (!(V.state.bpDelivered || []).includes(f.en) || (count(f.bp) >= 1 && bpBackpackCount(f) < 1))) giveBp(f); } V.save(); if (!V.state.bpMigrated) { V.state.bpMigrated = true; V.save(); }
   else for (const en of V.state.blueprints) { const f = byEn(en); if (f) learnBp(f); }
   const origGrant = V.grantBlueprint.bind(V);
-  V.grantBlueprint = en => { const f = byEn(en); const had = f && count(f.bp) > 0; origGrant(en); if (f && !had) giveBp(f); V.save(); renderHud(); decorate(); };
+  V.grantBlueprint = en => { const f = byEn(en); const had = f && count(f.bp) > 0; origGrant(en); if (f) giveBp(f); V.save(); renderHud(); decorate(); };
   V.openCraft = f => { const furn = byEn(f && f.en); if (furn) { V.state.bpGoal = furn.en; V.save(); renderHud(); if (ready(furn)) startCraft(furn); else openChoose(); } };
   document.addEventListener('click', e => { const s = e.target.closest && e.target.closest('[title]'); if (s && / blueprint /.test(s.title || '')) setTimeout(openChoose, 50); }, true);
   renderHud(); decorate(); setInterval(() => { renderHud(); decorate(); }, 1200);

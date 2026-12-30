@@ -3,19 +3,19 @@
  * Developer: Wyzuk (https://github.com/wyzuk)
  */
 
-import { soundSystem } from './audio/audio.js?v=40';
-import { GameCamera } from './camera/camera.js?v=40';
-import { InputController } from './controls/controls.js?v=40';
-import { Physics } from './physics/physics.js?v=40';
-import { Player } from './player/player.js?v=40';
-import { WorldRenderer, runGlTest } from './render/renderer.js?v=40';
-import { SkySystem } from './render/sky.js?v=40';
-import { textureGenerator } from './render/textures.js?v=40';
-import { UIController } from './ui/ui.js?v=40';
-import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=40';
-import { World } from './world/world.js?v=40';
-import { EnglishLayer, itemLabel } from './english/english.js?v=40';
-import { Village } from './village.js?v=40'; import { initBlueprint } from './blueprint.js?v=40';
+import { soundSystem } from './audio/audio.js?v=41';
+import { GameCamera } from './camera/camera.js?v=41';
+import { InputController } from './controls/controls.js?v=41';
+import { Physics } from './physics/physics.js?v=41';
+import { Player } from './player/player.js?v=41';
+import { WorldRenderer, runGlTest } from './render/renderer.js?v=41';
+import { SkySystem } from './render/sky.js?v=41';
+import { textureGenerator } from './render/textures.js?v=41';
+import { UIController } from './ui/ui.js?v=41';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=41';
+import { World } from './world/world.js?v=41';
+import { EnglishLayer, itemLabel } from './english/english.js?v=41';
+import { Village } from './village.js?v=41'; import { initBlueprint } from './blueprint.js?v=41';
 
 // ?gltest=1: show WebGL diagnostics only; do not start the game.
 if (new URLSearchParams(location.search).get('gltest') === '1') {
@@ -129,7 +129,7 @@ class Game {
       this.camera.yaw = saved?.yaw ?? 0;
       this.sky.dayTime = saved?.time ?? 0.079;
       if (saved) {
-        this.player.inventory.slots = saved.slots;
+        this.player.inventory.slots = saved.slots; this.player.inventory.normalize();
         this.player.selectedSlot = saved.slot;
         this.player.isCreative = false;
         this.player.isFlying = false;
@@ -151,7 +151,7 @@ class Game {
     const selected = this.player ? this.player.selectedSlot : 0;
     this.start(seed);
     if (slots && this.player) {
-      this.player.inventory.slots = slots;
+      this.player.inventory.slots = slots; this.player.inventory.normalize();
       this.player.selectedSlot = selected;
       this.ui.updateHotbar();
       this.save();
@@ -160,7 +160,7 @@ class Game {
 
   resume() {
     this.ui.panel.close();
-    this.state = 'playing'; this.starting = false;
+    this.state = 'playing'; this.starting = false; document.body.classList.remove('on-title'); if (this.player && this.player.inventory.normalize) this.player.inventory.normalize();
     document.querySelector('#home').hidden = true;
     document.querySelector('#hud').hidden = false;
     document.activeElement?.blur();

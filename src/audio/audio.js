@@ -3,7 +3,7 @@
  * Procedural Audio System - Instant, zero-latency sounds without external files
  */
 
-import { BLOCKS, CONFIG } from '../utils/config.js?v=40';
+import { BLOCKS, CONFIG } from '../utils/config.js?v=41';
 
 export class SoundSystem {
   constructor() {

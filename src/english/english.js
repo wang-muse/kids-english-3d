@@ -2,9 +2,9 @@
  * 英语跟读层：第一次挖到新方块弹单词卡跟读解锁图鉴；
  * 合成时读全称，读对才成功；试3次不过放行不给星。
  */
-import { BLOCKS, ITEMS } from '../utils/config.js?v=40';
-import { TOOL_ICONS } from './toolIcons.js?v=40';
-import { textureGenerator } from '../render/textures.js?v=40';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=41';
+import { TOOL_ICONS } from './toolIcons.js?v=41';
+import { textureGenerator } from '../render/textures.js?v=41';
 
 // 词库数据：以后加词只加这里
 export const WORDS = {
@@ -117,7 +117,7 @@ function heardRight(heard, target) {
   const hw = h.split(' ');
   return t.split(' ').every((w) => hw.some((x) => x === w || (w.length > 3 && x.startsWith(w.slice(0, 3)))));
 }
-export function speak(text) {
+export function speak(text) { const home = document.querySelector('#home'); if (document.body.classList.contains('on-title') || (home && !home.hidden)) return;
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
