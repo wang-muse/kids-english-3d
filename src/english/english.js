@@ -2,9 +2,9 @@
  * 英语跟读层：第一次挖到新方块弹单词卡跟读解锁图鉴；
  * 合成时读全称，读对才成功；试3次不过放行不给星。
  */
-import { BLOCKS, ITEMS } from '../utils/config.js?v=39';
-import { TOOL_ICONS } from './toolIcons.js?v=39';
-import { textureGenerator } from '../render/textures.js?v=39';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=40';
+import { TOOL_ICONS } from './toolIcons.js?v=40';
+import { textureGenerator } from '../render/textures.js?v=40';
 
 // 词库数据：以后加词只加这里
 export const WORDS = {
@@ -43,7 +43,7 @@ export const WORDS = {
   39: { en: 'bed', cn: '床', ex: 'I sleep in bed.' },
   40: { en: 'bookshelf', cn: '书架', ex: 'The books are on the bookshelf.' },
   201: { en: 'cat', cn: '猫', ex: 'The cat is cute.' },
-  202: { en: 'kite', cn: '风筝', ex: 'My kite can fly.' },
+  202: { en: 'kite', cn: '风筝', ex: 'My kite can fly.' },   301: { en: 'chair blueprint', cn: '椅子图纸', ex: 'I have a chair blueprint.' },   302: { en: 'table blueprint', cn: '桌子图纸', ex: 'I have a table blueprint.' },   303: { en: 'lamp blueprint', cn: '台灯图纸', ex: 'I have a lamp blueprint.' },   304: { en: 'bed blueprint', cn: '床图纸', ex: 'I have a bed blueprint.' },   305: { en: 'bookshelf blueprint', cn: '书架图纸', ex: 'I have a bookshelf blueprint.' },
 };
 Object.assign(WORDS, {
   [ITEMS.STICK]: { en: 'stick', cn: '木棍', ex: 'I have a stick.' },
@@ -103,7 +103,7 @@ function iconForRaw(id) {
   }
   return (_iconCache[id] = c.toDataURL());
 }
-export const PLACEHOLDER_ICON='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="12" fill="#ffe9b8"/><text x="32" y="46" font-size="38" text-anchor="middle" fill="#8a5a2b">?</text></svg>'); export function iconFor(id){try{return iconForRaw(id)||PLACEHOLDER_ICON;}catch(e){console.warn('iconFor fallback',id,e);return PLACEHOLDER_ICON;}} export const itemLabel = (id) => {
+export const PLACEHOLDER_ICON='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="12" fill="#ffe9b8"/><text x="32" y="46" font-size="38" text-anchor="middle" fill="#8a5a2b">?</text></svg>'); export function iconFor(id){try{if(id>=301&&id<=305)return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="12" fill="#bbdefb"/><text x="32" y="46" font-size="36" text-anchor="middle">📐</text></svg>');return iconForRaw(id)||PLACEHOLDER_ICON;}catch(e){console.warn('iconFor fallback',id,e);return PLACEHOLDER_ICON;}} export const itemLabel = (id) => {
   const w = WORDS[id];
   return w ? w.en + ' ' + w.cn : '';
 };
