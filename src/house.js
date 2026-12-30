@@ -107,14 +107,14 @@ export function initHouse(game){
  function validPlace(ox,oz){
    if(ox<LAND.x0||oz<LAND.z0||ox+9>LAND.x1||oz+9>LAND.z1)return false;
    if(placed)return false;
-   for(let x=ox;x<ox+10;x++)for(let z=oz;z<oz+10;z++)for(let y=LAND.y;y<LAND.y+9;y++){const b=world.getBlock(x,y,z);if(b!==B.AIR&&b!==B.FLOWER_RED&&b!==B.FLOWER_YELLOW)return false;}
+   for(let x=ox;x<ox+10;x++)for(let z=oz;z<oz+10;z++)for(let y=LAND.y+1;y<LAND.y+9;y++){const b=world.getBlock(x,y,z);if(b!==B.AIR&&b!==B.FLOWER_RED&&b!==B.FLOWER_YELLOW)return false;}
    return true;
  }
  // ghost preview
  ghost=new THREE.Mesh(new THREE.BoxGeometry(10,7,10),new THREE.MeshBasicMaterial({color:0x7CFC00,transparent:true,opacity:0.28,depthWrite:false}));ghost.visible=false;
  function aimOrigin(){
-   const t=game.targetBlock; if(t)return [Math.round(t.x)-4,Math.round(t.z)-4];
-   const p=game.player.position;return [Math.round(p.x)-4,Math.round(p.z)+2];
+   const p0=game.player.position,nearLand=p0.x>LAND.x0-7&&p0.x<LAND.x1+7&&p0.z>LAND.z0-7&&p0.z<LAND.z1+7,cl=(x,z)=>nearLand?[Math.max(LAND.x0,Math.min(LAND.x1-9,x)),Math.max(LAND.z0,Math.min(LAND.z1-9,z))]:[x,z]; const t=game.targetBlock; if(t)return cl(Math.round(t.x)-4,Math.round(t.z)-4);
+   const p=game.player.position;return cl(Math.round(p.x)-4,Math.round(p.z)+2);
  }
  document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&selected()===HOUSE_ITEM){rot=(rot+1)%4;toast('旋转 Rotate：门朝向 '+(rot+1)+'/4');}});
  let mineTimer=null;
