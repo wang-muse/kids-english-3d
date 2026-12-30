@@ -1,4 +1,4 @@
-import { BLOCKS as B } from './utils/config.js?v=45';
+import { BLOCKS as B } from './utils/config.js?v=46';
 // Stage 1 house system: village chief shop, child's land, small house blueprint/prefab.
 export const LAND={x0:30,x1:43,z0:38,z1:51,y:25};
 export const HOUSE_BP=306, HOUSE_ITEM=307;
@@ -25,14 +25,14 @@ export function initHouse(game){
  function openPanel(html){panel.dataset.t=Date.now();panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';if(game.state==='playing'){game.state='paused';try{cancelAnimationFrame(game.frame);}catch(e){}}if(window.__village)window.__village.panelOpen=true;if(game.english)game.english.overlayOpen=true;try{document.exitPointerLock&&document.exitPointerLock();}catch(e){}}
  panel.addEventListener('click',e=>{if(e.target===panel&&Date.now()-(+panel.dataset.t||0)>400)closePanel();});
  const coins=()=>V?V.coins():0;
- function readWord(word,cn,done){try{readWordInner(word,cn,done);}catch(e){closePanel();toast('出了点问题，请再试一次。');}}function readWordInner(word,cn,done){let tries=0;openPanel('<h2>🎤 '+word+' '+cn+'</h2><p>读这个单词 Read this word</p><button id="hListen2">🔊 '+word+'</button> <button id="hMic">🎤 '+word+'</button> <button id="hCancel2">关闭 Close</button><p id="hMsg2"></p>');const msg=panel.querySelector('#hMsg2');panel.querySelector('#hListen2').onclick=()=>speak(word);panel.querySelector('#hCancel2').onclick=()=>{closePanel();toast('已取消购买。');};speak(word);panel.querySelector('#hMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const fail=()=>{tries++;if(tries>=3){closePanel();done();}else msg.textContent='🔁 再试一次 Try again ('+tries+'/3)';};if(!SR){fail();return;}const r=new SR();r.lang='en-US';r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();if(said.includes(word)){closePanel();done();}else fail();};r.onerror=fail;try{r.start();}catch(e){fail();}};}
+ // Word reading uses the standard village readingGate card (same as chair).
  function buyGate(item,price,en,cn,sentence,sentenceCn,word){try{buyGateInner(item,price,en,cn,sentence,sentenceCn,word);}catch(e){closePanel();toast('出了点问题，请再试一次。');}}function buyGateInner(item,price,en,cn,sentence,sentenceCn,word){
    if(coins()<price){toast('金币不够！需要 '+price+'，你有 '+coins()+'。Not enough coins!');openChief();return;}
-   openPanel('<h2>'+en+' '+cn+'</h2><p style="font-size:20px">'+sentence+'<br>'+sentenceCn+'</p><p>先听句子，再读单词：<b style="font-size:26px">'+word+'</b></p><button id="hListen">🔊 听一听 Listen</button> <button id="hRead">🎤 读单词 Read</button> <button id="hCancel">关闭 Close</button><p id="hMsg"></p>');
-   panel.querySelector('#hListen').onclick=()=>speak(sentence);
-   panel.querySelector('#hCancel').onclick=()=>{closePanel();toast('已取消购买。');};
+   panel.style.display='none';panel.innerHTML='';if(window.__village)window.__village.panelOpen=true;if(game.english)game.english.overlayOpen=true;if(V&&V.floatText)V.floatText(sentence,sentenceCn);else toast(sentence+' '+sentenceCn);
+   const wordCn=word==='blueprint'?'图纸':'房子';
+   const cancelBuy=()=>{closePanel();toast('已取消购买。');};
    speak(sentence);
-   let tries=0;panel.querySelector('#hRead').onclick=()=>{const msg=panel.querySelector('#hMsg');const fail=()=>{tries++;if(tries>=3){closePanel();finishBuy(item,price,en,cn);}else if(msg)msg.textContent='再试一次 Try again ('+tries+'/3)';};const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){fail();return;}const r=new SR();r.lang='en-US';r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();if(said.includes(word)){closePanel();finishBuy(item,price,en,cn);}else fail();};r.onerror=fail;try{r.start();}catch(e){fail();}};
+   setTimeout(()=>{if(V&&V.readingGate)V.readingGate(word,wordCn,()=>{closePanel();finishBuy(item,price,en,cn);},{force:true,onCancel:cancelBuy});else cancelBuy();},1500);
  }
  function finishBuy(item,price,en,cn){
    if(coins()<price){toast('金币不够！需要 '+price+'，你有 '+coins()+'。');return;}
@@ -46,7 +46,7 @@ export function initHouse(game){
    +'<button id="hClose">关闭 Close</button>');
    panel.querySelector('#hClose').onclick=closePanel;
    panel.querySelector('#hBp').onclick=()=>buyGate(HOUSE_BP,30,'small house blueprint','小房子图纸','I want a blueprint.','我想要一张图纸。','blueprint');
-   panel.querySelector('#hPre').onclick=()=>buyGate(HOUSE_ITEM,120,'small house','成品小房子','I want a house.','我想要一所房子。','house');
+   panel.querySelector('#hPre').onclick=()=>buyGate(HOUSE_ITEM,120,'small house','成品小房子','I want a house.','我想要一栋房子。','house');
  }
  // ---- blueprint checklist / craft ----
  function openChecklist(){

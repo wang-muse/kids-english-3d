@@ -1,6 +1,6 @@
 // Village: coins, shops, NPCs, quests, furniture blueprints. Passive seeing/listening; reading at most once per 60s.
-import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js?v=45';const FARM_SEED = 'Farm';
-import { speak } from './english/english.js?v=45';
+import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js?v=46';const FARM_SEED = 'Farm';
+import { speak } from './english/english.js?v=46';
 const KEY='kidsEnglish3d.village';
 const NUM=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 const numWord=n=>NUM[n]||String(n);
@@ -69,8 +69,8 @@ const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书灯灯�
   for(const n of this.npcs){const d=Math.hypot(p.x-n.x,p.z-n.z);if(d<bd){bd=d;best=n;}}
   const catD=this.cat?Math.hypot(p.x-this.cat.position.x,p.z-this.cat.position.z):99;
   const kiteD=this.kite?Math.hypot(p.x-3.5,p.z-46.5):99;
-  if(this.questOf('grandma').type==='cat'&&!this.state.catFound&&catD<3.5){this.near={kind:'cat'};this.btn.textContent='🐱 cat! 讀一讀 cat';this.btn.style.display='block';return;}
-  if(this.questOf('tom').type==='kite'&&!this.state.kiteTaken&&kiteD<3.5){this.near={kind:'kite'};this.btn.textContent='🪁 kite! 讀一讀 kite';this.btn.style.display='block';return;}
+  if(this.questOf('grandma').type==='cat'&&!this.state.catFound&&catD<3.5){this.near={kind:'cat'};this.btn.textContent='🐱 cat! 读一读 cat';this.btn.style.display='block';return;}
+  if(this.questOf('tom').type==='kite'&&!this.state.kiteTaken&&kiteD<3.5){this.near={kind:'kite'};this.btn.textContent='🪁 kite! 读一读 kite';this.btn.style.display='block';return;}
   if(best&&bd<4){const now=Date.now();if(this.near?.id!==best.id||now-(this.lastSpeak[best.id]||0)>20000){this.lastSpeak[best.id]=now;this.say(best);}}
   this.near=best&&bd<5?best:null;
   if(this.near){const id=this.near.id;let label;
@@ -80,19 +80,19 @@ const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书灯灯�
  onAction(){if(!this.near)return;if(this.near.kind==='cat'){this.readingGate('cat','猫',()=>{this.state.catFound=true;this.learn('cat');this.save();this.toast('🐱 cat! 带猫回去找 Grandma');speak('cat');});return;}
   if(this.near.kind==='kite'){this.readingGate('kite','风筝',()=>{this.state.kiteTaken=true;this.learn('kite');this.kite.visible=false;this.save();this.toast('🪁 kite! 带风筝回去找 Tom');speak('kite');});return;}
   const id=this.near.id;if(id==='grandma'||id==='tom')this.openQuest(id);else this.openShop(id);}
- readingGate(en,cn,cb){cn=simp(cn);if(en&&en.trim().includes(' ')){speak(en);this.floatText(en,cn);if(cb)cb();return;}const now=Date.now(),last=(this.en.lastReadByWord||{})[en]||0;
-  if(now-last<60000){this.floatText(en,cn);cb();return;}
+ readingGate(en,cn,cb,opts){cn=simp(cn);if(en&&en.trim().includes(' ')){speak(en);this.floatText(en,cn);if(cb)cb();return;}const now=Date.now(),last=(this.en.lastReadByWord||{})[en]||0;
+  if(!(opts&&opts.force)&&now-last<60000){this.floatText(en,cn);cb();return;}
   this.panelOpen=true;this.en.overlayOpen=true;
   const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
-  d.innerHTML='<div style="background:#fff8e6;border:4px solid #e8a33d;border-radius:24px;padding:28px 36px;text-align:center;max-width:90vw;color:#333"><div style="font-size:20px">🎤 讀一讀 Read aloud</div><div style="font-size:60px;line-height:1.1">'+({chair:'🪑',table:'🪵',lamp:'💡',bed:'🛏️',bookshelf:'📚',apple:'🍎',carrot:'🥕',egg:'🥚',milk:'🥛',fish:'🐟',wood:'🪵',stone:'🪨',coal:'⚫',bread:'🍞',cat:'🐱',kite:'🪁'}[en]||'🔤')+'</div><div style="font-size:44px;font-weight:900;margin:12px 0">'+en+'</div><div style="font-size:20px;color:#666">'+simp(cn)+'</div><div class="msg" style="min-height:28px;margin:8px"></div><button class="listen" style="font-size:20px;padding:10px 20px;border-radius:999px;margin:4px">🔊 聽一聽</button><button class="mic" style="font-size:20px;padding:10px 20px;border-radius:999px;margin:4px;background:#7ab648;color:#fff;border:0">🎤 我讀</button><button class="done" style="font-size:20px;padding:10px 20px;border-radius:999px;margin:4px">✅ 我讀好了</button><button class="close" style="font-size:20px;padding:12px 16px;border-radius:16px">✕</button></div>';
+  d.innerHTML='<div style="background:#fff8e6;border:4px solid #e8a33d;border-radius:24px;padding:28px 36px;text-align:center;max-width:90vw;color:#333"><div style="font-size:20px">🎤 读一读 Read aloud</div><div style="font-size:60px;line-height:1.1">'+({chair:'🪑',table:'🪵',lamp:'💡',bed:'🛏️',bookshelf:'📚',apple:'🍎',carrot:'🥕',egg:'🥚',milk:'🥛',fish:'🐟',wood:'🪵',stone:'🪨',coal:'⚫',bread:'🍞',cat:'🐱',kite:'🪁',blueprint:'📜',house:'🏠'}[en]||'🔤')+'</div><div style="font-size:44px;font-weight:900;margin:12px 0">'+en+'</div><div style="font-size:20px;color:#666">'+simp(cn)+'</div><div class="msg" style="min-height:28px;margin:8px"></div><button class="listen" style="font-size:20px;padding:10px 20px;border-radius:999px;margin:4px">🔊 听一听</button><button class="mic" style="font-size:20px;padding:10px 20px;border-radius:999px;margin:4px;background:#7ab648;color:#fff;border:0">🎤 我读</button><button class="done" style="font-size:20px;padding:10px 20px;border-radius:999px;margin:4px">✅ 我读好了</button><button class="close" style="font-size:20px;padding:12px 16px;border-radius:16px">×</button></div>';
   document.body.appendChild(d);let tries=0;
   const finish=()=>{d.remove();this.panelOpen=false;this.en.overlayOpen=false;(this.en.lastReadByWord=this.en.lastReadByWord||{})[en]=Date.now();cb();};
-  d.querySelector('.close').onclick=()=>{d.remove();this.panelOpen=false;this.en.overlayOpen=false;this.toast('取消 Cancelled');};d.querySelector('.listen').onclick=()=>speak(en);
+  d.querySelector('.close').onclick=()=>{d.remove();this.panelOpen=false;this.en.overlayOpen=false;if(opts&&opts.onCancel)opts.onCancel();else this.toast('取消 Cancelled');};d.querySelector('.listen').onclick=()=>speak(en);
   d.querySelector('.done').onclick=finish;
   d.querySelector('.mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const msg=d.querySelector('.msg');if(!SR){msg.textContent='这台设备没有麦克风，读完点 ✅ 就可以了！';return;}
    const r=new SR();r.lang='en-US';r.interimResults=false;msg.textContent='🎤 听着…';
-   r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();const keys=en.toLowerCase().replace(/[^a-z ]/g,'').split(' ').filter(w=>w.length>2);const hit=keys.some(k=>said.includes(k));tries++;if(hit||tries>=3){if(hit)this.addCoins(2);msg.textContent=hit?'🌟 Great! +2 coins':'🌟 Great!';setTimeout(finish,500);}else msg.textContent='再試一次，你可以的！ ('+said+')';};
-   r.onerror=()=>{tries++;msg.textContent=tries>=3?'🌟 Great!':'再試一次，你可以的！';if(tries>=3)setTimeout(finish,500);};
+   r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();const keys=en.toLowerCase().replace(/[^a-z ]/g,'').split(' ').filter(w=>w.length>2);const hit=keys.some(k=>said.includes(k));tries++;if(hit||tries>=3){if(hit)this.addCoins(2);msg.textContent=hit?'🌟 Great! +2 coins':'🌟 Great!';setTimeout(finish,500);}else msg.textContent='再试一次，你可以的！ ('+said+')';};
+   r.onerror=()=>{tries++;msg.textContent=tries>=3?'🌟 Great!':'再试一次，你可以的！';if(tries>=3)setTimeout(finish,500);};
    try{r.start();}catch(e){}};
   speak(en);}
  openPanel(html){html=simp(html);this.closePanel();document.exitPointerLock?.();this.panelOpen=true;this.en.overlayOpen=true;const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:94;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
