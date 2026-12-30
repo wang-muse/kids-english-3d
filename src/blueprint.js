@@ -29,19 +29,19 @@ function el(tag, css, html) { const e = document.createElement(tag); if (css) e.
 const BTN = 'display:inline-block;border:0;border-radius:14px;padding:10px 14px;font-size:17px;font-weight:700;cursor:pointer;background:#ffd54f;color:#4e342e;box-shadow:0 3px 0 #c49000';
 function modal(id) { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {} document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (e) {} }); closeModal(id);if(game&&game.state=='playing')game.state='paused';const m = el('div', 'position:fixed;inset:0;z-index:12000;background:rgba(30,20,10,.55);display:flex;align-items:center;justify-content:center;padding:12px'); m.id = id; document.body.appendChild(m); return m; }
 function restoreGame(){if(game&&game.state==='paused')game.state='playing';try{renderHud()}catch(_){}}
-function closeModal(id){const m=typeof id==='string'?document.getElementById(id):id;if(m)closeModal(m);restoreGame();}
+let bpClosedAt=0;function closeModal(id){const m=typeof id==='string'?document.getElementById(id):id;if(m)m.remove();bpClosedAt=Date.now();restoreGame();}
 function bpFail(e){console.error('[blueprint]',e);document.querySelectorAll('#bp-choose,#bp-craft,#bp-color,#bp-read').forEach(x=>x.remove());restoreGame();}
 function card(m, title) { const c = el('div', 'background:#fff8e1;border:4px solid #8d6e63;border-radius:22px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:18px;font-family:sans-serif;color:#3e2723'); c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:24px">' + title + '</h2><button id="bp-x" style="' + BTN + '">✖</button></div>'; m.appendChild(c); c.querySelector('#bp-x').onclick = () => closeModal(m); return c; }
 function matLine(f) { return f.mat.map(([m, n]) => m.en + ' ' + m.cn + ' 需要' + n + ' 有' + count(m.id) + ' ' + (count(m.id) >= n ? '✓' : '✗')).join('<br>'); }
 export function openChoose(){try{openChooseInner()}catch(e){bpFail(e)}}
-function openChooseInner() {
+function openChooseInner() { if (Date.now()-bpClosedAt<700) return;
   if (!V) return; const m = modal('bp-choose'); const c = card(m, '📐 blueprint 图纸 · choose furniture 选择家具');
   const grid = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px'); c.appendChild(grid);
   for (const f of FURN) {
     const have = count(f.bp);
     const b = el('button', 'display:block;width:100%;text-align:left;border:3px solid ' + (have ? '#66bb6a' : '#bdbdbd') + ';border-radius:18px;padding:12px;background:' + (have ? '#e8f5e9' : '#f5f5f5') + ';cursor:pointer;font-size:16px;color:#3e2723');
     b.innerHTML = '<div style="font-size:34px">' + f.icon + ' 📐</div><b>' + f.en + ' ' + f.cn + '</b><br>' + f.en + ' blueprint ' + f.cn + '图纸 ×' + have + (have ? '' : ' 🔒') + '<hr>' + matLine(f);
-    b.onclick = () => { V.state.bpGoal = f.en; V.save(); closeModal(m); renderHud(); speak(f.en + ' blueprint'); };
+    b.onclick = () => { try{V.state.bpGoal=f.en;}catch(_){} closeModal(m); try{V.save();renderHud();speak(f.en+' blueprint');}catch(e){bpFail(e);} };
     grid.appendChild(b);
   }
 }
