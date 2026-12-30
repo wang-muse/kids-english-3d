@@ -3,19 +3,19 @@
  * Developer: Wyzuk (https://github.com/wyzuk)
  */
 
-import { soundSystem } from './audio/audio.js?v=34';
-import { GameCamera } from './camera/camera.js?v=34';
-import { InputController } from './controls/controls.js?v=34';
-import { Physics } from './physics/physics.js?v=34';
-import { Player } from './player/player.js?v=34';
-import { WorldRenderer } from './render/renderer.js?v=34';
-import { SkySystem } from './render/sky.js?v=34';
-import { textureGenerator } from './render/textures.js?v=34';
-import { UIController } from './ui/ui.js?v=34';
-import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=34';
-import { World } from './world/world.js?v=34';
-import { EnglishLayer, itemLabel } from './english/english.js?v=34';
-import { Village } from './village.js?v=34';
+import { soundSystem } from './audio/audio.js?v=35';
+import { GameCamera } from './camera/camera.js?v=35';
+import { InputController } from './controls/controls.js?v=35';
+import { Physics } from './physics/physics.js?v=35';
+import { Player } from './player/player.js?v=35';
+import { WorldRenderer } from './render/renderer.js?v=35';
+import { SkySystem } from './render/sky.js?v=35';
+import { textureGenerator } from './render/textures.js?v=35';
+import { UIController } from './ui/ui.js?v=35';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=35';
+import { World } from './world/world.js?v=35';
+import { EnglishLayer, itemLabel } from './english/english.js?v=35';
+import { Village } from './village.js?v=35';
 
 const read = (key, fallback) => {
   try {
@@ -99,8 +99,8 @@ class Game {
       try {
         if (!textureGenerator.solid) textureGenerator.generateAll();
         this.camera = new GameCamera();
-        if (!this.renderer) this.renderer = new WorldRenderer(this.canvas, this.camera);
-        if (!this.sky) this.sky = new SkySystem(this.renderer.scene); if (!this.contextGuard) { this.contextGuard = true; this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.starting = false; this.ui.toast('WebGL 上下文已丢失，请重新加载页面再试'); }); window.addEventListener('pagehide', () => { try { this.renderer.renderer.forceContextLoss(); } catch (err) {} }); }
+        if (!this.renderer) this.renderer = new WorldRenderer(document.getElementById('render-canvas'), this.camera);
+        if (!this.sky) this.sky = new SkySystem(this.renderer.scene); if (!this.contextGuard) { this.contextGuard = true; this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.starting = false; this.ui.toast('WebGL 上下文已丢失，请重新加载页面再试'); }); window.addEventListener('pagehide', () => { try { /* Do not forceContextLoss on pagehide: Chromium bfcache restore would keep a dead context. */ } catch (err) {} }); }
       } catch (error) {
         console.error(error);
         this.starting = false; this.ui.toast('WebGL 启动失败: ' + (error && error.message ? error.message : error));
