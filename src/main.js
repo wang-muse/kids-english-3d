@@ -3,19 +3,19 @@
  * Developer: Wyzuk (https://github.com/wyzuk)
  */
 
-import { soundSystem } from './audio/audio.js?v=39';
-import { GameCamera } from './camera/camera.js?v=39';
-import { InputController } from './controls/controls.js?v=39';
-import { Physics } from './physics/physics.js?v=39';
-import { Player } from './player/player.js?v=39';
-import { WorldRenderer, runGlTest } from './render/renderer.js?v=39';
-import { SkySystem } from './render/sky.js?v=39';
-import { textureGenerator } from './render/textures.js?v=39';
-import { UIController } from './ui/ui.js?v=39';
-import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=39';
-import { World } from './world/world.js?v=39';
-import { EnglishLayer, itemLabel } from './english/english.js?v=39';
-import { Village } from './village.js?v=39';
+import { soundSystem } from './audio/audio.js?v=40';
+import { GameCamera } from './camera/camera.js?v=40';
+import { InputController } from './controls/controls.js?v=40';
+import { Physics } from './physics/physics.js?v=40';
+import { Player } from './player/player.js?v=40';
+import { WorldRenderer, runGlTest } from './render/renderer.js?v=40';
+import { SkySystem } from './render/sky.js?v=40';
+import { textureGenerator } from './render/textures.js?v=40';
+import { UIController } from './ui/ui.js?v=40';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=40';
+import { World } from './world/world.js?v=40';
+import { EnglishLayer, itemLabel } from './english/english.js?v=40';
+import { Village } from './village.js?v=40'; import { initBlueprint } from './blueprint.js?v=40';
 
 // ?gltest=1: show WebGL diagnostics only; do not start the game.
 if (new URLSearchParams(location.search).get('gltest') === '1') {
@@ -52,7 +52,7 @@ class Game {
     this.lastMineTime = this.lastPlaceTime = 0;
     this.ui = new UIController(this);
     try { this.english = new EnglishLayer(this); } catch (e) { console.error(e); setTimeout(() => console.error('English error: ' + e.message), 800); }    try { this.village = new Village(this); } catch (e) { console.error(e); setTimeout(() => console.error('Village error: ' + e.message), 800); }
-    this.controls = new InputController(this);
+    try { initBlueprint(this); } catch (e) { console.error(e); } this.controls = new InputController(this);
     this.applySettings();
     window.addEventListener('pagehide', () => this.save());
     setInterval(() => {
