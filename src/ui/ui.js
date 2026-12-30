@@ -1,11 +1,11 @@
-import { soundSystem } from '../audio/audio.js?v=38';
-import { Music, scores } from '../audio/music.js?v=38';
-import { icon } from './icons.js?v=38';
-import { BLOCK_DATA } from '../utils/config.js?v=38';
-import { textureGenerator } from '../render/textures.js?v=38';
-import { RECIPES } from '../crafting/crafting.js?v=38';
-import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=38';
-import { BLOCKS, ITEMS } from '../utils/config.js?v=38';
+import { soundSystem } from '../audio/audio.js?v=39';
+import { Music, scores } from '../audio/music.js?v=39';
+import { icon } from './icons.js?v=39';
+import { BLOCK_DATA } from '../utils/config.js?v=39';
+import { textureGenerator } from '../render/textures.js?v=39';
+import { RECIPES } from '../crafting/crafting.js?v=39';
+import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=39';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=39';
 
 const $ = (s) => document.querySelector(s);
 const button = (name, label, primary = false) =>
@@ -345,13 +345,13 @@ export class UIController {
     const row = (oreId, ingotId) => {
       const can = count(oreId) > 0 && count(ITEMS.COAL) > 0;
       return '<button class="glass" data-smelt="' + ingotId + '"' + (can ? '' : ' disabled') + '>' +
-        '熔炼 <b>' + wordOf(ingotId).en + '</b> <small>' + wordOf(ingotId).cn + '</small>' +
+        (ingotId === ITEMS.DIAMOND ? '提炼' : '熔炼') + ' <b>' + wordOf(ingotId).en + '</b> <small>' + wordOf(ingotId).cn + '</small>' +
         ' · 需要 1 ' + itemLabel(oreId) + '（有' + count(oreId) + '）+ 1 coal 煤（有' +
         count(ITEMS.COAL) + '）</button>';
     };
     this.content.innerHTML =
       '<p class="big-note">放矿石和煤，点熔炼，读对英文出锭。不算燃料，不用等！</p>' +
-      row(BLOCKS.IRON_ORE, ITEMS.IRON_INGOT) + row(BLOCKS.GOLD_ORE, ITEMS.GOLD_INGOT) +
+      row(BLOCKS.IRON_ORE, ITEMS.IRON_INGOT) + row(BLOCKS.GOLD_ORE, ITEMS.GOLD_INGOT) + row(BLOCKS.DIAMOND_ORE, ITEMS.DIAMOND) +
       '<button class="glass" id="furnaceTake">收回熔炉</button>' +
       stack([['close', '返回游戏', true]]);
     this.content.querySelectorAll('[data-smelt]').forEach((el) => {
@@ -407,10 +407,10 @@ export class UIController {
       note.className = 'big-note';
       note.textContent = '🔥 熔炼（也可以把熔炉放到地上，点它熔炼）';
       this.content.append(note);
-      for (const [oreId, ingotId] of [[BLOCKS.IRON_ORE, ITEMS.IRON_INGOT], [BLOCKS.GOLD_ORE, ITEMS.GOLD_INGOT]]) {
+      for (const [oreId, ingotId] of [[BLOCKS.IRON_ORE, ITEMS.IRON_INGOT], [BLOCKS.GOLD_ORE, ITEMS.GOLD_INGOT], [BLOCKS.DIAMOND_ORE, ITEMS.DIAMOND]]) {
         const el = document.createElement('button');
         el.className = 'glass';
-        el.innerHTML = '熔炼 <b>' + wordOf(ingotId).en + '</b> <small>' + wordOf(ingotId).cn +
+        el.innerHTML = (ingotId === ITEMS.DIAMOND ? '提炼' : '熔炼') + ' <b>' + wordOf(ingotId).en + '</b> <small>' + wordOf(ingotId).cn +
           '</small> · 需要 1 ' + itemLabel(oreId) + '（有' + count(oreId) + '）+ 1 coal 煤（有' +
           count(ITEMS.COAL) + '）';
         el.disabled = count(oreId) < 1 || count(ITEMS.COAL) < 1;

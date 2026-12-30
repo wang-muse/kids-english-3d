@@ -89,7 +89,7 @@ export const BLOCK_DATA = {
   [BLOCKS.COAL_ORE]: { name: "Coal Ore", hardness: 3.0, tool: "pickaxe", drop: "coal", reqTier: 1, solid: true },
   [BLOCKS.IRON_ORE]: { name: "Iron Ore", hardness: 3.0, tool: "pickaxe", drop: BLOCKS.IRON_ORE, reqTier: 2, solid: true },
   [BLOCKS.GOLD_ORE]: { name: "Gold Ore", hardness: 3.0, tool: "pickaxe", drop: BLOCKS.GOLD_ORE, reqTier: 3, solid: true },
-  [BLOCKS.DIAMOND_ORE]: { name: "Diamond Ore", hardness: 3.5, tool: "pickaxe", drop: "diamond", reqTier: 3, solid: true },
+  [BLOCKS.DIAMOND_ORE]: { name: "Diamond Ore", hardness: 3.5, tool: "pickaxe", drop: BLOCKS.DIAMOND_ORE, reqTier: 3, solid: true },
   [BLOCKS.BEDROCK]: { name: "Bedrock", hardness: -1, solid: true, drop: null },
   [BLOCKS.WATER]: { name: "Water", transparent: true, solid: false, liquid: true, hardness: 0 },
   [BLOCKS.LAVA]: { name: "Lava", transparent: true, solid: false, liquid: true, light: 15, hardness: 0 },
