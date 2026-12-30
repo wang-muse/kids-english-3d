@@ -1,11 +1,11 @@
-import { soundSystem } from '../audio/audio.js?v=39';
-import { Music, scores } from '../audio/music.js?v=39';
-import { icon } from './icons.js?v=39';
-import { BLOCK_DATA } from '../utils/config.js?v=39';
-import { textureGenerator } from '../render/textures.js?v=39';
-import { RECIPES } from '../crafting/crafting.js?v=39';
-import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=39';
-import { BLOCKS, ITEMS } from '../utils/config.js?v=39';
+import { soundSystem } from '../audio/audio.js?v=40';
+import { Music, scores } from '../audio/music.js?v=40';
+import { icon } from './icons.js?v=40';
+import { BLOCK_DATA } from '../utils/config.js?v=40';
+import { textureGenerator } from '../render/textures.js?v=40';
+import { RECIPES } from '../crafting/crafting.js?v=40';
+import { iconFor, itemLabel, speak, wordOf } from '../english/english.js?v=40';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=40';
 
 const $ = (s) => document.querySelector(s);
 const button = (name, label, primary = false) =>
