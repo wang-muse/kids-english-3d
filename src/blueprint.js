@@ -49,7 +49,7 @@ let hudSig = ''; function renderHud() { const sig = JSON.stringify([V && V.state
   if (!f) { hud.innerHTML = '<button id="bp-open" style="' + BTN + '">📐 blueprint 图纸</button>'; hud.querySelector('#bp-open').onclick = openChoose; return; }
   const ok = ready(f);
   hud.innerHTML = '<b>📐 ' + f.en + ' blueprint ' + f.cn + '图纸 ×' + count(f.bp) + '</b><div style="margin:8px 0;line-height:1.5">' + f.icon + ' ' + f.en + ' ' + f.cn + '<br>' + matLine(f) + '</div>' +
-    '<button id="bp-craft" ' + (ok ? '' : 'disabled') + ' style="' + BTN + ';opacity:' + (ok ? 1 : .45) + '">🔨 craft 合成</button> ' +
+    '<button id="bp-craft" ' + (ok ? '' : 'disabled') + ' style="' + BTN + ';display:block;width:100%;margin-bottom:8px;opacity:' + (ok ? 1 : .45) + '">🔨 craft 合成</button> ' +
     '<button id="bp-switch" style="' + BTN + ';background:#b3e5fc">📐 blueprint 图纸</button> ' +
     '<button id="bp-clear" style="' + BTN + ';background:#eeeeee">✖</button>';
   hud.querySelector('#bp-craft').onclick = () => startCraft(f);
@@ -122,7 +122,7 @@ function setup() {
   V.state.furnitureColors = V.state.furnitureColors || {};
   if (!V.state.bpMigrated) { for (const en of V.state.blueprints) { const f = byEn(en); if (f) giveBp(f); } V.state.bpMigrated = true; V.save(); }
   else for (const en of V.state.blueprints) { const f = byEn(en); if (f) learnBp(f); }
-  if (new URLSearchParams(location.search).has('bpTest')) { if (!V.state.blueprints.includes('chair')) V.state.blueprints.push('chair'); giveBp(byEn('chair')); if (count(9) < 4) V.give(9, 4 - count(9)); V.save(); } const origGrant = V.grantBlueprint.bind(V);
+  const origGrant = V.grantBlueprint.bind(V);
   V.grantBlueprint = en => { const f = byEn(en); const had = f && count(f.bp) > 0; origGrant(en); if (f && !had) giveBp(f); V.save(); renderHud(); decorate(); };
   V.openCraft = f => { const furn = byEn(f && f.en); if (furn) { V.state.bpGoal = furn.en; V.save(); renderHud(); if (ready(furn)) startCraft(furn); else openChoose(); } };
   document.addEventListener('click', e => { const s = e.target.closest && e.target.closest('[title]'); if (s && / blueprint /.test(s.title || '')) setTimeout(openChoose, 50); }, true);
