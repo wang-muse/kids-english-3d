@@ -30,7 +30,7 @@ jobs:
           rep('src/village.js','openShop(id){',"openShop(id){if(id==='chief'){if(window.__house)window.__house.openChief();return;}")
           s=rd('src/village.js'); wr('src/village.js',s.replace('id<=305','id<=307').replace("SHOPS[near.key].name","(SHOPS[near.key]?SHOPS[near.key].name:'Village Chief')").replace("SHOPS[near.key].cn","(SHOPS[near.key]?SHOPS[near.key].cn:'村长')"))
           # world chief house at empty 20,49
-          rx('src/world/world.js',r"(const houses=\[.*?)(\];)",r"\1,[20,49,B.BRICKS,-1] \2")
+          rep('src/world/world.js','[11, 49, B.WOOD_PLANKS, -1],', '[11, 49, B.WOOD_PLANKS, -1], [20, 49, B.BRICKS, -1],')
           # main import/init + land protection
           rx('src/main.js',r"(import \{ initBlueprint \} from './blueprint\.js\?v=43';)",r"\1\nimport { initHouse } from './house.js?v=43';")
           rep('src/main.js','initBlueprint(this);','initBlueprint(this); initHouse(this);')
