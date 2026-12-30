@@ -1,0 +1,22 @@
+name: housefix2
+on: {push: {paths: ['.github/workflows/housefix2.yml']}}
+permissions: {contents: write}
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import pathlib,re,sys
+          p=pathlib.Path('src/house.js');s=p.read_text()
+          old=re.search(r"panel\.querySelector\('#hRead'\)\.onclick=\(\)=>\{.*?\};",s,re.S)
+          if not old: print('MISS hRead');sys.exit(1)
+          new="""let tries=0;panel.querySelector('#hRead').onclick=()=>{const msg=panel.querySelector('#hMsg');const fail=()=>{tries++;if(tries>=3){closePanel();finishBuy(item,price,en,cn);}else if(msg)msg.textContent='再试一次 Try again ('+tries+'/3)';};const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){fail();return;}const r=new SR();r.lang='en-US';r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();if(said.includes(word)){closePanel();finishBuy(item,price,en,cn);}else fail();};r.onerror=fail;try{r.start();}catch(e){fail();}};"""
+          s=s[:old.start()]+new+s[old.end():]
+          p.write_text(s)
+          PY
+          node --check src/house.js
+          git config user.name github-actions && git config user.email actions@github.com
+          git rm -q .github/workflows/housefix2.yml
+          git add -A && git commit -m 'house read gate same panel v44' && git push
