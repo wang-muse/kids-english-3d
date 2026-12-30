@@ -1,4 +1,4 @@
-import { BLOCKS as B } from './utils/config.js?v=46';
+import { BLOCKS as B } from './utils/config.js?v=47';
 // Stage 1 house system: village chief shop, child's land, small house blueprint/prefab.
 export const LAND={x0:30,x1:43,z0:38,z1:51,y:25};
 export const HOUSE_BP=306, HOUSE_ITEM=307;
@@ -22,7 +22,7 @@ export function initHouse(game){
  const hud=document.createElement('div');hud.id='houseHud';document.body.appendChild(hud);
  const bubble=document.createElement('div');bubble.id='houseBubble';document.body.appendChild(bubble);
  function closePanel(){try{panel.style.display='none';panel.innerHTML='';if(window.__village)window.__village.panelOpen=false;if(game.english)game.english.overlayOpen=false;const h=document.getElementById('hud');if(h)h.style.display='';if(game.state==='paused'||game.state==='playing'){if(game.resume)game.resume();else game.state='playing';}}catch(e){panel.style.display='none';panel.innerHTML='';try{if(game.resume)game.resume();}catch(_){game.state='playing';}}}
- function openPanel(html){panel.dataset.t=Date.now();panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';if(game.state==='playing'){game.state='paused';try{cancelAnimationFrame(game.frame);}catch(e){}}if(window.__village)window.__village.panelOpen=true;if(game.english)game.english.overlayOpen=true;try{document.exitPointerLock&&document.exitPointerLock();}catch(e){}}
+ function openPanel(html){document.querySelectorAll('#bp-choose,#bp-craft,#bp-color,#bp-read').forEach(x=>x.remove());panel.dataset.t=Date.now();panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';if(game.state==='playing'){game.state='paused';try{cancelAnimationFrame(game.frame);}catch(e){}}if(window.__village)window.__village.panelOpen=true;if(game.english)game.english.overlayOpen=true;try{document.exitPointerLock&&document.exitPointerLock();}catch(e){}}
  panel.addEventListener('click',e=>{if(e.target===panel&&Date.now()-(+panel.dataset.t||0)>400)closePanel();});
  const coins=()=>V?V.coins():0;
  // Word reading uses the standard village readingGate card (same as chair).
@@ -60,7 +60,7 @@ export function initHouse(game){
      refresh(); closePanel(); toast('合成成功！小房子已放入背包，选中它到土地上放置。'); speak('You made a small house!');
    };
  }
- document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s&&/blueprint|图纸/.test(s.title||'')&&/house|房子/.test(s.title||'')){e.stopPropagation();e.preventDefault();openChecklist();}},true);
+ document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s&&(Number(s.dataset&&s.dataset.itemId)===306||(!Number(s.dataset&&s.dataset.itemId)&&/^small house blueprint /.test(s.title||'')))){e.stopImmediatePropagation();e.stopPropagation();e.preventDefault();openChecklist();}},true);
  // ---- house structure (10x10) ----
  function cells(ox,oz,r){ // local [dx,dy,dz,block]; door on dz=9 side before rotation
    const out=[];const put=(x,y,z,b)=>out.push([x,y,z,b]);

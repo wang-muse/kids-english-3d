@@ -3,20 +3,20 @@
  * Developer: Wyzuk (https://github.com/wyzuk)
  */
 
-import { soundSystem } from './audio/audio.js?v=46';
-import { GameCamera } from './camera/camera.js?v=46';
-import { InputController } from './controls/controls.js?v=46';
-import { Physics } from './physics/physics.js?v=46';
-import { Player } from './player/player.js?v=46';
-import { WorldRenderer, runGlTest } from './render/renderer.js?v=46';
-import { SkySystem } from './render/sky.js?v=46';
-import { textureGenerator } from './render/textures.js?v=46';
-import { UIController } from './ui/ui.js?v=46';
-import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=46';
-import { World } from './world/world.js?v=46';
-import { EnglishLayer, itemLabel } from './english/english.js?v=46';
-import { Village } from './village.js?v=46'; import { initBlueprint } from './blueprint.js?v=46';
-import { initHouse } from './house.js?v=46';
+import { soundSystem } from './audio/audio.js?v=47';
+import { GameCamera } from './camera/camera.js?v=47';
+import { InputController } from './controls/controls.js?v=47';
+import { Physics } from './physics/physics.js?v=47';
+import { Player } from './player/player.js?v=47';
+import { WorldRenderer, runGlTest } from './render/renderer.js?v=47';
+import { SkySystem } from './render/sky.js?v=47';
+import { textureGenerator } from './render/textures.js?v=47';
+import { UIController } from './ui/ui.js?v=47';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=47';
+import { World } from './world/world.js?v=47';
+import { EnglishLayer, itemLabel } from './english/english.js?v=47';
+import { Village } from './village.js?v=47'; import { initBlueprint } from './blueprint.js?v=47';
+import { initHouse } from './house.js?v=47';
 
 // ?gltest=1: show WebGL diagnostics only; do not start the game.
 if (new URLSearchParams(location.search).get('gltest') === '1') {
