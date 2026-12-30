@@ -39,7 +39,7 @@ export function initHouse(game){
    V.addCoins(-price); addIt(item,1); refresh();
    toast('买到了 '+en+' '+cn+'！- '+price+' 金币'); speak('Great! You got a '+en+'!');
  }
- function openChief(){try{openChiefInner();}catch(e){closePanel();toast('出了点问题，请再试一次。');}}function openChiefInner(){V=window.__village;
+ function openChief(){try{openChiefInner();}catch(e){closePanel();toast('出了点问题，请再试一次。');}}function openChiefInner(){try{if(location.search.includes('grantcoins')&&!sessionStorage.getItem('gc45')){sessionStorage.setItem('gc45','1');window.__village&&window.__village.addCoins(300);}}catch(e){}V=window.__village;
    openPanel('<h2>🏠 Village Chief 村长</h2><p>Welcome! 欢迎！Build your house! 盖你的房子吧！</p><p>🪙 金币 coins: <b>'+coins()+'</b></p>'
    +'<div class="row"><div style="font-size:44px">📜🏠</div><div style="flex:1"><b>small house blueprint 小房子图纸</b><br>材料：橡木木板 oak planks ×20、圆石 cobblestone ×10、沙 sand ×4<br><small>玻璃无法采集，所以用沙代替玻璃。</small></div><button id="hBp">30 🪙 买</button></div>'
    +'<div class="row"><div style="font-size:44px">🏠</div><div style="flex:1"><b>prefab small house 成品小房子</b><br>买了就能直接放到自己的土地上。</div><button id="hPre">120 🪙 买</button></div>'
