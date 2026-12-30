@@ -4,7 +4,7 @@
 // bookshelf 书架, blueprint 图纸, oak planks 橡木木板, coal 煤, wheat 小麦,
 // wood 木头, nail 钉子, paint 油漆, red 红色, blue 蓝色, yellow 黄色,
 // green 绿色, pink 粉红色, purple 紫色, orange 橙色, white 白色, black 黑色.
-import { speak } from './english/english.js?v=42';
+import { speak } from './english/english.js?v=43';
 const PLANK = { id: 9, en: 'oak planks', cn: '橡木木板', icon: '🪵' };
 const FURN = [
   { en: 'chair', cn: '椅子', icon: '🪑', id: 36, bp: 301, mat: [[PLANK, 4]] },
@@ -26,10 +26,10 @@ const ready = f => f && count(f.bp) > 0 && f.mat.every(([m, n]) => count(m.id) >
 function learnBp(f) { try { if (game.english && game.english.learned) { game.english.learned.add(f.bp); game.english.save && game.english.save(); } } catch (e) {} }
 function bpBackpackCount(f) { return V.inv.slots.slice(9).reduce((s, x) => s + (x && x.id === f.bp ? x.count : 0), 0); } function moveBpToBackpack(f) { const hot = V.inv.slots.findIndex((x, i) => i < 9 && x && x.id === f.bp); if (hot < 0) return false; const empty = V.inv.slots.findIndex((x, i) => i >= 9 && !x); if (empty >= 0) V.inv.slots[empty] = V.inv.slots[hot]; else V.inv.slots.push(V.inv.slots[hot]); V.inv.slots[hot] = null; return true; } function ensureBp(f) { if (V.inv.normalize) V.inv.normalize(); if (bpBackpackCount(f) < 1 && count(f.bp) >= 1) moveBpToBackpack(f); if (bpBackpackCount(f) < 1) { V.give(f.bp, 1); if (V.inv.normalize) V.inv.normalize(); } if (bpBackpackCount(f) < 1 && count(f.bp) >= 1) moveBpToBackpack(f); if (bpBackpackCount(f) < 1) { const empty = V.inv.slots.findIndex((x, i) => i >= 9 && !x); if (empty >= 0) V.inv.slots[empty] = { id: f.bp, count: 1 }; else V.inv.slots.push({ id: f.bp, count: 1 }); } if (V.state) { V.state.bpDelivered = V.state.bpDelivered || []; if (!V.state.bpDelivered.includes(f.en)) V.state.bpDelivered.push(f.en); } if (V.refreshInv) V.refreshInv(); return bpBackpackCount(f) >= 1; } function giveBp(f) { ensureBp(f); learnBp(f); }
 function el(tag, css, html) { const e = document.createElement(tag); if (css) e.style.cssText = css; if (html != null) e.innerHTML = html; return e; }
-const BTN = 'display:inline-block;border:0;border-radius:14px;padding:10px 14px;font-size:17px;font-weight:700;cursor:pointer;background:#ffd54f;color:#4e342e;box-shadow:0 3px 0 #c49000';
+const BTN = 'pointer-events:auto;display:inline-block;border:0;border-radius:14px;padding:10px 14px;font-size:17px;font-weight:700;cursor:pointer;background:#ffd54f;color:#4e342e;box-shadow:0 3px 0 #c49000';
 function modal(id) { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {} document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (e) {} }); closeModal(id);if(game&&game.state=='playing')game.state='paused';const m = el('div', 'position:fixed;inset:0;z-index:12000;background:rgba(30,20,10,.55);display:flex;align-items:center;justify-content:center;padding:12px'); m.id = id; document.body.appendChild(m); return m; }
-function restoreGame(){if(game&&game.state==='paused'||game.state==='inventory')game.state='playing';document.querySelectorAll('#hud,#hotbar,.hud').forEach(x=>x.style.display='');try{renderHud()}catch(_){}}
-let bpClosedAt=0;function closeModal(id){const m=typeof id==='string'?document.getElementById(id):id;if(m)m.remove();bpClosedAt=Date.now();restoreGame();}
+function restoreGame(){if(!game)return;if(!['paused','pause','inventory','collection'].includes(game.state))return;document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch(_){}});if(typeof game.resume==='function')game.resume();else game.state='playing';document.querySelectorAll('#hud,#hotbar,.hud').forEach(x=>x.style.display='');try{renderHud()}catch(_){}}
+let bpClosedAt=0;function closeModal(id){const m=typeof id==='string'?document.getElementById(id):id;if(m){m.remove();bpClosedAt=Date.now();restoreGame();}}
 function bpFail(e){console.error('[blueprint]',e);document.querySelectorAll('#bp-choose,#bp-craft,#bp-color,#bp-read').forEach(x=>x.remove());restoreGame();}
 function card(m, title) { const c = el('div', 'background:#fff8e1;border:4px solid #8d6e63;border-radius:22px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:18px;font-family:sans-serif;color:#3e2723'); c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:24px">' + title + '</h2><button id="bp-x" style="' + BTN + '">✖</button></div>'; m.appendChild(c); c.querySelector('#bp-x').onclick = () => closeModal(m); return c; }
 function matLine(f) { return f.mat.map(([m, n]) => m.en + ' ' + m.cn + ' 需要' + n + ' 有' + count(m.id) + ' ' + (count(m.id) >= n ? '✓' : '✗')).join('<br>'); }
@@ -47,7 +47,7 @@ function openChooseInner() { if (Date.now()-bpClosedAt<700) return;
 }
 let hudSig = ''; function renderHud() { if (!game || game.state !== 'playing') { const h = document.getElementById('bp-hud'); if (h) h.style.display = 'none'; hudSig = ''; return; } if (!game || game.state !== 'playing') { const h = document.getElementById('bp-hud'); if (h) h.style.display = 'none'; hudSig = ''; return; } const sig = JSON.stringify([V && V.state.bpGoal, FURN.map(f => [count(f.bp), f.mat.map(([m]) => count(m.id))])]); const _h=document.getElementById('bp-hud'); if(sig===hudSig&&_h){_h.style.display='block';return;} hudSig = sig;
   let hud = document.getElementById('bp-hud');
-  if (!hud) { hud = el('div', 'position:fixed;right:10px;top:120px;z-index:11000;background:rgba(255,248,225,.96);border:3px solid #8d6e63;border-radius:18px;padding:12px;font-family:sans-serif;color:#3e2723;max-width:250px;box-shadow:0 4px 14px rgba(0,0,0,.25)'); hud.id = 'bp-hud'; document.body.appendChild(hud); }
+  if (!hud) { hud = el('div', 'position:fixed;right:10px;top:120px;z-index:11000;pointer-events:none;background:rgba(255,248,225,.96);border:3px solid #8d6e63;border-radius:18px;padding:12px;font-family:sans-serif;color:#3e2723;max-width:250px;box-shadow:0 4px 14px rgba(0,0,0,.25)'); hud.id = 'bp-hud'; document.body.appendChild(hud); }
   const f = byEn(V && V.state.bpGoal);
   if (!f) { hud.innerHTML = '<button id="bp-open" style="' + BTN + '">📐 blueprint 图纸</button>'; hud.querySelector('#bp-open').onclick = openChoose; return; }
   const ok = ready(f);
