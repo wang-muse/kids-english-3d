@@ -2,12 +2,12 @@
  * 英语跟读层：第一次挖到新方块弹单词卡跟读解锁图鉴；
  * 合成时读全称，读对才成功；试3次不过放行不给星。
  */
-import { BLOCKS, ITEMS } from '../utils/config.js?v=43';
-import { TOOL_ICONS } from './toolIcons.js?v=43';
-import { textureGenerator } from '../render/textures.js?v=43';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=44';
+import { TOOL_ICONS } from './toolIcons.js?v=44';
+import { textureGenerator } from '../render/textures.js?v=44';
 
 // 词库数据：以后加词只加这里
-export const WORDS = {
+export const WORDS = { 306:{en:'small house blueprint',cn:'小房子图纸',ex:'I want a blueprint.'},307:{en:'small house',cn:'成品小房子',ex:'I want a house.'},house:{en:'house',cn:'房子',ex:'My house is small.'},roof:{en:'roof',cn:'屋顶',ex:'The roof is red.'},door:{en:'door',cn:'门',ex:'Open the door.'},window:{en:'window',cn:'窗户',ex:'Look out the window.'},wall:{en:'wall',cn:'墙',ex:'The wall is white.'},floor:{en:'floor',cn:'地板',ex:'The floor is wood.'},garden:{en:'garden',cn:'花园',ex:'Flowers are in the garden.'},chimney:{en:'chimney',cn:'烟囱',ex:'Smoke comes from the chimney.'},blueprint:{en:'blueprint',cn:'图纸',ex:'I want a blueprint.'},
   [BLOCKS.GRASS]: { en: 'grass block', cn: '草方块', ex: 'I see a grass block.' },
   [BLOCKS.DIRT]: { en: 'dirt', cn: '泥土', ex: 'I dig the dirt.' },
   [BLOCKS.STONE]: { en: 'stone', cn: '石头', ex: 'I need stone.' },
@@ -515,7 +515,7 @@ export class EnglishLayer {
       const w = wordOf(id) || { en: 'block', cn: '方块' };
       const unlocked = this.buildUnlocked.has(id) || this.learned.has(id);
       let icon = '';
-      try { icon = iconFor(id); } catch (e) {} const _em = ({201:'🐱',202:'🪁',36:'🪑',37:'🪵',38:'💡',39:'🛏️',40:'📚'})[id]; if (_em) icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" font-size="64"><text y="64">' + _em + '</text></svg>');
+      try { icon = iconFor(id); } catch (e) {} const _em = ({306:'📜🏠',307:'🏠',house:'🏠',roof:'🏠',door:'🚪',window:'🪟',wall:'🧱',floor:'🟫',garden:'🌻',chimney:'🏭',blueprint:'📜',201:'🐱',202:'🪁',36:'🪑',37:'🪵',38:'💡',39:'🛏️',40:'📚'})[id]; if (_em) icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" font-size="64"><text y="64">' + _em + '</text></svg>');
       html += '<button class="pal-item' + (unlocked ? '' : ' locked') + '" data-pal="' + id + '">' +
         (icon ? '<img alt="" src="' + icon + '">' : '') +
         '<span>' + (unlocked ? w.en : '🔒 ' + w.en) + '</span><small>' + w.cn + '</small></button>';
@@ -959,7 +959,7 @@ export class EnglishLayer {
       const w = WORDS[id];
       const _got = this.learned.has(id); if (true) {
         let icon = '';
-        try { icon = iconFor(id); } catch (e) {} const _em = ({201:'🐱',202:'🪁',36:'🪑',37:'🪵',38:'💡',39:'🛏️',40:'📚'})[id]; if (_em) icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" font-size="64"><text y="64">' + _em + '</text></svg>');
+        try { icon = iconFor(id); } catch (e) {} const _em = ({306:'📜🏠',307:'🏠',house:'🏠',roof:'🏠',door:'🚪',window:'🪟',wall:'🧱',floor:'🟫',garden:'🌻',chimney:'🏭',blueprint:'📜',201:'🐱',202:'🪁',36:'🪑',37:'🪵',38:'💡',39:'🛏️',40:'📚'})[id]; if (_em) icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" font-size="64"><text y="64">' + _em + '</text></svg>');
         html += '<div class="col-item' + (_got ? '' : ' locked') + '"><img alt="" src="' + icon + '">' +
           '<div class="col-en">' + w.en + '</div><div class="col-cn">' + w.cn + '</div>' +
           (_got ? '<button class="glass col-speak" data-speak="' + w.en + '">🔊</button>' : '') + '</div>';

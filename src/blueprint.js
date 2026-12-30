@@ -4,7 +4,7 @@
 // bookshelf 书架, blueprint 图纸, oak planks 橡木木板, coal 煤, wheat 小麦,
 // wood 木头, nail 钉子, paint 油漆, red 红色, blue 蓝色, yellow 黄色,
 // green 绿色, pink 粉红色, purple 紫色, orange 橙色, white 白色, black 黑色.
-import { speak } from './english/english.js?v=43';
+import { speak } from './english/english.js?v=44';
 const PLANK = { id: 9, en: 'oak planks', cn: '橡木木板', icon: '🪵' };
 const FURN = [
   { en: 'chair', cn: '椅子', icon: '🪑', id: 36, bp: 301, mat: [[PLANK, 4]] },

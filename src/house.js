@@ -1,18 +1,18 @@
-import { BLOCKS as B } from './utils/config.js?v=43';
+import { BLOCKS as B } from './utils/config.js?v=44';
 // Stage 1 house system: village chief shop, child's land, small house blueprint/prefab.
 export const LAND={x0:30,x1:43,z0:38,z1:51,y:25};
 export const HOUSE_BP=306, HOUSE_ITEM=307;
-const MATS=[{id:B.OAK_PLANKS,n:20,en:'oak planks',cn:'橡木木板'},{id:B.COBBLESTONE,n:10,en:'cobblestone',cn:'圆石'},{id:B.SAND,n:4,en:'sand',cn:'沙'}];
+const MATS=[{id:B.WOOD_PLANKS,n:20,en:'oak planks',cn:'橡木木板'},{id:B.COBBLESTONE,n:10,en:'cobblestone',cn:'圆石'},{id:B.SAND,n:4,en:'sand',cn:'沙'}];
 const WORDS={house:'房子',roof:'屋顶',door:'门',window:'窗户',wall:'墙',floor:'地板',garden:'花园',chimney:'烟囱'};
 const simp=s=>window.__simp?window.__simp(s):s;
 function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.85;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 function labelSprite(en,cn,scale=1){const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.fillStyle='rgba(255,248,220,0.94)';g.beginPath();g.roundRect(6,6,500,148,28);g.fill();g.strokeStyle='#8a5a2b';g.lineWidth=8;g.stroke();g.textAlign='center';g.fillStyle='#3b2a16';g.font='bold 58px system-ui';g.fillText(en,256,72);g.font='bold 46px system-ui';g.fillText(simp(cn),256,132);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sp.scale.set(3.2*scale,1*scale,1);sp.renderOrder=99;return sp;}
 
 export function initHouse(game){
- const V=window.__village, inv=game.inventory, world=game.world;
+ let V=null,world=null,sceneReady=false; const count=id=>V?V.count(id):0; const removeIt=(id,n)=>V&&V.remove(id,n); const addIt=(id,n)=>{game.player.inventory.addItem(id,n);}; const selected=()=>{const s=game.player.inventory.getSlot(game.player.selectedSlot);return s?s.id:null;}; const refresh=()=>game.ui&&game.ui.updateHotbar&&game.ui.updateHotbar();
  const toast=m=>game.ui&&game.ui.toast(simp(m));
  let placed=null; try{placed=JSON.parse(localStorage.getItem('ke3d_house')||'null');}catch(e){}
- let rot=0, ghost=null, labels=new THREE.Group(); game.scene.add(labels);
+ let rot=0, ghost=null, labels=new THREE.Group(); 
  // land sign + corner posts are generated in world.js; floating sign here
  const sign=labelSprite('my land','我的土地',1.25); sign.position.set(29.5,28.2,44.5); labels.add(sign);
  const chiefSign=labelSprite('Village Chief','村长',1.1); chiefSign.position.set(20,31.5,44); labels.add(chiefSign);
@@ -24,7 +24,7 @@ export function initHouse(game){
  function closePanel(){panel.style.display='none';panel.innerHTML='';if(game.state==='paused')game.state='playing';}
  function openPanel(html){panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';if(game.state==='playing')game.state='paused';document.exitPointerLock&&document.exitPointerLock();}
  panel.addEventListener('click',e=>{if(e.target===panel)closePanel();});
- const coins=()=>V?V.getCoins():0;
+ const coins=()=>V?V.coins():0;
  // ---- buy gate: sentence listen-only, then read word, 3 tries pass ----
  function buyGate(item,price,en,cn,sentence,sentenceCn,word){
    if(coins()<price){toast('金币不够！需要 '+price+'，你有 '+coins()+'。Not enough coins!');openChief();return;}
@@ -40,7 +40,7 @@ export function initHouse(game){
  }
  function finishBuy(item,price,en,cn){
    if(coins()<price){toast('金币不够！需要 '+price+'，你有 '+coins()+'。');return;}
-   V.addCoins(-price); inv.addItem(item,1); game.ui&&game.ui.refreshInventory&&game.ui.refreshInventory();
+   V.addCoins(-price); addIt(item,1); refresh();
    toast('买到了 '+en+' '+cn+'！- '+price+' 金币'); speak('Great! You got a '+en+'!');
  }
  function openChief(){
@@ -54,31 +54,31 @@ export function initHouse(game){
  }
  // ---- blueprint checklist / craft ----
  function openChecklist(){
-   const rows=MATS.map(m=>{const have=inv.countItem?inv.countItem(m.id):0;const ok=have>=m.n;return '<div class="row"><div style="flex:1"><b>'+m.en+' '+m.cn+'</b></div><div>需要 '+m.n+' / 有 '+have+' '+(ok?'✅':'❌')+'</div></div>';}).join('');
-   const ready=MATS.every(m=>(inv.countItem?inv.countItem(m.id):0)>=m.n);
+   const rows=MATS.map(m=>{const have=count(m.id);const ok=have>=m.n;return '<div class="row"><div style="flex:1"><b>'+m.en+' '+m.cn+'</b></div><div>需要 '+m.n+' / 有 '+have+' '+(ok?'✅':'❌')+'</div></div>';}).join('');
+   const ready=MATS.every(m=>(count(m.id))>=m.n);
    openPanel('<h2>📜🏠 small house blueprint 小房子图纸</h2><p>集齐材料就能合成小房子。</p>'+rows+'<button id="hCraft" '+(ready?'':'disabled')+'>合成 Craft 小房子</button> <button id="hClose2">关闭 Close</button>'+(ready?'':'<p>材料还不够，去采集吧！</p>'));
    panel.querySelector('#hClose2').onclick=closePanel;
    const cb=panel.querySelector('#hCraft'); if(cb)cb.onclick=()=>{
-     if(!MATS.every(m=>inv.countItem(m.id)>=m.n))return;
-     MATS.forEach(m=>inv.removeItem(m.id,m.n)); inv.removeItem(HOUSE_BP,1); inv.addItem(HOUSE_ITEM,1);
-     game.ui&&game.ui.refreshInventory&&game.ui.refreshInventory(); closePanel(); toast('合成成功！小房子已放入背包，选中它到土地上放置。'); speak('You made a small house!');
+     if(!MATS.every(m=>count(m.id)>=m.n))return;
+     MATS.forEach(m=>removeIt(m.id,m.n)); removeIt(HOUSE_BP,1); addIt(HOUSE_ITEM,1);
+     refresh(); closePanel(); toast('合成成功！小房子已放入背包，选中它到土地上放置。'); speak('You made a small house!');
    };
  }
  document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s&&/blueprint|图纸/.test(s.title||'')&&/house|房子/.test(s.title||'')){e.stopPropagation();e.preventDefault();openChecklist();}},true);
  // ---- house structure (10x10) ----
  function cells(ox,oz,r){ // local [dx,dy,dz,block]; door on dz=9 side before rotation
    const out=[];const put=(x,y,z,b)=>out.push([x,y,z,b]);
-   for(let x=0;x<10;x++)for(let z=0;z<10;z++)put(x,0,z,B.OAK_PLANKS); // floor 地板 (y=25)
+   for(let x=0;x<10;x++)for(let z=0;z<10;z++)put(x,0,z,B.WOOD_PLANKS); // floor 地板 (y=25)
    for(let y=1;y<=3;y++)for(let i=0;i<10;i++){
      const win=(y===2&&(i===2||i===7));
-     put(i,y,0,win?B.GLASS:B.OAK_PLANKS); put(i,y,9,(i===4||i===5)?(y<=2?B.AIR:B.OAK_LOG):(win?B.GLASS:B.OAK_PLANKS));
-     put(0,y,i,win?B.GLASS:B.OAK_PLANKS); put(9,y,i,win?B.GLASS:B.OAK_PLANKS);
+     put(i,y,0,win?B.GLASS:B.WOOD_PLANKS); put(i,y,9,(i===4||i===5)?(y<=2?B.AIR:B.WOOD_LOG):(win?B.GLASS:B.WOOD_PLANKS));
+     put(0,y,i,win?B.GLASS:B.WOOD_PLANKS); put(9,y,i,win?B.GLASS:B.WOOD_PLANKS);
    }
    for(let i=0;i<10;i++){put(i,1,0,B.COBBLESTONE);put(i,1,9,(i===4||i===5)?B.AIR:B.COBBLESTONE);put(0,1,i,B.COBBLESTONE);put(9,1,i,B.COBBLESTONE);}
-   [[0,0],[9,0],[0,9],[9,9]].forEach(c=>{for(let y=1;y<=4;y++)put(c[0],y,c[1],B.OAK_LOG);});
+   [[0,0],[9,0],[0,9],[9,9]].forEach(c=>{for(let y=1;y<=4;y++)put(c[0],y,c[1],B.WOOD_LOG);});
    // pitched roof 屋顶: ridge along x at z=4..5
    for(let x=-1;x<=10;x++){put(x,4,0,B.BRICKS);put(x,4,9,B.BRICKS);put(x,5,1,B.BRICKS);put(x,5,8,B.BRICKS);put(x,6,2,B.BRICKS);put(x,6,7,B.BRICKS);put(x,7,3,B.BRICKS);put(x,7,6,B.BRICKS);put(x,8,4,B.BRICKS);put(x,8,5,B.BRICKS);}
-   for(let z=1;z<=8;z++){const y=z<5?4+z:13-z;put(0,y,z,B.OAK_PLANKS);put(9,y,z,B.OAK_PLANKS);}
+   for(let z=1;z<=8;z++){const y=z<5?4+z:13-z;put(0,y,z,B.WOOD_PLANKS);put(9,y,z,B.WOOD_PLANKS);}
    for(let y=8;y<=10;y++)put(8,y,2,B.BRICKS); put(8,11,2,B.COBBLESTONE); // chimney 烟囱
    // garden 花园 + path in front (dz=10..11 handled inside footprint edge rows replaced visually by flowers on floor edge)
    put(4,0,9,B.GRAVEL);put(5,0,9,B.GRAVEL);
@@ -86,7 +86,7 @@ export function initHouse(game){
    return out.map(c=>{const p=rotPt(c[0],c[2]);return [ox+p[0],LAND.y+c[1],oz+p[1],c[3]];});
  }
  function structureSet(){return placed?new Set(cells(placed.x,placed.z,placed.rot).map(c=>c[0]+','+c[1]+','+c[2])):new Set();}
- function buildLabels(){
+ function ensureLand(){for(let x=LAND.x0;x<=LAND.x1;x++)for(let z=LAND.z0;z<=LAND.z1;z++){const edge=x===LAND.x0||x===LAND.x1||z===LAND.z0||z===LAND.z1;if(edge)world.setBlock(x,LAND.y-1,z,B.COBBLESTONE);const b=world.getBlock(x,LAND.y,z);if(!placed&&(b===B.FLOWER_RED||b===B.FLOWER_YELLOW))world.setBlock(x,LAND.y,z,B.AIR);}[[LAND.x0,LAND.z0],[LAND.x1,LAND.z0],[LAND.x0,LAND.z1],[LAND.x1,LAND.z1]].forEach(c=>{world.setBlock(c[0],LAND.y,c[1],B.WOOD_LOG);world.setBlock(c[0],LAND.y+1,c[1],B.WOOD_LOG);});} function buildLabels(){
    while(labels.children.length>2)labels.remove(labels.children[2]);
    if(!placed)return;
    const cx=placed.x+4.5,cz=placed.z+4.5;
@@ -106,7 +106,7 @@ export function initHouse(game){
    if(!placed)return;
    cells(placed.x,placed.z,placed.rot).forEach(c=>world.setBlock(c[0],c[1],c[2],c[1]===LAND.y?B.GRASS:B.AIR));
    for(let x=placed.x-1;x<=placed.x+10;x++)for(let z=placed.z-1;z<=placed.z+11;z++){if(x>=LAND.x0&&x<=LAND.x1&&z>=LAND.z0&&z<=LAND.z1){const b=world.getBlock(x,LAND.y,z);if(b===B.FLOWER_RED||b===B.FLOWER_YELLOW)world.setBlock(x,LAND.y,z,B.AIR);if(world.getBlock(x,LAND.y-1,z)===B.GRAVEL)world.setBlock(x,LAND.y-1,z,B.GRASS);}}
-   placed=null;localStorage.removeItem('ke3d_house');inv.addItem(HOUSE_ITEM,1);game.ui&&game.ui.refreshInventory&&game.ui.refreshInventory();buildLabels();toast('小房子已回收到背包。');speak('House recovered!');
+   placed=null;localStorage.removeItem('ke3d_house');addIt(HOUSE_ITEM,1);refresh();buildLabels();toast('小房子已回收到背包。');speak('House recovered!');
  }
  function validPlace(ox,oz){
    if(ox<LAND.x0||oz<LAND.z0||ox+9>LAND.x1||oz+9>LAND.z1)return false;
@@ -115,20 +115,20 @@ export function initHouse(game){
    return true;
  }
  // ghost preview
- ghost=new THREE.Mesh(new THREE.BoxGeometry(10,7,10),new THREE.MeshBasicMaterial({color:0x7CFC00,transparent:true,opacity:0.28,depthWrite:false}));ghost.visible=false;game.scene.add(ghost);
+ ghost=new THREE.Mesh(new THREE.BoxGeometry(10,7,10),new THREE.MeshBasicMaterial({color:0x7CFC00,transparent:true,opacity:0.28,depthWrite:false}));ghost.visible=false;
  function aimOrigin(){
    const t=game.targetBlock; if(t)return [Math.round(t.x)-4,Math.round(t.z)-4];
    const p=game.player.position;return [Math.round(p.x)-4,Math.round(p.z)+2];
  }
- document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&inv.getSelectedItem&&inv.getSelectedItem()===HOUSE_ITEM){rot=(rot+1)%4;toast('旋转 Rotate：门朝向 '+(rot+1)+'/4');}});
+ document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&selected()===HOUSE_ITEM){rot=(rot+1)%4;toast('旋转 Rotate：门朝向 '+(rot+1)+'/4');}});
  let mineTimer=null;
  document.addEventListener('mousedown',e=>{
    if(game.state!=='playing'||e.button!==0)return;
-   const sel=inv.getSelectedItem?inv.getSelectedItem():null;
+   const sel=selected();
    if(sel===HOUSE_ITEM){
      e.preventDefault();e.stopPropagation();const o=aimOrigin();
      if(!validPlace(o[0],o[1])){toast('违建！只能建在自己的土地上');speak('Build on your land!');return;}
-     inv.removeItem(HOUSE_ITEM,1);placeHouse(o[0],o[1],rot);game.ui&&game.ui.refreshInventory&&game.ui.refreshInventory();
+     removeIt(HOUSE_ITEM,1);placeHouse(o[0],o[1],rot);refresh();
      toast('小房子建好了！My house!');speak('My house!');learn('house');return;
    }
    const t=game.targetBlock;
@@ -145,7 +145,7 @@ export function initHouse(game){
  function tick(){
    requestAnimationFrame(tick);
    if(!game.player||!game.player.position)return;
-   const p=game.player.position, sel=inv.getSelectedItem?inv.getSelectedItem():null;
+   const p=game.player.position, sel=selected();
    const placing=sel===HOUSE_ITEM&&game.state==='playing';
    ghost.visible=!!placing;
    if(placing){const o=aimOrigin();ghost.position.set(o[0]+4.5,LAND.y+3.5,o[1]+4.5);ghost.material.color.set(validPlace(o[0],o[1])?0x7CFC00:0xff4444);}
@@ -155,7 +155,7 @@ export function initHouse(game){
    else bubble.style.display='none';
    // HUD: blueprint / recover / nearest word
    const btns=[];
-   if(inv.countItem&&inv.countItem(HOUSE_BP)>0&&game.state==='playing')btns.push(['📜 小房子图纸 blueprint',openChecklist]);
+   if(inv.countItem&&count(HOUSE_BP)>0&&game.state==='playing')btns.push(['📜 小房子图纸 blueprint',openChecklist]);
    if(placed&&Math.hypot(p.x-(placed.x+4.5),p.z-(placed.z+4.5))<12&&game.state==='playing')btns.push(['♻️ 回收小房子 Recover house',recoverHouse]);
    let near=null,nd=1e9;
    labels.children.forEach(s=>{if(s.userData.word){const d=s.position.distanceTo(p);if(d<nd){nd=d;near=s;}}});
@@ -164,5 +164,5 @@ export function initHouse(game){
    if(hud.dataset.key!==key){hud.dataset.key=key;hud.innerHTML='';btns.forEach(b=>{const btn=document.createElement('button');btn.textContent=simp(b[0]);btn.onclick=b[1];hud.appendChild(btn);});hud.style.display=btns.length?'flex':'none';}
  }
  buildLabels(); tick();
- window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,LAND,get placed(){return placed;}};
+ window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,LAND,inLand:(x,y,z)=>x>=LAND.x0&&x<=LAND.x1&&z>=LAND.z0&&z<=LAND.z1&&y>=LAND.y-1,isStructure:(x,y,z)=>structureSet().has(x+','+y+','+z),get placed(){return placed;}};
 }

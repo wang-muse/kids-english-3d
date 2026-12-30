@@ -1,7 +1,7 @@
-import { Chunk } from '../chunks/chunk.js?v=43';
-import { biome } from '../terrain/biomes.js?v=43';
-import { TerrainNoise } from '../terrain/noise.js?v=43';
-import { BLOCKS as B, CONFIG } from '../utils/config.js?v=43';
+import { Chunk } from '../chunks/chunk.js?v=44';
+import { biome } from '../terrain/biomes.js?v=44';
+import { TerrainNoise } from '../terrain/noise.js?v=44';
+import { BLOCKS as B, CONFIG } from '../utils/config.js?v=44';
 
 const { CHUNK_SIZE: S, CHUNK_HEIGHT: H, WATER_LEVEL: W } = CONFIG;
 export class World {
@@ -205,7 +205,7 @@ export class World {
       if (fd === 2) put(B.COBBLESTONE);
       if (fd < 2) { ground(B.WATER); if (u === 0 && v === 44) { put(B.COBBLESTONE); put(B.COBBLESTONE, 1); put(B.TORCH, 2); } }
       if ((u === -6 || u === 6 || u === -18 || u === 18) && (v === 37 || v === 41)) { put(B.FENCE); put(B.TORCH, 1); }
-      const houses = [[-20, 49, B.BRICKS, -1], [-11, 49, B.COBBLESTONE, -1], [11, 49, B.WOOD_PLANKS, -1], [-14, 31, B.BRICKS, 1], [14, 31, B.WOOD_PLANKS, 1]];
+      const houses = [[-20, 49, B.BRICKS, -1], [-11, 49, B.COBBLESTONE, -1], [11, 49, B.WOOD_PLANKS, -1], [20, 49, B.BRICKS, -1], [-14, 31, B.BRICKS, 1], [14, 31, B.WOOD_PLANKS, 1]];
       for (const [cx, cz, wall, front] of houses) {
         const du = u - cx, dv = v - cz;
         if (Math.abs(du) > 3 || Math.abs(dv) > 3) continue;

@@ -3,19 +3,20 @@
  * Developer: Wyzuk (https://github.com/wyzuk)
  */
 
-import { soundSystem } from './audio/audio.js?v=43';
-import { GameCamera } from './camera/camera.js?v=43';
-import { InputController } from './controls/controls.js?v=43';
-import { Physics } from './physics/physics.js?v=43';
-import { Player } from './player/player.js?v=43';
-import { WorldRenderer, runGlTest } from './render/renderer.js?v=43';
-import { SkySystem } from './render/sky.js?v=43';
-import { textureGenerator } from './render/textures.js?v=43';
-import { UIController } from './ui/ui.js?v=43';
-import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=43';
-import { World } from './world/world.js?v=43';
-import { EnglishLayer, itemLabel } from './english/english.js?v=43';
-import { Village } from './village.js?v=43'; import { initBlueprint } from './blueprint.js?v=43';
+import { soundSystem } from './audio/audio.js?v=44';
+import { GameCamera } from './camera/camera.js?v=44';
+import { InputController } from './controls/controls.js?v=44';
+import { Physics } from './physics/physics.js?v=44';
+import { Player } from './player/player.js?v=44';
+import { WorldRenderer, runGlTest } from './render/renderer.js?v=44';
+import { SkySystem } from './render/sky.js?v=44';
+import { textureGenerator } from './render/textures.js?v=44';
+import { UIController } from './ui/ui.js?v=44';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=44';
+import { World } from './world/world.js?v=44';
+import { EnglishLayer, itemLabel } from './english/english.js?v=44';
+import { Village } from './village.js?v=44'; import { initBlueprint } from './blueprint.js?v=44';
+import { initHouse } from './house.js?v=44';
 
 // ?gltest=1: show WebGL diagnostics only; do not start the game.
 if (new URLSearchParams(location.search).get('gltest') === '1') {
@@ -52,7 +53,7 @@ class Game {
     this.lastMineTime = this.lastPlaceTime = 0;
     this.ui = new UIController(this);
     try { this.english = new EnglishLayer(this); } catch (e) { console.error(e); setTimeout(() => console.error('English error: ' + e.message), 800); }    try { this.village = new Village(this); } catch (e) { console.error(e); setTimeout(() => console.error('Village error: ' + e.message), 800); }
-    try { initBlueprint(this); } catch (e) { console.error(e); } this.controls = new InputController(this);
+    try { initBlueprint(this); initHouse(this); } catch (e) { console.error(e); } this.controls = new InputController(this);
     this.applySettings();
     window.addEventListener('pagehide', () => this.save());
     setInterval(() => {
@@ -293,7 +294,7 @@ class Game {
     const blockId = this.world.getBlock(x, y, z);
     const data = BLOCK_DATA[blockId];
     if (!y || !blockId || !data || data.hardness < 0) return;
-    const playerPlaced = this.world.isPlayerPlaced(x, y, z, blockId); if (!playerPlaced && this.seed === 'Farm' && ![BLOCKS.CHAIR, BLOCKS.TABLE, BLOCKS.LAMP, BLOCKS.BED, BLOCKS.BOOKSHELF, BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT,
+    const playerPlaced = this.world.isPlayerPlaced(x, y, z, blockId); if(this.seed==='Farm'&&window.__house&&window.__house.inLand(x,y,z)&&!window.__house.isStructure(x,y,z)&&!(playerPlaced&&blockId>=36&&blockId<=40)){this.ui.toast('这是你的土地，不能挖！My land!');return;} if (!playerPlaced && this.seed === 'Farm' && ![BLOCKS.CHAIR, BLOCKS.TABLE, BLOCKS.LAMP, BLOCKS.BED, BLOCKS.BOOKSHELF, BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT,
       BLOCKS.TOMATO, BLOCKS.CORN, BLOCKS.FLOWER_RED, BLOCKS.FLOWER_YELLOW, BLOCKS.TALL_GRASS, 36, 37, 38, 39, 40].includes(blockId)) {
       this.ui.toast('🌻 农场要爱护哦，去菜地采摘吧');
       return;
