@@ -24,10 +24,10 @@ jobs:
           rep('src/english/english.js','export const WORDS = {',"export const WORDS = { 306:{en:'small house blueprint',cn:'小房子图纸',ex:'I want a blueprint.'},307:{en:'small house',cn:'成品小房子',ex:'I want a house.'},house:{en:'house',cn:'房子',ex:'My house is small.'},roof:{en:'roof',cn:'屋顶',ex:'The roof is red.'},door:{en:'door',cn:'门',ex:'Open the door.'},window:{en:'window',cn:'窗户',ex:'Look out the window.'},wall:{en:'wall',cn:'墙',ex:'The wall is white.'},floor:{en:'floor',cn:'地板',ex:'The floor is wood.'},garden:{en:'garden',cn:'花园',ex:'Flowers are in the garden.'},chimney:{en:'chimney',cn:'烟囱',ex:'Smoke comes from the chimney.'},blueprint:{en:'blueprint',cn:'图纸',ex:'I want a blueprint.'},")
           s=rd('src/english/english.js'); wr('src/english/english.js',s.replace('const _em = ({201:',"const _em = ({306:'📜🏠',307:'🏠',house:'🏠',roof:'🏠',door:'🚪',window:'🪟',wall:'🧱',floor:'🟫',garden:'🌻',chimney:'🏭',blueprint:'📜',201:"))
           # village chief
-          rx('src/village.js',r"(const NPCS=\[.*?)(\];)",r"\1,{key:'chief',name:'Village Chief',cn:'村长',x:20,z:43.6,shirt:'#7b2d8b',pants:'#3b2a16',hat:'#ffb703'} \2")
+          rx('src/village.js',r"(const NPCS=\[.*?)(\];)",r"\1,{id:'chief',name:'Village Chief',cn:'村长',x:20,z:43.6,shirt:0x7b2d8b,pants:0x3b2a16,hair:0x222222,sign:'Chief 村长屋',sx:20,sz:47} \2")
           rep('src/village.js','const LINES={',"const LINES={chief:[['Welcome!','欢迎！'],['Build your house!','盖你的房子吧！'],['Your land is over there.','你的土地在那边。']],")
           pass # chief sign sprite in house.js
-          rep('src/village.js','function openShop(key){',"function openShop(key){if(key==='chief'){if(window.__house)window.__house.openChief();return;}")
+          rep('src/village.js','openShop(id){',"openShop(id){if(id==='chief'){if(window.__house)window.__house.openChief();return;}")
           s=rd('src/village.js'); wr('src/village.js',s.replace('id<=305','id<=307').replace("SHOPS[near.key].name","(SHOPS[near.key]?SHOPS[near.key].name:'Village Chief')").replace("SHOPS[near.key].cn","(SHOPS[near.key]?SHOPS[near.key].cn:'村长')"))
           # world chief house at empty 20,49
           rx('src/world/world.js',r"(const houses=\[.*?)(\];)",r"\1,[20,49,B.BRICKS,-1] \2")
