@@ -32,11 +32,7 @@ export function initHouse(game){
    panel.querySelector('#hListen').onclick=()=>speak(sentence);
    panel.querySelector('#hCancel').onclick=()=>{closePanel();toast('已取消购买。');};
    speak(sentence);
-   panel.querySelector('#hRead').onclick=()=>{
-     V=window.__village;
-     closePanel(); eng.lastReadAt=0;
-     eng.open(word==='blueprint'?HOUSE_BP:HOUSE_ITEM,()=>finishBuy(item,price,en,cn),{listenOnly:false});
-   };
+   let tries=0;panel.querySelector('#hRead').onclick=()=>{const msg=panel.querySelector('#hMsg');const fail=()=>{tries++;if(tries>=3){closePanel();finishBuy(item,price,en,cn);}else if(msg)msg.textContent='再试一次 Try again ('+tries+'/3)';};const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){fail();return;}const r=new SR();r.lang='en-US';r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();if(said.includes(word)){closePanel();finishBuy(item,price,en,cn);}else fail();};r.onerror=fail;try{r.start();}catch(e){fail();}};
  }
  function finishBuy(item,price,en,cn){
    if(coins()<price){toast('金币不够！需要 '+price+'，你有 '+coins()+'。');return;}
