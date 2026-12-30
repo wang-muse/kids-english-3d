@@ -1,0 +1,21 @@
+name: bump-v43
+on:
+  push:
+    paths: ['.github/workflows/bump-v43.yml']
+permissions:
+  contents: write
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          grep -rl '?v=42' --include='*.js' --include='*.html' --include='*.css' . | xargs -r sed -i 's/?v=42/?v=43/g'
+          node --check src/blueprint.js
+          grep -R '?v=42' --include='*.js' --include='*.html' . && exit 1 || true
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git rm -q .github/workflows/bump-v43.yml .github/workflows/fix-bp-v43.yml
+          git add -A
+          git commit -m 'bump unified version v43'
+          git push
