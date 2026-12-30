@@ -476,7 +476,7 @@ export class UIController {
     const zone = this.game.world.biomeAt(pos.x, pos.z);
     const zoneCn = { Shore: '海岸', River: '河边', Snowfields: '雪原', Dunes: '沙丘',
       Woodland: '森林', Meadow: '草原', Highlands: '高地' }[zone.name] || zone.name;
-    const name = (pos.y < 16 ? '洞穴' : zoneCn) + ' · 采集模式';
+    const name = (pos.y < 16 ? '洞穴' : zoneCn);
     if ($('#status').textContent !== name) $('#status').textContent = name;
   }
 }

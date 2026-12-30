@@ -14,7 +14,7 @@ export class InputController {
       this.keys[e.code] = true;
       if (e.code === 'Escape' || e.code === 'KeyP') return game.ui.open('pause');
       if (e.code === 'KeyE') game.ui.open('inventory');
-      if (e.code === 'KeyB') game.english.toggleBuildMode();
+      
       if (e.code === 'KeyG') game.ui.open('collection');
       if (e.code === 'KeyF') game.english.readFlash();
       if (e.code === 'Space') this.jump();

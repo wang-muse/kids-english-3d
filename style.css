@@ -608,7 +608,7 @@ dialog.inventory {
   padding:12px 6px;text-align:center;color:#3a2a1a}
 .col-item img{width:64px;height:64px;image-rendering:pixelated}
 .col-item.locked{background:rgba(120,120,120,.35);border-color:#999;color:#666}
-.col-q{font-size:52px;font-weight:900;line-height:64px;color:#888}
+.col-item.locked{filter:grayscale(1) brightness(.55);opacity:.75}
 .col-en{font-size:18px;font-weight:900}
 .col-cn{font-size:16px;color:#7a5c38}
 .col-speak{font-size:20px;padding:6px 16px;margin-top:6px;cursor:pointer}

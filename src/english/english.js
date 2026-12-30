@@ -492,7 +492,7 @@ export class EnglishLayer {
   }
   // ===== 建造模式 + 调色板读词解锁 =====
   toggleBuildMode() {
-    this.buildMode = !this.buildMode;
+    this.buildMode = false; return;
     this.modeBtn.textContent = this.buildMode ? '⛏ 采集模式' : '🏠 建造模式';
     this.buildPanel.hidden = !this.buildMode;
     if (this.buildMode) {
@@ -957,15 +957,12 @@ export class EnglishLayer {
     let html = '<p class="big-note">🪙 金币 ' + this.stars + ' 枚 · 已解锁 ' + got + ' / ' + ids.length + '</p><div class="collection">';
     for (const id of ids) {
       const w = WORDS[id];
-      if (this.learned.has(id)) {
+      const _got = this.learned.has(id); if (true) {
         let icon = '';
         try { icon = iconFor(id); } catch (e) {} const _em = ({201:'🐱',202:'🪁',36:'🪑',37:'🪵',38:'💡',39:'🛏️',40:'📚'})[id]; if (_em) icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" font-size="64"><text y="64">' + _em + '</text></svg>');
         html += '<div class="col-item"><img alt="" src="' + icon + '">' +
           '<div class="col-en">' + w.en + '</div><div class="col-cn">' + w.cn + '</div>' +
-          '<button class="glass col-speak" data-speak="' + w.en + '">🔊</button></div>';
-      } else {
-        html += '<div class="col-item locked"><div class="col-q">?</div>' +
-          '<div class="col-en">???</div><div class="col-cn">还没挖到</div></div>';
+          (_got ? '<button class="glass col-speak" data-speak="' + w.en + '">🔊</button>' : '') + '</div>';
       }
     }
     return html + '</div>';
