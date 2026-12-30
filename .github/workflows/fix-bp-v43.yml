@@ -1,0 +1,41 @@
+name: fix-bp-v43
+on:
+  push:
+    paths: ['.github/workflows/fix-bp-v43.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch blueprint restore and bump v43
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p=pathlib.Path('src/blueprint.js'); s=p.read_text()
+          def rep(old,new):
+            global s
+            assert old in s, old[:80]
+            s=s.replace(old,new,1)
+          rep("if(game&&game.state==='playing')game.state='paused';", "if(game&&game.state==='playing'){try{cancelAnimationFrame(game.frame)}catch(_){}game.state='paused';}")
+          s2=re.sub(r"function restoreGame\(\)\{[^\n]*", "function restoreGame(){if(!game)return;if(!['paused','pause','inventory','collection'].includes(game.state))return;document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch(_){}});if(typeof game.resume==='function')game.resume();else game.state='playing';document.querySelectorAll('#hud,#hotbar,.hud').forEach(x=>x.style.display='');try{renderHud()}catch(_){}}", s, count=1)
+          assert s2!=s; s=s2
+          rep("if(m)m.remove();bpClosedAt=Date.now();restoreGame();", "if(m){m.remove();bpClosedAt=Date.now();restoreGame();}")
+          rep("'position:fixed;right:10px;top:120px;z-index:11000;", "'position:fixed;right:10px;top:120px;z-index:11000;pointer-events:none;")
+          rep("const BTN='", "const BTN='pointer-events:auto;")
+          p.write_text(s)
+          for f in pathlib.Path('.').rglob('*'):
+            if f.is_file() and '.git' not in f.parts and f.suffix in {'.js','.html','.css','.json'}:
+              t=f.read_text(errors='ignore')
+              if '?v=42' in t: f.write_text(t.replace('?v=42','?v=43'))
+          PY
+          node --check src/blueprint.js
+          grep -R '?v=42' --include='*.js' --include='*.html' . && exit 1 || true
+          grep -R '?v=43' --include='*.js' --include='*.html' . | head -30
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git rm -q .github/workflows/fix-bp-v43.yml
+          git add -A
+          git commit -m 'fix blueprint close restores movement/look loop, bump v43'
+          git push
