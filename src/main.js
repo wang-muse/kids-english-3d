@@ -3,20 +3,20 @@
  * Developer: Wyzuk (https://github.com/wyzuk)
  */
 
-import { soundSystem } from './audio/audio.js?v=47';
-import { GameCamera } from './camera/camera.js?v=47';
-import { InputController } from './controls/controls.js?v=47';
-import { Physics } from './physics/physics.js?v=47';
-import { Player } from './player/player.js?v=47';
-import { WorldRenderer, runGlTest } from './render/renderer.js?v=47';
-import { SkySystem } from './render/sky.js?v=47';
-import { textureGenerator } from './render/textures.js?v=47';
-import { UIController } from './ui/ui.js?v=47';
-import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=47';
-import { World } from './world/world.js?v=47';
-import { EnglishLayer, itemLabel } from './english/english.js?v=47';
-import { Village } from './village.js?v=47'; import { initBlueprint } from './blueprint.js?v=47';
-import { initHouse } from './house.js?v=47';
+import { soundSystem } from './audio/audio.js?v=48';
+import { GameCamera } from './camera/camera.js?v=48';
+import { InputController } from './controls/controls.js?v=48';
+import { Physics } from './physics/physics.js?v=48';
+import { Player } from './player/player.js?v=48';
+import { WorldRenderer, runGlTest } from './render/renderer.js?v=48';
+import { SkySystem } from './render/sky.js?v=48';
+import { textureGenerator } from './render/textures.js?v=48';
+import { UIController } from './ui/ui.js?v=48';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=48';
+import { World } from './world/world.js?v=48';
+import { EnglishLayer, itemLabel } from './english/english.js?v=48';
+import { Village } from './village.js?v=48'; import { initBlueprint } from './blueprint.js?v=48';
+import { initHouse } from './house.js?v=48';
 
 // ?gltest=1: show WebGL diagnostics only; do not start the game.
 if (new URLSearchParams(location.search).get('gltest') === '1') {
@@ -166,7 +166,8 @@ class Game {
     document.querySelector('#hud').hidden = false;
     document.activeElement?.blur();
     this.ui.updateHotbar();
-    this.controls.requestPointerLock();
+    try { cancelAnimationFrame(this.frame); } catch (e) {}
+    try { const p = this.controls.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
     this.lastTime = performance.now();
     this.loop(this.lastTime);
   }

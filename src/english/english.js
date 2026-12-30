@@ -2,9 +2,9 @@
  * 英语跟读层：第一次挖到新方块弹单词卡跟读解锁图鉴；
  * 合成时读全称，读对才成功；试3次不过放行不给星。
  */
-import { BLOCKS, ITEMS } from '../utils/config.js?v=47';
-import { TOOL_ICONS } from './toolIcons.js?v=47';
-import { textureGenerator } from '../render/textures.js?v=47';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=48';
+import { TOOL_ICONS } from './toolIcons.js?v=48';
+import { textureGenerator } from '../render/textures.js?v=48';
 
 // 词库数据：以后加词只加这里
 export const WORDS = { 306:{en:'small house blueprint',cn:'小房子图纸',ex:'I want a blueprint.'},307:{en:'small house',cn:'成品小房子',ex:'I want a house.'},house:{en:'house',cn:'房子',ex:'My house is small.'},roof:{en:'roof',cn:'屋顶',ex:'The roof is red.'},door:{en:'door',cn:'门',ex:'Open the door.'},window:{en:'window',cn:'窗户',ex:'Look out the window.'},wall:{en:'wall',cn:'墙',ex:'The wall is white.'},floor:{en:'floor',cn:'地板',ex:'The floor is wood.'},garden:{en:'garden',cn:'花园',ex:'Flowers are in the garden.'},chimney:{en:'chimney',cn:'烟囱',ex:'Smoke comes from the chimney.'},blueprint:{en:'blueprint',cn:'图纸',ex:'I want a blueprint.'},

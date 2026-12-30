@@ -1,4 +1,4 @@
-import { BLOCKS as B } from './utils/config.js?v=47';
+import { BLOCKS as B } from './utils/config.js?v=48';
 // Stage 1 house system: village chief shop, child's land, small house blueprint/prefab.
 export const LAND={x0:30,x1:43,z0:38,z1:51,y:25};
 export const HOUSE_BP=306, HOUSE_ITEM=307;

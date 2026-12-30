@@ -3,7 +3,7 @@
  * 36 slot player inventory with one slot per item, stacking up to 9999
  */
 
-import { BLOCKS } from '../utils/config.js?v=47';
+import { BLOCKS } from '../utils/config.js?v=48';
 
 export const MAX_STACK = 9999;
 export class Inventory {

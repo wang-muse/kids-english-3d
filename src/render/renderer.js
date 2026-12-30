@@ -3,8 +3,8 @@
  * Handles Three.js WebGLRenderer, particle systems, selection outline, and render pipeline
  */
 
-import { CONFIG } from '../utils/config.js?v=47';
-import { textureGenerator } from './textures.js?v=47';
+import { CONFIG } from '../utils/config.js?v=48';
+import { textureGenerator } from './textures.js?v=48';
 
 // WebGL creation attempts, in order. The first five are the existing v35
 // path (unchanged on success). The last four are last-resort minimal
@@ -28,7 +28,7 @@ function glContext(canvas, attempt) {
 }
 
 function glDiagnosticText(lines, canvas) {
-  return ['WebGL diagnostic (?v=47)'].concat(lines, [
+  return ['WebGL diagnostic (?v=48)'].concat(lines, [
     'userAgent: ' + navigator.userAgent,
     'hardwareConcurrency: ' + navigator.hardwareConcurrency,
     'devicePixelRatio: ' + window.devicePixelRatio,
