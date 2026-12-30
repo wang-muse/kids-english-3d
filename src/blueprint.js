@@ -131,5 +131,5 @@ function setup() {
 }
 export function initBlueprint(g) {
   game = g; let tries = 0;
-  const t = setInterval(() => { tries++; if (window._village && window._village.inv) { V = window._village; clearInterval(t); setup(); } else if (tries > 120) clearInterval(t); }, 500);
+  const t = setInterval(() => { tries++; if (window.__village && window.__village.inv) { V = window.__village; clearInterval(t); setup(); } else if (tries > 120) clearInterval(t); }, 500);
 }
