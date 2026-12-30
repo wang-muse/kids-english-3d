@@ -1,0 +1,19 @@
+name: v40
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          grep -rl '?v=39' index.html style.css src || true
+          grep -rl '?v=39' index.html style.css src | xargs -r sed -i 's/?v=39/?v=40/g'
+          node --check src/blueprint.js && node --check src/main.js && node --check src/english/english.js
+          grep -rn '?v=39' index.html style.css src && exit 1 || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'v40: unify versions ?v=40'
+          git push
