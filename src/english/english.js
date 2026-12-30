@@ -2,9 +2,9 @@
  * 英语跟读层：第一次挖到新方块弹单词卡跟读解锁图鉴；
  * 合成时读全称，读对才成功；试3次不过放行不给星。
  */
-import { BLOCKS, ITEMS } from '../utils/config.js?v=37';
-import { TOOL_ICONS } from './toolIcons.js?v=37';
-import { textureGenerator } from '../render/textures.js?v=37';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=38';
+import { TOOL_ICONS } from './toolIcons.js?v=38';
+import { textureGenerator } from '../render/textures.js?v=38';
 
 // 词库数据：以后加词只加这里
 export const WORDS = {
@@ -954,7 +954,7 @@ export class EnglishLayer {
   collectionHTML() {
     const ids = Object.keys(WORDS).map((k) => (isNaN(Number(k)) ? k : Number(k)));
     const got = ids.filter((id) => this.learned.has(id)).length;
-    let html = '<p class="big-note">🪙 金幣 ' + this.stars + ' 枚 · 已解锁 ' + got + ' / ' + ids.length + '</p><div class="collection">';
+    let html = '<p class="big-note">🪙 金币 ' + this.stars + ' 枚 · 已解锁 ' + got + ' / ' + ids.length + '</p><div class="collection">';
     for (const id of ids) {
       const w = WORDS[id];
       if (this.learned.has(id)) {

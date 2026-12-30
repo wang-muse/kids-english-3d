@@ -1,6 +1,6 @@
 // Village: coins, shops, NPCs, quests, furniture blueprints. Passive seeing/listening; reading at most once per 60s.
-import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js?v=34';const FARM_SEED = 'Farm';
-import { speak } from './english/english.js?v=34';
+import { BLOCKS, BLOCK_DATA, ITEM_DATA } from './utils/config.js?v=38';const FARM_SEED = 'Farm';
+import { speak } from './english/english.js?v=38';
 const KEY='kidsEnglish3d.village';
 const NUM=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 const numWord=n=>NUM[n]||String(n);
@@ -112,7 +112,7 @@ const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书燈灯�
  openFurniture(){let rows=FURN.map(f=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #d9b878"><span style="font-size:24px">'+f.icon+' <b>'+f.en+'</b> '+f.cn+'</span><span>🪙 '+f.price+'</span><button data-buy="'+f.id+'" style="font-size:18px;padding:8px 18px;border-radius:999px;background:#e8a33d;color:#fff;border:0">買 Buy</button></div>').join('');
   const bp=this.state.blueprints.length?FURN.filter(f=>this.state.blueprints.includes(f.en)).map(f=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><span style="font-size:22px">📐 '+f.icon+' <b>'+f.en+'</b> blueprint 圖紙</span><button data-craft="'+f.id+'" style="font-size:18px;padding:8px 18px;border-radius:999px;background:#7ab648;color:#fff;border:0">整 Craft</button></div>').join(''):'<div>未有圖紙（幫 Tom / Grandma 或連續7日每日任務）</div>';
   const d=this.openPanel('<h2 style="text-align:center;margin:4px">🪑 Furniture 家具店</h2><div style="text-align:center;font-size:22px">🪙 '+this.coins()+' coins</div>'+rows+'<h3>我的家具 My furniture（建造模式擺出嚟）</h3>'+this.ownedList()+'<h3>📐 圖紙 Blueprints</h3>'+bp);
-  d.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const f=FURN.find(x=>x.id===+b.dataset.buy);if(this.coins()<f.price){this.toast('🪙 唔夠金幣！賣啲嘢先啦');speak('More coins, please.');return;}speak('I want a '+f.en+'.');this.readingGate(f.en,f.cn,()=>{this.addCoins(-f.price);this.give(f.id,1);this.state.furniture.push({id:f.id,en:f.en,cn:f.cn,icon:f.icon,color:'original',name:this.en.houseName||'my furniture'});this.learn(f.en);this.save();this.toast(f.icon+' '+f.en+' '+f.cn+' 🪙 -'+f.price);speak(f.en);this.openFurniture();});});
+  d.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const f=FURN.find(x=>x.id===+b.dataset.buy);if(this.coins()<f.price){this.toast('🪙 唔夠金币！賣啲嘢先啦');speak('More coins, please.');return;}speak('I want a '+f.en+'.');this.readingGate(f.en,f.cn,()=>{this.addCoins(-f.price);this.give(f.id,1);this.state.furniture.push({id:f.id,en:f.en,cn:f.cn,icon:f.icon,color:'original',name:this.en.houseName||'my furniture'});this.learn(f.en);this.save();this.toast(f.icon+' '+f.en+' '+f.cn+' 🪙 -'+f.price);speak(f.en);this.openFurniture();});});
   d.querySelectorAll('[data-craft]').forEach(b=>b.onclick=()=>this.openCraft(FURN.find(x=>x.id===+b.dataset.craft)));}
  grantBlueprint(en){if(!this.state.blueprints.includes(en)){this.state.blueprints.push(en);this.toast('📐 blueprint! '+en+' 圖紙');this.floatText(en+' blueprint','圖紙');speak(en+' blueprint');}}
  openQuest(id){const q=this.questOf(id);const ready=this.questReady(id);const who=id==='grandma'?'👵 Grandma 奶奶':'👦 Tom';
