@@ -71,13 +71,13 @@ function bpIcon(en) {
 }
 function decorate() {
   document.querySelectorAll('[title]').forEach(s => {
-    const t = s.title || ''; const f = FURN.find(x => t.indexOf(x.en + ' blueprint') === 0);
+    if (s.closest && s.closest('#bp-choose,#bp-craft,#bp-color,#bp-read,#bp-hud')) return; const t = s.title || ''; const f = FURN.find(x => t.indexOf(x.en + ' blueprint') === 0);
     if (f) {
       s.style.position = 'relative';
       const old = s.querySelector('.bp-label'); if (old) old.remove();
       let d = s.querySelector('.bp-kraft');
-      if (!d) { d = el('div', 'position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:8px;overflow:hidden'); d.className = 'bp-kraft'; s.appendChild(d); }
-      if (d.dataset.en !== f.en) { d.dataset.en = f.en; d.innerHTML = bpIcon(f.en); }
+      if (!d) { d = el('div', 'position:absolute;inset:0;z-index:10;pointer-events:none;border-radius:8px;overflow:hidden;background:#c99e67'); d.className = 'bp-kraft'; s.appendChild(d); }
+      if (d.dataset.en !== f.en) { d.dataset.en = f.en; d.style.background = '#c99e67 url("data:image/svg+xml;utf8,' + encodeURIComponent(bpIcon(f.en)) + '" ) center/cover no-repeat'; }
     }
     const col = V && V.state.furnitureColors && FURN.find(x => t.indexOf(x.en + ' ') === 0 && t.indexOf('blueprint') < 0 && V.state.furnitureColors[x.en]);
     if (col) { const c = COLORS.find(x => x[0] === V.state.furnitureColors[col.en]); if (c) s.style.background = c[2]; }
@@ -148,8 +148,8 @@ function setup() {
   const origGrant = V.grantBlueprint.bind(V);
   V.grantBlueprint = en => { const f = byEn(en); const had = f && count(f.bp) > 0; origGrant(en); if (f) giveBp(f); V.save(); renderHud(); decorate(); };
   V.openCraft = f => { const furn = byEn(f && f.en); if (furn) { V.state.bpGoal = furn.en; V.save(); renderHud(); if (ready(furn)) startCraft(furn); else openChoose(); } };
-  document.addEventListener('click', e => { const s = e.target.closest && e.target.closest('[title]'); if (s && / blueprint /.test(s.title || '')) setTimeout(openChoose, 50); }, true);
-  renderHud(); decorate(); setInterval(() => { renderHud(); decorate(); }, 1200);
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#bp-choose,#bp-craft,#bp-color,#bp-read,#bp-hud')) return; const s = e.target.closest && e.target.closest('[title]'); if (s && / blueprint /.test(s.title || '')) setTimeout(openChoose, 50); }, true);
+  renderHud(); decorate(); setInterval(() => { renderHud(); decorate(); }, 1200); document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.querySelector('#bp-choose,#bp-craft,#bp-color,#bp-read'); if (m) { e.stopPropagation(); closeModal(m); } } }, true);
   window._blueprint = { openChoose, openColors, renderHud, FURN, COLORS };
 }
 export function initBlueprint(g) {
