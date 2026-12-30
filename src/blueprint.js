@@ -67,7 +67,7 @@ function bpIcon(en) {
     bed: '<path d="M10 14v34M10 34h44v14M10 42h44M54 34v14M16 28h14v6H16z"/>',
     bookshelf: '<path d="M14 6h36v52H14zM14 24h36M14 41h36M22 24V12M30 24V12M38 41V29M45 41V29"/>'
   }[en] || '<path d="M22 8v24M42 8v24M16 32h32M20 32v22M44 32v22"/>';
-  return '<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="5" fill="#c99e67" stroke="#8a6239" stroke-width="2"/><path d="M3 14L14 3M50 61L61 50" stroke="#a67c4a" stroke-width="2" fill="none"/><rect x="7" y="7" width="50" height="50" rx="3" fill="none" stroke="#e3c493" stroke-dasharray="3 3"/><g fill="none" stroke="#5b3a1e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">' + draw + '</g></svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="5" fill="#c99e67" stroke="#8a6239" stroke-width="2"/><path d="M3 14L14 3M50 61L61 50" stroke="#a67c4a" stroke-width="2" fill="none"/><rect x="7" y="7" width="50" height="50" rx="3" fill="none" stroke="#e3c493" stroke-dasharray="3 3"/><g fill="none" stroke="#5b3a1e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">' + draw + '</g></svg>';
 }
 function decorate() {
   document.querySelectorAll('[title]').forEach(s => {
