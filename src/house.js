@@ -25,7 +25,7 @@ export function initHouse(game){
  function openPanel(html){panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';if(game.state==='playing')game.state='paused';document.exitPointerLock&&document.exitPointerLock();}
  panel.addEventListener('click',e=>{if(e.target===panel)closePanel();});
  const coins=()=>V?V.coins():0;
- // ---- buy gate: sentence listen-only, then read word, 3 tries pass ----
+ function readWord(word,cn,done){let tries=0;openPanel('<h2>🎤 '+word+' '+cn+'</h2><p>读这个单词 Read this word</p><button id="hListen2">🔊 '+word+'</button> <button id="hMic">🎤 '+word+'</button> <button id="hCancel2">关闭 Close</button><p id="hMsg2"></p>');const msg=panel.querySelector('#hMsg2');panel.querySelector('#hListen2').onclick=()=>speak(word);panel.querySelector('#hCancel2').onclick=()=>{closePanel();toast('已取消购买。');};speak(word);panel.querySelector('#hMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const fail=()=>{tries++;if(tries>=3){closePanel();done();}else msg.textContent='🔁 再试一次 Try again ('+tries+'/3)';};if(!SR){fail();return;}const r=new SR();r.lang='en-US';r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();if(said.includes(word)){closePanel();done();}else fail();};r.onerror=fail;try{r.start();}catch(e){fail();}};}
  function buyGate(item,price,en,cn,sentence,sentenceCn,word){
    if(coins()<price){toast('金币不够！需要 '+price+'，你有 '+coins()+'。Not enough coins!');openChief();return;}
    openPanel('<h2>'+en+' '+cn+'</h2><p style="font-size:20px">'+sentence+'<br>'+sentenceCn+'</p><p>先听句子，再读单词：<b style="font-size:26px">'+word+'</b></p><button id="hListen">🔊 听一听 Listen</button> <button id="hRead">🎤 读单词 Read</button> <button id="hCancel">关闭 Close</button><p id="hMsg"></p>');
@@ -33,7 +33,7 @@ export function initHouse(game){
    panel.querySelector('#hCancel').onclick=()=>{closePanel();toast('已取消购买。');};
    speak(sentence);
    panel.querySelector('#hRead').onclick=()=>{
-     V=window.__village; if(!V||!V.readingGate){finishBuy(item,price,en,cn);return;}
+     V=window.__village;
      closePanel(); eng.lastReadAt=0;
      eng.open(word==='blueprint'?HOUSE_BP:HOUSE_ITEM,()=>finishBuy(item,price,en,cn),{listenOnly:false});
    };
