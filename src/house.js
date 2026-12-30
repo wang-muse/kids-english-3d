@@ -188,21 +188,21 @@ export function initHouseGuide(game){
   c.fillStyle='#fff';c.font='900 112px system-ui,sans-serif';c.fillText('\uD83C\uDFE0 my land',512,138);
   c.fillStyle='#ffe082';c.font='900 104px system-ui,sans-serif';c.fillText('\u6211\u7684\u571F\u5730',512,262);
   const sign=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false,transparent:true}));
-  sign.scale.set(13,3.8,1);sign.position.set(L.cx,33,L.cz);sign.renderOrder=99;g.add(sign);
+  sign.scale.set(10,2.9,1);sign.position.set(L.cx,35,L.cz);sign.renderOrder=99;g.add(sign);
   const beamMat=new T.MeshBasicMaterial({color:0xffd54f,transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false});
   const beam=new T.Mesh(new T.CylinderGeometry(1.4,2.6,36,24,1,true),beamMat);beam.position.set(L.cx,44,L.cz);g.add(beam);
   const edgeMat=new T.MeshBasicMaterial({color:0xffeb3b,transparent:true,opacity:.95});
   const mk=(w,d,x,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,.4,d),edgeMat);m.position.set(x,26.3,z);g.add(m);};
   mk(14,.45,L.cx,L.z0);mk(14,.45,L.cx,L.z1);mk(.45,14,L.x0,L.cz);mk(.45,14,L.x1,L.cz);
   [[L.x0,L.z0],[L.x1,L.z0],[L.x0,L.z1],[L.x1,L.z1]].forEach(pt=>{const s=new T.Mesh(new T.SphereGeometry(.65,16,12),edgeMat);s.position.set(pt[0],27,pt[1]);g.add(s);});
-  const glow=new T.Mesh(new T.PlaneGeometry(13.6,13.6),new T.MeshBasicMaterial({color:0xffd54f,transparent:true,opacity:.16,depthWrite:false}));
+  const glow=new T.Mesh(new T.PlaneGeometry(13.6,13.6),new T.MeshBasicMaterial({color:0xffd54f,transparent:true,opacity:.07,depthWrite:false}));
   glow.rotation.x=-Math.PI/2;glow.position.set(L.cx,26.08,L.cz);g.add(glow);
   scene.add(g);visuals={beamMat,edgeMat,sign};
  }
  function update(){
   try{
    makeVisuals();
-   if(visuals){pulse+=.18;visuals.beamMat.opacity=.2+.1*Math.sin(pulse);visuals.edgeMat.opacity=.75+.25*Math.sin(pulse);visuals.sign.position.y=33+.35*Math.sin(pulse*.7);}
+   if(visuals){pulse+=.18;visuals.beamMat.opacity=.2+.1*Math.sin(pulse);visuals.edgeMat.opacity=.75+.25*Math.sin(pulse);visuals.sign.position.y=35+.35*Math.sin(pulse*.7);}
    const n=countHouse();
    if(prevCount===null&&game.state==='playing')prevCount=n;
    else if(prevCount!==null&&n>prevCount){
