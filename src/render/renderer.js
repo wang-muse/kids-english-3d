@@ -3,8 +3,91 @@
  * Handles Three.js WebGLRenderer, particle systems, selection outline, and render pipeline
  */
 
-import { CONFIG } from '../utils/config.js?v=35';
-import { textureGenerator } from './textures.js?v=35';
+import { CONFIG } from '../utils/config.js?v=36';
+import { textureGenerator } from './textures.js?v=36';
+
+// WebGL creation attempts, in order. The first five are the existing v35
+// path (unchanged on success). The last four are last-resort minimal
+// attempts: raw getContext before three.js, with no attrs at all, a tiny
+// 2x2 canvas, and desynchronized:true. A plain context that succeeds is
+// passed straight to THREE.WebGLRenderer({ canvas, context }).
+const GL_ATTEMPTS = [
+  { label: 'webgl2 antialias+high-performance', type: 'webgl2', attrs: { antialias: true, alpha: false, stencil: false, depth: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: false } },
+  { label: 'webgl2 antialias+default', type: 'webgl2', attrs: { antialias: true, alpha: false, stencil: false, depth: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: false } },
+  { label: 'webgl2 antialias+low-power', type: 'webgl2', attrs: { antialias: true, alpha: false, stencil: false, depth: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: false } },
+  { label: 'webgl antialias+default', type: 'webgl', attrs: { antialias: true, alpha: false, stencil: false, depth: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: false } },
+  { label: 'experimental-webgl antialias+default', type: 'experimental-webgl', attrs: { antialias: true, alpha: false, stencil: false, depth: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: false } },
+  { label: 'webgl2 (no attrs)', type: 'webgl2', plain: true },
+  { label: 'webgl (no attrs)', type: 'webgl', plain: true },
+  { label: 'webgl2 2x2 canvas (no attrs)', type: 'webgl2', plain: true, tiny: true },
+  { label: 'webgl2 desynchronized:true', type: 'webgl2', plain: true, attrs: { desynchronized: true } },
+];
+
+function glContext(canvas, attempt) {
+  return attempt.attrs === undefined ? canvas.getContext(attempt.type) : canvas.getContext(attempt.type, attempt.attrs);
+}
+
+function glDiagnosticText(lines, canvas) {
+  return ['WebGL diagnostic (?v=36)'].concat(lines, [
+    'userAgent: ' + navigator.userAgent,
+    'hardwareConcurrency: ' + navigator.hardwareConcurrency,
+    'devicePixelRatio: ' + window.devicePixelRatio,
+    'canvas size: ' + (canvas ? canvas.width + 'x' + canvas.height : '(none)') + ' client ' + (canvas ? canvas.clientWidth + 'x' + canvas.clientHeight : '(none)') + ' window ' + window.innerWidth + 'x' + window.innerHeight,
+  ]).join(String.fromCharCode(10));
+}
+
+function showGlDiagnostic(text) {
+  const panel = document.createElement('pre');
+  panel.id = 'gl-diagnostic';
+  panel.textContent = text;
+  panel.style.cssText = 'position:fixed;inset:16px;z-index:99999;overflow:auto;white-space:pre-wrap;word-break:break-word;background:#111;color:#fff;padding:16px;font:14px/1.5 monospace;border-radius:12px;margin:0';
+  document.body.append(panel);
+}
+
+// ?gltest=1: probe every attempt on throwaway canvases, without starting
+// the game and without touching the real canvas.
+export function runGlTest(canvas) {
+  const lines = [];
+  GL_ATTEMPTS.forEach((attempt, i) => {
+    try {
+      const probe = document.createElement('canvas');
+      if (attempt.tiny) { probe.width = 2; probe.height = 2; }
+      else if (canvas) { probe.width = canvas.width; probe.height = canvas.height; }
+      const context = glContext(probe, attempt);
+      lines.push((i + 1) + '. ' + attempt.label + ': ' + (context ? 'OK' : 'null'));
+      if (context) { const ext = context.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
+    } catch (e) {
+      lines.push((i + 1) + '. ' + attempt.label + ': ERROR ' + (e && e.message ? e.message : e));
+    }
+  });
+  return glDiagnosticText(lines, canvas);
+}
+
+function createWebGLRenderer(canvas, onCanvas) {
+  const lines = [];
+  let lastError = null;
+  for (let i = 0; i < GL_ATTEMPTS.length; i++) {
+    const attempt = GL_ATTEMPTS[i];
+    try {
+      const fresh = canvas.cloneNode(false);
+      if (attempt.tiny) { fresh.width = 2; fresh.height = 2; }
+      const context = glContext(fresh, attempt);
+      if (!context) throw new Error('Error creating WebGL context. (' + attempt.type + ') returned null');
+      const renderer = attempt.plain
+        ? new THREE.WebGLRenderer({ canvas: fresh, context: context })
+        : new THREE.WebGLRenderer({ canvas: fresh, context: context, antialias: true, powerPreference: attempt.attrs.powerPreference });
+      canvas.replaceWith(fresh);
+      onCanvas(fresh);
+      return renderer;
+    } catch (e) {
+      lastError = e;
+      lines.push((i + 1) + '. ' + attempt.label + ': ERROR ' + (e && e.message ? e.message : e));
+    }
+  }
+  const text = glDiagnosticText(lines, canvas) + String.fromCharCode(10) + 'Last error: ' + (lastError && lastError.message ? lastError.message : lastError);
+  showGlDiagnostic(text);
+  throw new Error(text);
+}
 
 export class WorldRenderer {
   constructor(canvas, camera) {
@@ -12,7 +95,7 @@ export class WorldRenderer {
     this.camera = camera;
     this.scene = new THREE.Scene();
 
-    /* Chromium (Mac Chrome/Brave) can refuse antialias+high-performance while Safari accepts it. Retry safer attrs, each on a FRESH canvas: a failed canvas keeps its context mode, so reusing it / retrying Start on it can never succeed. ?glfallback=1 forces attempt 1 to fail to prove fallback. */ const safe = { antialias: false, alpha: false, stencil: false, depth: true, failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: false }; const attempts = [{ type: 'webgl2', attrs: { antialias: true, alpha: false, stencil: true, depth: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: false } }, { type: 'webgl2', attrs: { ...safe, powerPreference: 'default' } }, { type: 'webgl2', attrs: { ...safe, powerPreference: 'low-power' } }, { type: 'webgl', attrs: { ...safe, powerPreference: 'default' } }, { type: 'experimental-webgl', attrs: { ...safe, powerPreference: 'default' } }]; const forceFailFirst = new URLSearchParams(location.search).has('glfallback'); let lastError = null; this.renderer = null; for (let i = 0; i < attempts.length && !this.renderer; i++) { const { type, attrs } = attempts[i]; const fresh = this.canvas.cloneNode(false); fresh.removeAttribute('width'); fresh.removeAttribute('height'); if (this.canvas.parentNode) this.canvas.parentNode.replaceChild(fresh, this.canvas); this.canvas = fresh; try { if (i === 0 && forceFailFirst) throw new Error('Error creating WebGL context. (forced by ?glfallback)'); const context = fresh.getContext(type, attrs); if (!context) throw new Error('Error creating WebGL context. (' + type + ')'); this.renderer = new THREE.WebGLRenderer({ canvas: fresh, context, antialias: attrs.antialias, alpha: false, stencil: attrs.stencil, powerPreference: attrs.powerPreference, failIfMajorPerformanceCaveat: false }); this.contextType = type; this.contextAttrs = attrs; } catch (e) { lastError = e; this.renderer = null; console.warn('[WebGL] attempt failed:', type, attrs, e); } } if (!this.renderer) throw lastError || new Error('Error creating WebGL context.'); window.__zjWebGL = { type: this.contextType, attrs: this.contextAttrs };
+    this.renderer = createWebGLRenderer(canvas, (fresh) => { this.canvas = fresh; });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.mirror = new THREE.PerspectiveCamera();

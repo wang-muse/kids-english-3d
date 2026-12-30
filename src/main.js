@@ -3,19 +3,28 @@
  * Developer: Wyzuk (https://github.com/wyzuk)
  */
 
-import { soundSystem } from './audio/audio.js?v=35';
-import { GameCamera } from './camera/camera.js?v=35';
-import { InputController } from './controls/controls.js?v=35';
-import { Physics } from './physics/physics.js?v=35';
-import { Player } from './player/player.js?v=35';
-import { WorldRenderer } from './render/renderer.js?v=35';
-import { SkySystem } from './render/sky.js?v=35';
-import { textureGenerator } from './render/textures.js?v=35';
-import { UIController } from './ui/ui.js?v=35';
-import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=35';
-import { World } from './world/world.js?v=35';
-import { EnglishLayer, itemLabel } from './english/english.js?v=35';
-import { Village } from './village.js?v=35';
+import { soundSystem } from './audio/audio.js?v=36';
+import { GameCamera } from './camera/camera.js?v=36';
+import { InputController } from './controls/controls.js?v=36';
+import { Physics } from './physics/physics.js?v=36';
+import { Player } from './player/player.js?v=36';
+import { WorldRenderer, runGlTest } from './render/renderer.js?v=36';
+import { SkySystem } from './render/sky.js?v=36';
+import { textureGenerator } from './render/textures.js?v=36';
+import { UIController } from './ui/ui.js?v=36';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=36';
+import { World } from './world/world.js?v=36';
+import { EnglishLayer, itemLabel } from './english/english.js?v=36';
+import { Village } from './village.js?v=36';
+
+// ?gltest=1: show WebGL diagnostics only; do not start the game.
+if (new URLSearchParams(location.search).get('gltest') === '1') {
+  const panel = document.createElement('pre');
+  panel.id = 'gl-diagnostic';
+  panel.textContent = runGlTest(document.getElementById('render-canvas'));
+  panel.style.cssText = 'position:fixed;inset:16px;z-index:99999;overflow:auto;white-space:pre-wrap;word-break:break-word;background:#111;color:#fff;padding:16px;font:14px/1.5 monospace;border-radius:12px;margin:0';
+  document.body.append(panel);
+}
 
 const read = (key, fallback) => {
   try {
