@@ -1,0 +1,69 @@
+name: house44
+on: {push: {paths: ['.github/workflows/house44.yml']}}
+permissions: {contents: write}
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: integrate house stage1 and bump v44
+        run: |
+          python3 - <<'PY'
+          import re,pathlib,sys
+          def rd(p): return pathlib.Path(p).read_text()
+          def wr(p,s): pathlib.Path(p).write_text(s)
+          def rep(p,a,b,cnt=1):
+            s=rd(p)
+            if a not in s: print('MISS',p,a[:80]); sys.exit(1)
+            wr(p,s.replace(a,b,cnt))
+          def rx(p,pat,b):
+            s=rd(p); s2,n=re.subn(pat,b,s,count=1,flags=re.S)
+            if not n: print('MISS-RX',p,pat[:80]); sys.exit(1)
+            wr(p,s2)
+          # config items 306/307
+          rep('src/utils/config.js',"305:'bp_table'","305:'bp_table',306:'house_blueprint',307:'small_house'")
+          rx('src/utils/config.js',r"(305:\{[^}]*\})",r"\1,306:{name:'small house blueprint',cn:'小房子图纸',stack:64},307:{name:'small house',cn:'成品小房子',stack:64}")
+          # english words + icons
+          rx('src/english/english.js',r"(const WORDS=\{)",r"\1 306:['small house blueprint','小房子图纸'],307:['small house','成品小房子'],house:['house','房子'],roof:['roof','屋顶'],door:['door','门'],window:['window','窗户'],wall:['wall','墙'],floor:['floor','地板'],garden:['garden','花园'],chimney:['chimney','烟囱'],blueprint:['blueprint','图纸'],")
+          rep('src/english/english.js',"const _em={","const _em={306:'📜🏠',307:'🏠',house:'🏠',roof:'🏠',door:'🚪',window:'🪟',wall:'🧱',floor:'🟫',garden:'🌻',chimney:'🏭',blueprint:'📜',")
+          # village chief NPC/shop/sign/label/give range
+          rx('src/village.js',r"(const NPCS=\[.*?)(\];)",r"\1,{key:'chief',name:'Village Chief',cn:'村长',x:20,z:43.6,shirt:'#7b2d8b',pants:'#3b2a16',hat:'#ffb703'} \2")
+          rep('src/village.js','const LINES={',"const LINES={chief:[['Welcome!','欢迎！'],['Build your house!','盖你的房子吧！'],['Your land is over there.','你的土地在那边。']],")
+          rep('src/village.js','const SIGNS=[',"const SIGNS=[['Chief 村长屋',20,47],")
+          rep('src/village.js','function openShop(key){',"function openShop(key){if(key==='chief'){if(window.__house)window.__house.openChief();return;}")
+          s=rd('src/village.js'); wr('src/village.js',s.replace('id<=305','id<=307').replace("SHOPS[near.key].name","(SHOPS[near.key]?SHOPS[near.key].name:'Village Chief')").replace("SHOPS[near.key].cn","(SHOPS[near.key]?SHOPS[near.key].cn:'村长')"))
+          # world chief house
+          rx('src/world/world.js',r"(const houses=\[.*?)(\];)",r"\1,[20,49,B.BRICKS,-1] \2")
+          # main import/init + land protection
+          rx('src/main.js',r"(import \{initBlueprint\} from './blueprint\.js\?v=43';)",r"\1\nimport {initHouse} from './house.js?v=43';")
+          rep('src/main.js','initBlueprint(this);','initBlueprint(this);initHouse(this);')
+          rep('src/main.js',"if(this.seed==='Farm'&&!this.world.isPlayerPlaced(x,y,z)","if(this.seed==='Farm'&&window.__house&&window.__house.inLand(x,y,z)&&!window.__house.isStructure(x,y,z)&&!(this.world.isPlayerPlaced(x,y,z)&&(FURNITURE_BLOCKS.has(id)||isCrop))){this.ui.toast('这是你的土地，不能挖！My land!');return;} if(this.seed==='Farm'&&!this.world.isPlayerPlaced(x,y,z)")
+          # house.js API fixes
+          p='src/house.js'; s=rd(p)
+          s=s.replace('B.OAK_PLANKS','B.WOOD_PLANKS')
+          s=s.replace("const V=window.__village, inv=game.inventory, world=game.world;","let V=null,world=null,sceneReady=false; const count=id=>V?V.count(id):0; const removeIt=(id,n)=>V&&V.remove(id,n); const addIt=(id,n)=>{game.player.inventory.addItem(id,n);}; const selected=()=>{const s=game.player.inventory.getSlot(game.player.selectedSlot);return s?s.id:null;}; const refresh=()=>game.ui&&game.ui.updateHotbar&&game.ui.updateHotbar();")
+          s=s.replace('inv.countItem?inv.countItem(m.id):0','count(m.id)').replace('inv.countItem(m.id)','count(m.id)').replace('inv.countItem(HOUSE_BP)','count(HOUSE_BP)')
+          s=s.replace('inv.removeItem(','removeIt(').replace('inv.addItem(','addIt(')
+          s=s.replace('inv.getSelectedItem&&inv.getSelectedItem()===HOUSE_ITEM','selected()===HOUSE_ITEM').replace('inv.getSelectedItem?inv.getSelectedItem():null','selected()')
+          s=s.replace('V?V.getCoins():0','V?V.coins():0')
+          s=s.replace('game.ui&&game.ui.refreshInventory&&game.ui.refreshInventory()','refresh()')
+          s=s.replace('game.scene.add(labels);','')
+          s=s.replace('ghost.visible=false;game.scene.add(ghost);','ghost.visible=false;')
+          s=s.replace("const eng=game.english; if(!eng||!eng.open){finishBuy(item,price,en,cn);return;} closePanel(); eng.lastReadAt=0; eng.open(word==='blueprint'?HOUSE_BP:HOUSE_ITEM,()=>finishBuy(item,price,en,cn),{listenOnly:false});","closePanel(); if(V&&V.readingGate)V.readingGate(word,word==='blueprint'?'图纸':'房子',()=>finishBuy(item,price,en,cn)); else finishBuy(item,price,en,cn);")
+          s=s.replace("function tick(){ requestAnimationFrame(tick); if(!game.player||!game.player.position)return;","function tick(){ requestAnimationFrame(tick); if(!game.player||!game.world||!game.renderer||game.seed!=='Farm')return; V=window.__village; world=game.world; if(!sceneReady){sceneReady=true;game.renderer.scene.add(labels);game.renderer.scene.add(ghost);ensureLand();buildLabels();}")
+          s=s.replace('window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,LAND,',"window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,LAND,inLand:(x,y,z)=>x>=LAND.x0&&x<=LAND.x1&&z>=LAND.z0&&z<=LAND.z1&&y>=LAND.y-1,isStructure:(x,y,z)=>structureSet().has(x+','+y+','+z),")
+          # ensureLand function before buildLabels
+          s=s.replace('function buildLabels(){',"function ensureLand(){for(let x=LAND.x0;x<=LAND.x1;x++)for(let z=LAND.z0;z<=LAND.z1;z++){const edge=x===LAND.x0||x===LAND.x1||z===LAND.z0||z===LAND.z1;if(edge)world.setBlock(x,LAND.y-1,z,B.COBBLESTONE);const b=world.getBlock(x,LAND.y,z);if(!placed&&(b===B.FLOWER_RED||b===B.FLOWER_YELLOW))world.setBlock(x,LAND.y,z,B.AIR);}[[LAND.x0,LAND.z0],[LAND.x1,LAND.z0],[LAND.x0,LAND.z1],[LAND.x1,LAND.z1]].forEach(c=>{world.setBlock(c[0],LAND.y,c[1],B.WOOD_LOG);world.setBlock(c[0],LAND.y+1,c[1],B.WOOD_LOG);});} function buildLabels(){")
+          s=s.replace('B.OAK_LOG','B.WOOD_LOG')
+          wr(p,s)
+          # bump v43 -> v44 everywhere
+          for f in pathlib.Path('.').rglob('*'):
+            if f.is_file() and f.suffix in ('.js','.html') and '.github' not in str(f):
+              t=f.read_text(errors='ignore')
+              if '?v=43' in t: f.write_text(t.replace('?v=43','?v=44'))
+          print('ok')
+          PY
+          node --check src/house.js && node --check src/main.js && node --check src/village.js && node --check src/world/world.js && node --check src/english/english.js && node --check src/utils/config.js
+          git config user.name github-actions && git config user.email actions@github.com
+          git rm -q .github/workflows/house44.yml
+          git add -A && git commit -m 'house stage1 integrate chief land small house v44' && git push
