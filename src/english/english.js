@@ -338,7 +338,7 @@ export class EnglishLayer {
     fb.onclick = () => this.readFlash();
     document.body.append(fb); this.flashBtn = fb;
     const mb = document.createElement('button');
-    mb.id = 'modeBtn'; mb.textContent = '🏠 建造模式';
+    mb.id = 'modeBtn'; mb.textContent = ''; mb.hidden = true; mb.style.display = 'none';
     mb.onclick = () => this.toggleBuildMode();
     document.body.append(mb); this.modeBtn = mb;
     const farm = document.createElement('button');
@@ -443,7 +443,7 @@ export class EnglishLayer {
   pulseFlash() {
     const playing = this.game.state === 'playing';
     this.questBar.hidden = !playing;
-    this.modeBtn.hidden = !playing;
+    this.modeBtn.hidden = true; this.modeBtn.style.display = 'none';
     const farmOpen = this.questIdx >= 9 || this.game.seed === 'Farm';
     this.farmBtn.hidden = !(playing && farmOpen);
     this.farmBtn.textContent = this.game.seed === 'Farm' ? '⛏ 回矿场' : '🚜 去农场';
