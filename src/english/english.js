@@ -960,7 +960,7 @@ export class EnglishLayer {
       const _got = this.learned.has(id); if (true) {
         let icon = '';
         try { icon = iconFor(id); } catch (e) {} const _em = ({201:'🐱',202:'🪁',36:'🪑',37:'🪵',38:'💡',39:'🛏️',40:'📚'})[id]; if (_em) icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" font-size="64"><text y="64">' + _em + '</text></svg>');
-        html += '<div class="col-item"><img alt="" src="' + icon + '">' +
+        html += '<div class="col-item' + (_got ? '' : ' locked') + '"><img alt="" src="' + icon + '">' +
           '<div class="col-en">' + w.en + '</div><div class="col-cn">' + w.cn + '</div>' +
           (_got ? '<button class="glass col-speak" data-speak="' + w.en + '">🔊</button>' : '') + '</div>';
       }
