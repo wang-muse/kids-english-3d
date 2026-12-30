@@ -311,7 +311,7 @@ class Game {
     const heldData = held ? ITEM_DATA[held.id] : null;
     const pickTier = heldData?.toolType === 'pickaxe' ? heldData.tier : 0;
     if (!playerPlaced && reqTier && pickTier < reqTier && !this.english.buildMode) {
-      const need = ['', 'wood pickaxe', 'stone pickaxe', 'iron pickaxe'][reqTier];
+      const need = ['', 'wooden pickaxe', 'stone pickaxe', 'iron pickaxe'][reqTier];
       const needCn = ['', '需要木镐', '需要石镐', '需要铁镐'][reqTier];
       this.english.showNeedTool(needCn, need);
       return;

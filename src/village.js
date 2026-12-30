@@ -4,27 +4,27 @@ import { speak } from './english/english.js?v=38';
 const KEY='kidsEnglish3d.village';
 const NUM=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 const numWord=n=>NUM[n]||String(n);
-const FURN=[{id:36,en:'chair',cn:'椅子',icon:'🪑',price:20,mat:[[9,4]]},{id:37,en:'table',cn:'桌子',icon:'🪵',price:30,mat:[[9,6]]},{id:38,en:'lamp',cn:'燈',icon:'💡',price:25,mat:[[9,2],['coal',1]]},{id:39,en:'bed',cn:'床',icon:'🛏️',price:50,mat:[[9,6],[30,3]]},{id:40,en:'bookshelf',cn:'書架',icon:'📚',price:40,mat:[[9,8]]}];
-const GROCERY=[[27,'apple','蘋果',2],[28,'carrot','胡蘿蔔',2],[33,'tomato','西紅柿',2],[30,'wheat','小麥',2],[34,'corn','玉米',2],[29,'pumpkin','南瓜',2],['egg','egg','雞蛋',3],['milk','milk','牛奶',4],['fish','fish','魚',5]];
-const SMITH=[[7,'oak log','橡木原木',1],[4,'cobblestone','圓石',1],[3,'stone','石頭',1],['coal','coal','煤',3],[11,'iron ore','鐵礦石',4],[12,'gold ore','金礦石',6],['diamond','diamond','鑽石',15]];
+const FURN=[{id:36,en:'chair',cn:'椅子',icon:'🪑',price:20,mat:[[9,4]]},{id:37,en:'table',cn:'桌子',icon:'🪵',price:30,mat:[[9,6]]},{id:38,en:'lamp',cn:'灯',icon:'💡',price:25,mat:[[9,2],['coal',1]]},{id:39,en:'bed',cn:'床',icon:'🛏️',price:50,mat:[[9,6],[30,3]]},{id:40,en:'bookshelf',cn:'書架',icon:'📚',price:40,mat:[[9,8]]}];
+const GROCERY=[[27,'apple','苹果',2],[28,'carrot','胡萝卜',2],[33,'tomato','西紅柿',2],[30,'wheat','小麦',2],[34,'corn','玉米',2],[29,'pumpkin','南瓜',2],['egg','egg','鸡蛋',3],['milk','milk','牛奶',4],['fish','fish','鱼',5]];
+const SMITH=[[7,'oak log','橡木原木',1],[4,'cobblestone','圆石',1],[3,'stone','石头',1],['coal','coal','煤',3],[11,'iron ore','铁矿石',4],[12,'gold ore','金礦石',6],['diamond','diamond','钻石',15]];
 const LINES={
- grocery:[['Good morning!','早上好！'],['Nice carrots!','胡蘿蔔真好！'],['Fresh eggs today!','今天有新鮮雞蛋！'],['Thank you, dear!','謝謝你，親愛的！'],['Come again!','歡迎再來！']],
- blacksmith:[['Strong tools here!','這裡有堅固的工具！'],['Iron is heavy.','鐵很重。'],['Good work!','做得好！'],['Bring me stone.','給我帶來石頭。'],['See you soon!','很快再見！']],
- furniture:[['Nice chair!','漂亮的椅子！'],['Wood and paint.','木頭和油漆。'],['Sit down, please.','請坐下。'],['A lamp for you.','一盞燈給你。'],['Lovely home!','可愛的家！']],
- grandma:[['Hello, dear!','你好，親愛的！'],['I need three eggs.','我需要三個雞蛋。'],['Thank you, dear!','謝謝你，親愛的！'],['My cat is lost.','我的貓走丟了。'],['You are so kind.','你真善良。']],
- tom:[['Hi! I am Tom.','嗨！我是 Tom。'],['I want a diamond.','我想要一顆鑽石。'],['My kite! Help!','我的風箏！幫幫我！'],['Wow, cool!','哇，太酷了！'],["Let's play!",'我們一起玩吧！']]};
+ grocery:[['Good morning!','早上好！'],['Nice carrots!','胡萝卜真好！'],['Fresh eggs today!','今天有新鮮鸡蛋！'],['Thank you, dear!','謝謝你，親愛的！'],['Come again!','歡迎再來！']],
+ blacksmith:[['Strong tools here!','這裡有堅固的工具！'],['Iron is heavy.','鐵很重。'],['Good work!','做得好！'],['Bring me stone.','給我帶來石头。'],['See you soon!','很快再見！']],
+ furniture:[['Nice chair!','漂亮的椅子！'],['Wood and paint.','木頭和油漆。'],['Sit down, please.','請坐下。'],['A lamp for you.','一盞灯給你。'],['Lovely home!','可愛的家！']],
+ grandma:[['Hello, dear!','你好，親愛的！'],['I need three eggs.','我需要三個鸡蛋。'],['Thank you, dear!','謝謝你，親愛的！'],['My cat is lost.','我的猫走丟了。'],['You are so kind.','你真善良。']],
+ tom:[['Hi! I am Tom.','嗨！我是 Tom。'],['I want a diamond.','我想要一顆钻石。'],['My kite! Help!','我的风筝！幫幫我！'],['Wow, cool!','哇，太酷了！'],["Let's play!",'我們一起玩吧！']]};
 const NPCS=[
  {id:'grocery',name:'Mrs. Green',cn:'雜貨鋪',x:-20,z:43.6,shirt:0x3da35d,pants:0x6b4a2b,hair:0x5a3a1a,sign:'Grocery 雜貨鋪',sx:-20,sz:47},
  {id:'blacksmith',name:'Mr. Iron',cn:'鐵匠鋪',x:-11,z:43.6,shirt:0x555f6b,pants:0x333333,hair:0x222222,sign:'Blacksmith 鐵匠鋪',sx:-11,sz:47},
  {id:'furniture',name:'Miss Wood',cn:'家具店',x:11,z:43.6,shirt:0xd97742,pants:0x7a4a21,hair:0x8a5a2b,sign:'Furniture 家具店',sx:11,sz:47},
  {id:'grandma',name:'Grandma',cn:'奶奶',x:-14,z:35.6,shirt:0x9b6bc3,pants:0x7a4a8a,hair:0xdddddd,bun:true},
  {id:'tom',name:'Tom',cn:'湯姆',x:14,z:35.6,shirt:0x3a7bd5,pants:0x2b4a7a,hair:0x3a2a1a,small:true}];
-const GQUESTS=[{type:'item',id:'egg',n:3,en:'three eggs',cn:'3個雞蛋'},{type:'item',id:'milk',n:2,en:'two milk',cn:'2瓶牛奶'},{type:'item',id:28,n:3,en:'three carrots',cn:'3根胡蘿蔔'},{type:'cat',en:'find my cat',cn:'找到我的貓'}];
-const TQUESTS=[{type:'item',id:'diamond',n:1,en:'one diamond',cn:'1顆鑽石'},{type:'item',id:27,n:3,en:'three apples',cn:'3個蘋果'},{type:'kite',en:'find my kite',cn:'找到我的風箏'}];
+const GQUESTS=[{type:'item',id:'egg',n:3,en:'three eggs',cn:'3個鸡蛋'},{type:'item',id:'milk',n:2,en:'two milk',cn:'2瓶牛奶'},{type:'item',id:28,n:3,en:'three carrots',cn:'3根胡萝卜'},{type:'cat',en:'find my cat',cn:'找到我的猫'}];
+const TQUESTS=[{type:'item',id:'diamond',n:1,en:'one diamond',cn:'1顆钻石'},{type:'item',id:27,n:3,en:'three apples',cn:'3個苹果'},{type:'kite',en:'find my kite',cn:'找到我的风筝'}];
 const CAT_SPOTS=[[-24,52],[24,52],[-24,28],[24,28]];
 function textSprite(main,sub,scale=1){sub=simp(sub);const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.fillStyle='rgba(60,40,20,0.88)';g.beginPath();g.roundRect(6,6,500,148,24);g.fill();g.strokeStyle='#ffd98a';g.lineWidth=6;g.stroke();g.textAlign='center';g.fillStyle='#fff';g.font='bold 58px sans-serif';g.fillText(main,256,sub?72:98);if(sub){g.fillStyle='#ffe9b0';g.font='bold 40px sans-serif';g.fillText(sub,256,128);}const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(6*scale,1.9*scale,1);return s;}
 function box(w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color}));m.position.set(x,y,z);return m;}
-const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书燈灯雜杂貨货鐵铁傢家俬具擺摆嚟来連连續续幫帮邊边門门進进農农場场換换種种麥麦蘿萝蔔卜採采獲获幣币錢钱夠够麼么點点擊击選选擇择開开啟启務务勵励獎奖領领還还沒没這这個个們们來来時时會会過过後后讓让給给賣卖價价餘余庫库倉仓備备裝装牆墙樓楼層层頂顶戶户樂乐歡欢節节氣气溫温熱热濕湿乾干淨净髒脏亂乱齊齐滿满輕轻遠远長长寬宽淺浅綠绿藍蓝黃黄紅红顏颜間间裡里貓猫風风箏筝帶带聽听讀读寫写學学习习練练愛爱護护雙双墜坠搵找雞鸡鴨鸭豬猪魚鱼蝦虾鹽盐醬酱湯汤餃饺條条櫻樱棗枣蘋苹檸柠麵面飯饭謝谢請请對对錯错壞坏晝昼曉晓陰阴雲云霧雾電电閃闪醫医館馆郵邮銀银廣广園园橋桥莊庄鎮镇鄉乡區区島岛灣湾釣钓獵猎澆浇穫获餵喂撫抚牽牵運运掛挂貼贴畫画說说講讲談谈鎬镐鍬锹鋤锄鐮镰劍剑籃篮鍋锅盤盘壺壶櫃柜墊垫簾帘鏡镜筆笔膠胶繩绳線线針针釘钉鎚锤鉗钳鋸锯鑽钻鋪铺顆颗鮮鲜堅坚固固麼么';function simp(s){if(typeof s!=='string')return s;s=s.split('未有圖紙（幫 Tom / Grandma 或連續7日每日任務）').join('还没有图纸（帮 Tom / Grandma 或连续7天每日任务）').split('建造模式擺出嚟').join('建造模式摆出来').split('傢俬').join('家具').split('賣曬').join('全部卖');let o='';for(const c of s){const i=SIMP_PAIRS.indexOf(c);o+=(i>=0&&i%2===0)?SIMP_PAIRS[i+1]:c;}return o;}export class Village{
+const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书灯灯雜杂貨货鐵铁傢家俬具擺摆嚟来連连續续幫帮邊边門门進进農农場场換换種种麥麦蘿萝蔔卜採采獲获幣币錢钱夠够麼么點点擊击選选擇择開开啟启務务勵励獎奖領领還还沒没這这個个們们來来時时會会過过後后讓让給给賣卖價价餘余庫库倉仓備备裝装牆墙樓楼層层頂顶戶户樂乐歡欢節节氣气溫温熱热濕湿乾干淨净髒脏亂乱齊齐滿满輕轻遠远長长寬宽淺浅綠绿藍蓝黃黄紅红顏颜間间裡里猫猫風风箏筝帶带聽听讀读寫写學学习习練练愛爱護护雙双墜坠搵找雞鸡鴨鸭豬猪鱼鱼蝦虾鹽盐醬酱湯汤餃饺條条櫻樱棗枣蘋苹檸柠麵面飯饭謝谢請请對对錯错壞坏晝昼曉晓陰阴雲云霧雾電电閃闪醫医館馆郵邮銀银廣广園园橋桥莊庄鎮镇鄉乡區区島岛灣湾釣钓獵猎澆浇穫获餵喂撫抚牽牵運运掛挂貼贴畫画說说講讲談谈鎬镐鍬锹鋤锄鐮镰劍剑籃篮鍋锅盤盘壺壶櫃柜墊垫簾帘鏡镜筆笔膠胶繩绳線线針针釘钉鎚锤鉗钳鋸锯鑽钻鋪铺顆颗鮮鲜堅坚固固麼么';function simp(s){if(typeof s!=='string')return s;s=s.split('未有圖紙（幫 Tom / Grandma 或連續7日每日任務）').join('还没有图纸（帮 Tom / Grandma 或连续7天每日任务）').split('建造模式擺出嚟').join('建造模式摆出来').split('傢俬').join('家具').split('賣曬').join('全部卖');let o='';for(const c of s){const i=SIMP_PAIRS.indexOf(c);o+=(i>=0&&i%2===0)?SIMP_PAIRS[i+1]:c;}return o;}export class Village{
  constructor(game){this.game=game;this.en=game.english;this.inv=null;this.state={g:0,t:0,affection:0,blueprints:[],furniture:[],streak:[],catSpot:0,catFound:false,kiteTaken:false,tomBp:0};try{Object.assign(this.state,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
   this.near=null;this.lastSpeak={};this.lineIdx={};this.panelOpen=false;
   window.__village=this;const init=()=>{if(this.ready||!game.world||!game.player||!game.renderer)return;if(game.world.seed!==FARM_SEED&&game.seed!==FARM_SEED)return;this.inv=game.player.inventory;this.ready=true;this.migrateFurniture(false);setTimeout(()=>this.migrateFurniture(false),2500);setTimeout(()=>this.migrateFurniture(true),7000);setInterval(()=>this.migrateFurniture(false),15000);
@@ -53,10 +53,10 @@ const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书燈灯�
  buildCatKite(){const scene=this.game.renderer.scene;const c=new THREE.Group();
   c.add(box(0.7,0.45,0.45,0xf2a541,0,0.45,0));c.add(box(0.45,0.45,0.45,0xf2a541,0.5,0.75,0));c.add(box(0.16,0.25,0.08,0xf2a541,0.4,1.1,-0.15));c.add(box(0.16,0.25,0.08,0xf2a541,0.4,1.1,0.15));c.add(box(0.6,0.12,0.12,0xd98a2b,-0.6,0.7,0));
   [[-0.25,-0.15],[0.25,-0.15],[-0.25,0.15],[0.25,0.15]].forEach(p=>c.add(box(0.14,0.35,0.14,0xd98a2b,p[0],0.18,p[1])));
-  const cs=textSprite('cat','貓',0.4);cs.position.set(0,1.8,0);c.add(cs);
+  const cs=textSprite('cat','猫',0.4);cs.position.set(0,1.8,0);c.add(cs);
   const spot=CAT_SPOTS[this.state.catSpot%4];c.position.set(spot[0],25,spot[1]);scene.add(c);this.cat=c;
   const k=new THREE.Group();const diamond=box(0.9,1.2,0.08,0xe84a6b,0,0.8,0);diamond.rotation.z=0.6;k.add(diamond);k.add(box(0.08,0.9,0.08,0xffffff,0,0.1,0));
-  const ks=textSprite('kite','風箏',0.4);ks.position.set(0,2.0,0);k.add(ks);k.position.set(3.5,25,46.5);scene.add(k);this.kite=k;}
+  const ks=textSprite('kite','风筝',0.4);ks.position.set(0,2.0,0);k.add(ks);k.position.set(3.5,25,46.5);scene.add(k);this.kite=k;}
  buildDOM(){const b=document.createElement('button');b.id='villageBtn';b.style.cssText='position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:65;display:none;font-size:22px;font-weight:800;padding:12px 26px;border-radius:999px;border:3px solid #fff;background:#e8a33d;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer';b.onclick=()=>this.onAction();document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')this.onAction();});document.body.appendChild(b);this.btn=b;
   const bub=document.createElement('div');bub.style.cssText='position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:64;display:none;background:rgba(255,255,255,.96);border:3px solid #7ab648;border-radius:20px;padding:10px 28px;text-align:center;color:#333;pointer-events:none;max-width:88vw';document.body.appendChild(bub);this.bubble=bub;}
  animate(){if(!this.npcs)return;const t=performance.now()/1000,p=this.game.player.position;this.npcs.forEach((n,i)=>{n.group.position.y=n.baseY+Math.sin(t*2+i)*0.06;const d=Math.hypot(p.x-n.x,p.z-n.z);if(d<7)n.group.rotation.y=Math.atan2(p.x-n.x,p.z-n.z);});
@@ -77,8 +77,8 @@ const SIMP_PAIRS='圓圆頭头親亲買买關关閉闭圖图紙纸書书燈灯�
    if(id==='grocery')label='🛒 Grocery 雜貨鋪 · 卖东西';else if(id==='blacksmith')label='⚒️ Blacksmith 鐵匠鋪 · 卖东西';else if(id==='furniture')label='🪑 Furniture 家具店';
    else{const q=this.questOf(id);label=(id==='grandma'?'👵 Grandma':'👦 Tom')+' · '+q.en+' '+q.cn+(this.questReady(id)?' ✅ Here you are!':'');}
    this.btn.textContent=simp(label);this.btn.style.display='block';}else this.btn.style.display='none';}
- onAction(){if(!this.near)return;if(this.near.kind==='cat'){this.readingGate('cat','貓',()=>{this.state.catFound=true;this.learn('cat');this.save();this.toast('🐱 cat! 帶貓返去搵 Grandma');speak('cat');});return;}
-  if(this.near.kind==='kite'){this.readingGate('kite','風箏',()=>{this.state.kiteTaken=true;this.learn('kite');this.kite.visible=false;this.save();this.toast('🪁 kite! 帶風箏返去搵 Tom');speak('kite');});return;}
+ onAction(){if(!this.near)return;if(this.near.kind==='cat'){this.readingGate('cat','猫',()=>{this.state.catFound=true;this.learn('cat');this.save();this.toast('🐱 cat! 帶猫返去搵 Grandma');speak('cat');});return;}
+  if(this.near.kind==='kite'){this.readingGate('kite','风筝',()=>{this.state.kiteTaken=true;this.learn('kite');this.kite.visible=false;this.save();this.toast('🪁 kite! 帶风筝返去搵 Tom');speak('kite');});return;}
   const id=this.near.id;if(id==='grandma'||id==='tom')this.openQuest(id);else this.openShop(id);}
  readingGate(en,cn,cb){cn=simp(cn);if(en&&en.trim().includes(' ')){speak(en);this.floatText(en,cn);if(cb)cb();return;}const now=Date.now(),last=(this.en.lastReadByWord||{})[en]||0;
   if(now-last<60000){this.floatText(en,cn);cb();return;}

@@ -152,7 +152,7 @@ export const ITEM_DATA = {
   [ITEMS.COAL]: { name: "Coal", type: "item" },
   [ITEMS.IRON_INGOT]: { name: "Iron Ingot", type: "item" },
   [ITEMS.GOLD_INGOT]: { name: "Gold Ingot", type: "item" },
-  [ITEMS.GOLD_PICKAXE]: { name: "Gold Pickaxe", type: "tool", toolType: "pickaxe", tier: 4, speed: 7, maxDurability: 400 },
+  [ITEMS.GOLD_PICKAXE]: { name: "golden pickaxe", type: "tool", toolType: "pickaxe", tier: 4, speed: 7, maxDurability: 400 },
   [ITEMS.DIAMOND]: { name: "Diamond", type: "item" },
   [ITEMS.EGG]: { name: "Egg", type: "item" },
   [ITEMS.MILK]: { name: "Milk", type: "item" },
