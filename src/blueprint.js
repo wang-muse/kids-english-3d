@@ -27,7 +27,7 @@ function learnBp(f) { try { if (game.english && game.english.learned) { game.eng
 function giveBp(f) { if (count(f.bp) === 0) V.give(f.bp, 1); learnBp(f); }
 function el(tag, css, html) { const e = document.createElement(tag); if (css) e.style.cssText = css; if (html != null) e.innerHTML = html; return e; }
 const BTN = 'border:0;border-radius:14px;padding:10px 14px;font-size:17px;font-weight:700;cursor:pointer;background:#ffd54f;color:#4e342e;box-shadow:0 3px 0 #c49000';
-function modal(id) { closeModal(id); const m = el('div', 'position:fixed;inset:0;z-index:12000;background:rgba(30,20,10,.55);display:flex;align-items:center;justify-content:center;padding:12px'); m.id = id; document.body.appendChild(m); return m; }
+function modal(id) { document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (e) {} }); closeModal(id); const m = el('div', 'position:fixed;inset:0;z-index:12000;background:rgba(30,20,10,.55);display:flex;align-items:center;justify-content:center;padding:12px'); m.id = id; document.body.appendChild(m); return m; }
 function closeModal(id) { const m = document.getElementById(id); if (m) m.remove(); }
 function card(m, title) { const c = el('div', 'background:#fff8e1;border:4px solid #8d6e63;border-radius:22px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:18px;font-family:sans-serif;color:#3e2723'); c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:24px">' + title + '</h2><button id="bp-x" style="' + BTN + '">✖</button></div>'; m.appendChild(c); c.querySelector('#bp-x').onclick = () => m.remove(); return c; }
 function matLine(f) { return f.mat.map(([m, n]) => m.icon + ' ' + m.en + ' ' + m.cn + ' ×' + n + ' (' + Math.min(count(m.id), n) + '/' + n + (count(m.id) >= n ? ' ✓' : '') + ')').join('<br>'); }
@@ -59,7 +59,7 @@ let hudSig = ''; function renderHud() { const sig = JSON.stringify([V && V.state
 function decorate() {
   document.querySelectorAll('[title]').forEach(s => {
     const t = s.title || ''; const f = FURN.find(x => t.indexOf(x.en + ' blueprint') === 0);
-    if (f && !s.querySelector('.bp-label')) { s.style.position = 'relative'; const d = el('div', 'position:absolute;left:0;right:0;bottom:0;font-size:10px;line-height:1.1;text-align:center;background:rgba(255,248,225,.92);border-radius:6px;pointer-events:none', '📐 ' + f.en + ' blueprint<br>' + f.cn + '图纸'); d.className = 'bp-label'; s.appendChild(d); }
+    if (f && !s.querySelector('.bp-label')) { s.style.position = 'relative'; const d = el('div', 'position:absolute;left:0;right:0;bottom:14px;font-size:10px;line-height:1.1;text-align:center;background:rgba(255,248,225,.92);border-radius:6px;pointer-events:none', '📐 ' + f.en + ' blueprint<br>' + f.cn + '图纸'); d.className = 'bp-label'; s.appendChild(d); }
     const col = V && V.state.furnitureColors && FURN.find(x => t.indexOf(x.en + ' ') === 0 && t.indexOf('blueprint') < 0 && V.state.furnitureColors[x.en]);
     if (col) { const c = COLORS.find(x => x[0] === V.state.furnitureColors[col.en]); if (c) s.style.background = c[2]; }
   });
