@@ -2,7 +2,7 @@ export class InputController {
   constructor(game) {
     this.game = game;
     this.clear();
-    const canvas = game.canvas;
+    const liveCanvas = () => { const c = document.getElementById('render-canvas') || game.canvas; if (c) game.canvas = c; return c; }; this.locked = false; this.hint = () => game.ui.toast('点击画面锁定鼠标转动视角（也可按住拖动，或用 ← → 转向）');
     window.addEventListener('keydown', (e) => {
       if (e.altKey || e.metaKey) return;
       if (e.repeat) {
@@ -31,21 +31,21 @@ export class InputController {
       if (game.state === 'playing' && !game.english?.isOpen && !game.english?.overlayOpen && !game.english?.buildMode) game.ui.open('pause');
     });
     document.addEventListener('pointerlockchange', () => {
-      if (document.pointerLockElement === canvas) {
+      if (document.pointerLockElement?.id === 'render-canvas') { liveCanvas();
         if (game.state !== 'playing') document.exitPointerLock();
         else this.locked = true;
       } else if (this.locked) {
         this.locked = false;
-        if (game.state === 'playing' && !game.english?.isOpen && !game.english?.overlayOpen && !game.english?.buildMode) game.ui.open('pause');
+        if (game.state === 'playing' && !game.english?.isOpen && !game.english?.overlayOpen && !game.english?.buildMode) this.hint();
       }
     });
     document.addEventListener('mousemove', (e) => {
       if (this.locked) this.look(e.movementX, e.movementY);
     });
-    canvas.addEventListener('pointerdown', (e) => {
+    document.addEventListener('pointerdown', (e) => { if (e.target?.id !== 'render-canvas') return; liveCanvas(); if (!this.locked && e.pointerType === 'mouse' && e.button === 0 && game.state === 'playing') this.requestPointerLock();
       if (game.state !== 'playing') return;
       if (!this.locked && (e.pointerType === 'touch' || e.button === 0)) {
-        canvas.setPointerCapture(e.pointerId);
+        try { e.target.setPointerCapture(e.pointerId); } catch {}
         this.drag = {
           id: e.pointerId,
           x: e.clientX,
@@ -56,7 +56,7 @@ export class InputController {
       } else if (e.button === 0) this.action('mine');
       else if (e.button === 2) this.action('place');
     });
-    canvas.addEventListener('pointermove', (e) => {
+    window.addEventListener('pointermove', (e) => {
       if (this.drag?.id !== e.pointerId) return;
       const dx = e.clientX - this.drag.x,
         dy = e.clientY - this.drag.y;
@@ -75,7 +75,7 @@ export class InputController {
     window.addEventListener('wheel', (e) => {
       if (game.state === 'playing') game.select(game.player.selectedSlot + Math.sign(e.deltaY));
     });
-    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('contextmenu', (e) => { if (e.target?.id === 'render-canvas') e.preventDefault(); }); document.addEventListener('pointerlockerror', () => { this.locked = false; if (game.state === 'playing') this.hint(); }); setInterval(() => { if (game.state !== 'playing') return; const s = 12; if (this.keys.ArrowLeft) this.look(-s, 0); if (this.keys.ArrowRight) this.look(s, 0); if (this.keys.ArrowUp) this.look(0, -s); if (this.keys.ArrowDown) this.look(0, s); }, 16);
     this.touch();
   }
   action(key) {
@@ -100,11 +100,11 @@ export class InputController {
     cam.pitch = THREE.MathUtils.clamp(cam.pitch - dy * speed, -1.55, 1.55);
   }
   requestPointerLock() {
-    if (matchMedia('(pointer:coarse)').matches) return;
-    const fallback = () => this.game.ui.toast('Drag to look · Click to mine · Right-click to build');
+    if (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches) return;
+    const fallback = () => this.hint(); const canvas = document.getElementById('render-canvas') || this.game.canvas; if (canvas) this.game.canvas = canvas;
     try {
-      if (!this.game.canvas.requestPointerLock) return fallback();
-      this.game.canvas.requestPointerLock()?.catch(fallback);
+      if (!canvas?.requestPointerLock) return fallback();
+      const p = canvas.requestPointerLock({ unadjustedMovement: true }); if (p?.catch) p.catch(() => { try { const q = canvas.requestPointerLock(); if (q?.catch) q.catch(fallback); } catch { fallback(); } });
     } catch {
       fallback();
     }
