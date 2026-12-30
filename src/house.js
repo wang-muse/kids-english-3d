@@ -1,4 +1,4 @@
-import { BLOCKS as B } from './utils/config.js?v=48';
+import { BLOCKS as B } from './utils/config.js?v=49';
 // Stage 1 house system: village chief shop, child's land, small house blueprint/prefab.
 export const LAND={x0:30,x1:43,z0:38,z1:51,y:25};
 export const HOUSE_BP=306, HOUSE_ITEM=307;
@@ -176,7 +176,7 @@ export function initHouseGuide(game){
  const toast=m=>{try{game.ui.toast(m);}catch(e){}};
  const slots=()=>{try{const inv=game.player.inventory;if(inv&&Array.isArray(inv.slots))return inv.slots;const v=window.__village&&window.__village();return v&&v.inv&&Array.isArray(v.inv.slots)?v.inv.slots:[];}catch(e){return[];}};
  const countHouse=()=>slots().reduce((n,s)=>n+(s&&s.id===307?(s.count||1):0),0);
- const selectedId=()=>{try{const s=slots()[game.player.inventory.selectedSlot];return s?s.id:null;}catch(e){return null;}};
+ const selectedId=()=>{try{const s=slots()[game.player.selectedSlot];return s?s.id:null;}catch(e){return null;}};
  let prevCount=null,prevPlaced=undefined,visuals=null,pulse=0;
  function makeVisuals(){
   const scene=game.renderer&&game.renderer.scene,T=window.THREE;
@@ -207,7 +207,7 @@ export function initHouseGuide(game){
    if(prevCount===null&&game.state==='playing')prevCount=n;
    else if(prevCount!==null&&n>prevCount){
     const i=slots().findIndex((s,idx)=>idx<9&&s&&s.id===307);
-    if(i>=0)game.player.inventory.selectedSlot=i;
+    if(i>=0)game.player.selectedSlot=i;
     toast('\u5C0F\u623F\u5B50\u505A\u597D\u4E86\uFF01\u53BB\u6751\u5E84\u4E1C\u8FB9\u7684\u6211\u7684\u571F\u5730 my land \u653E\u623F\u5B50');
     speak('Your small house is ready! Go to my land, east of the village, and place your house.');
    }
