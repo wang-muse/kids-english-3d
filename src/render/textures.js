@@ -1,4 +1,4 @@
-import { BLOCKS as B, BLOCK_DATA } from '../utils/config.js?v=41';
+import { BLOCKS as B, BLOCK_DATA } from '../utils/config.js?v=42';
 
 function canvas(size) {
   const c = document.createElement('canvas');
