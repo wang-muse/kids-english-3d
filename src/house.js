@@ -17,7 +17,7 @@ export function initHouse(game){
  const sign=labelSprite('my land','我的土地',1.25); sign.position.set(29.5,28.2,44.5); labels.add(sign);
  const chiefSign=labelSprite('Village Chief','村长',1.1); chiefSign.position.set(20,31.5,44); labels.add(chiefSign);
  // ---- DOM panels ----
- const css=document.createElement('style');css.textContent='#housePanel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:12000}#housePanel .card{background:#fff8e6;border:4px solid #8a5a2b;border-radius:20px;padding:20px;width:min(560px,92vw);max-height:88vh;overflow:auto;font-family:system-ui;color:#3b2a16}#housePanel h2{margin:0 0 6px}#housePanel .row{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #e3c98f;border-radius:14px;padding:12px;margin:10px 0}#housePanel button{background:#ffb703;border:0;border-radius:12px;padding:10px 16px;font-size:17px;font-weight:700;cursor:pointer}#housePanel button:disabled{opacity:.45}#houseHud{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:60;display:none;gap:8px}#houseHud button{background:rgba(255,248,220,.96);border:3px solid #8a5a2b;border-radius:14px;padding:9px 14px;font-size:16px;font-weight:700;cursor:pointer}#houseBubble{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:59;display:none;background:#fff8e6;border:3px solid #8a5a2b;border-radius:16px;padding:10px 18px;font:700 20px system-ui;color:#3b2a16;text-align:center}';document.head.appendChild(css);
+ const css=document.createElement('style');css.textContent='#housePanel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:12000}#housePanel .card{background:#fff8e6;border:4px solid #8a5a2b;border-radius:20px;padding:20px;width:min(560px,92vw);max-height:88vh;overflow:auto;font-family:system-ui;color:#3b2a16}#housePanel h2{margin:0 0 6px}#housePanel .row{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #e3c98f;border-radius:14px;padding:12px;margin:10px 0}#housePanel button{background:#ffb703;border:0;border-radius:12px;padding:10px 16px;font-size:17px;font-weight:700;cursor:pointer}#housePanel button:disabled{opacity:.45}#houseHud{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:40;display:none;gap:8px}#houseHud button{background:rgba(255,248,220,.96);border:3px solid #8a5a2b;border-radius:14px;padding:9px 14px;font-size:16px;font-weight:700;cursor:pointer}#houseBubble{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:59;display:none;background:#fff8e6;border:3px solid #8a5a2b;border-radius:16px;padding:10px 18px;font:700 20px system-ui;color:#3b2a16;text-align:center}';document.head.appendChild(css);
  const panel=document.createElement('div');panel.id='housePanel';document.body.appendChild(panel);
  const hud=document.createElement('div');hud.id='houseHud';document.body.appendChild(hud);
  const bubble=document.createElement('div');bubble.id='houseBubble';document.body.appendChild(bubble);
@@ -119,7 +119,7 @@ export function initHouse(game){
  document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&selected()===HOUSE_ITEM){rot=(rot+1)%4;toast('旋转 Rotate：门朝向 '+(rot+1)+'/4');}});
  let mineTimer=null;
  document.addEventListener('mousedown',e=>{
-   if(game.state!=='playing'||e.button!==0)return;
+   if(game.state!=='playing'||e.button!==0)return; if(e.target&&e.target.tagName!=='CANVAS')return;
    const sel=selected();
    if(sel===HOUSE_ITEM){
      e.preventDefault();e.stopPropagation();const o=aimOrigin();
@@ -169,7 +169,7 @@ export function initHouseGuide(game){
  if(__guideStarted)return; __guideStarted=true;
  const L={x0:30,x1:43,z0:38,z1:51,cx:36.5,cz:44.5};
  const bar=document.createElement('div');bar.id='houseGuideBar';
- bar.style.cssText='position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:12px;background:rgba(20,60,25,.93);color:#fff;font:700 22px system-ui,sans-serif;padding:12px 22px;border-radius:999px;border:3px solid #ffd54f;box-shadow:0 4px 18px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;max-width:96vw';
+ bar.style.cssText='position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:12px;background:rgba(20,60,25,.93);color:#fff;font:700 22px system-ui,sans-serif;padding:12px 22px;border-radius:999px;border:3px solid #ffd54f;box-shadow:0 4px 18px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;max-width:96vw';
  bar.innerHTML='<span id="hgArrow" style="display:inline-block;font-size:34px;line-height:1;color:#ffd54f;transition:transform .15s">\u2B06</span><span id="hgText"></span><span id="hgDist" style="background:#ffd54f;color:#333;border-radius:999px;padding:2px 12px;font-size:20px"></span>';
  document.body.appendChild(bar);
  const arrow=bar.querySelector('#hgArrow'),txt=bar.querySelector('#hgText'),dist=bar.querySelector('#hgDist');
