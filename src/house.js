@@ -22,8 +22,8 @@ export function initHouse(game){
  const hud=document.createElement('div');hud.id='houseHud';document.body.appendChild(hud);
  const bubble=document.createElement('div');bubble.id='houseBubble';document.body.appendChild(bubble);
  function closePanel(){panel.style.display='none';panel.innerHTML='';if(game.state==='paused')game.state='playing';}
- function openPanel(html){panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';if(game.state==='playing')game.state='paused';document.exitPointerLock&&document.exitPointerLock();}
- panel.addEventListener('click',e=>{if(e.target===panel)closePanel();});
+ function openPanel(html){panel.dataset.t=Date.now();panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';if(game.state==='playing')game.state='paused';document.exitPointerLock&&document.exitPointerLock();}
+ panel.addEventListener('click',e=>{if(e.target===panel&&Date.now()-(+panel.dataset.t||0)>400)closePanel();});
  const coins=()=>V?V.coins():0;
  function readWord(word,cn,done){let tries=0;openPanel('<h2>🎤 '+word+' '+cn+'</h2><p>读这个单词 Read this word</p><button id="hListen2">🔊 '+word+'</button> <button id="hMic">🎤 '+word+'</button> <button id="hCancel2">关闭 Close</button><p id="hMsg2"></p>');const msg=panel.querySelector('#hMsg2');panel.querySelector('#hListen2').onclick=()=>speak(word);panel.querySelector('#hCancel2').onclick=()=>{closePanel();toast('已取消购买。');};speak(word);panel.querySelector('#hMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const fail=()=>{tries++;if(tries>=3){closePanel();done();}else msg.textContent='🔁 再试一次 Try again ('+tries+'/3)';};if(!SR){fail();return;}const r=new SR();r.lang='en-US';r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();if(said.includes(word)){closePanel();done();}else fail();};r.onerror=fail;try{r.start();}catch(e){fail();}};}
  function buyGate(item,price,en,cn,sentence,sentenceCn,word){
