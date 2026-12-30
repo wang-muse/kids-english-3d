@@ -8,7 +8,7 @@ import { speak } from './english/english.js?v=40';
 const PLANK = { id: 9, en: 'oak planks', cn: '橡木木板', icon: '🪵' };
 const FURN = [
   { en: 'chair', cn: '椅子', icon: '🪑', id: 36, bp: 301, mat: [[PLANK, 4]] },
-  { en: 'table', cn: '桌子', icon: '🪑', id: 37, bp: 302, mat: [[PLANK, 6]] },
+  { en: 'table', cn: '桌子', icon: '🍽️', id: 37, bp: 302, mat: [[PLANK, 6]] },
   { en: 'lamp', cn: '台灯', icon: '💡', id: 38, bp: 303, mat: [[PLANK, 2], [{ id: 'coal', en: 'coal', cn: '煤', icon: '⚫' }, 1]] },
   { en: 'bed', cn: '床', icon: '🛏️', id: 39, bp: 304, mat: [[PLANK, 6], [{ id: 30, en: 'wheat', cn: '小麦', icon: '🌾' }, 3]] },
   { en: 'bookshelf', cn: '书架', icon: '📚', id: 40, bp: 305, mat: [[PLANK, 8]] },
@@ -42,7 +42,7 @@ export function openChoose() {
     grid.appendChild(b);
   }
 }
-function renderHud() {
+let hudSig = ''; function renderHud() { const sig = JSON.stringify([V && V.state.bpGoal, FURN.map(f => [count(f.bp), f.mat.map(([m]) => count(m.id))])]); if (sig === hudSig && document.getElementById('bp-hud')) return; hudSig = sig;
   let hud = document.getElementById('bp-hud');
   if (!hud) { hud = el('div', 'position:fixed;right:10px;top:120px;z-index:11000;background:rgba(255,248,225,.96);border:3px solid #8d6e63;border-radius:18px;padding:12px;font-family:sans-serif;color:#3e2723;max-width:250px;box-shadow:0 4px 14px rgba(0,0,0,.25)'); hud.id = 'bp-hud'; document.body.appendChild(hud); }
   const f = byEn(V && V.state.bpGoal);
@@ -122,7 +122,7 @@ function setup() {
   V.state.furnitureColors = V.state.furnitureColors || {};
   if (!V.state.bpMigrated) { for (const en of V.state.blueprints) { const f = byEn(en); if (f) giveBp(f); } V.state.bpMigrated = true; V.save(); }
   else for (const en of V.state.blueprints) { const f = byEn(en); if (f) learnBp(f); }
-  const origGrant = V.grantBlueprint.bind(V);
+  if (new URLSearchParams(location.search).has('bpTest')) { if (!V.state.blueprints.includes('chair')) V.state.blueprints.push('chair'); giveBp(byEn('chair')); if (count(9) < 4) V.give(9, 4 - count(9)); V.save(); } const origGrant = V.grantBlueprint.bind(V);
   V.grantBlueprint = en => { const f = byEn(en); const had = f && count(f.bp) > 0; origGrant(en); if (f && !had) giveBp(f); V.save(); renderHud(); decorate(); };
   V.openCraft = f => { const furn = byEn(f && f.en); if (furn) { V.state.bpGoal = furn.en; V.save(); renderHud(); if (ready(furn)) startCraft(furn); else openChoose(); } };
   document.addEventListener('click', e => { const s = e.target.closest && e.target.closest('[title]'); if (s && / blueprint /.test(s.title || '')) setTimeout(openChoose, 50); }, true);
