@@ -162,3 +162,78 @@ export function initHouse(game){
  buildLabels(); tick();
  window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,LAND,inLand:(x,y,z)=>x>=LAND.x0&&x<=LAND.x1&&z>=LAND.z0&&z<=LAND.z1&&y>=LAND.y-1,isStructure:(x,y,z)=>structureSet().has(x+','+y+','+z),get placed(){return placed;}};
 }
+
+// v49 house placement guidance: hint bar + direction arrow + land beacon/sign
+let __guideStarted=false;
+export function initHouseGuide(game){
+ if(__guideStarted)return; __guideStarted=true;
+ const L={x0:30,x1:43,z0:38,z1:51,cx:36.5,cz:44.5};
+ const bar=document.createElement('div');bar.id='houseGuideBar';
+ bar.style.cssText='position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:12px;background:rgba(20,60,25,.93);color:#fff;font:700 22px system-ui,sans-serif;padding:12px 22px;border-radius:999px;border:3px solid #ffd54f;box-shadow:0 4px 18px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;max-width:96vw';
+ bar.innerHTML='<span id="hgArrow" style="display:inline-block;font-size:34px;line-height:1;color:#ffd54f;transition:transform .15s">\u2B06</span><span id="hgText"></span><span id="hgDist" style="background:#ffd54f;color:#333;border-radius:999px;padding:2px 12px;font-size:20px"></span>';
+ document.body.appendChild(bar);
+ const arrow=bar.querySelector('#hgArrow'),txt=bar.querySelector('#hgText'),dist=bar.querySelector('#hgDist');
+ const toast=m=>{try{game.ui.toast(m);}catch(e){}};
+ const slots=()=>{try{const inv=game.player.inventory;if(inv&&Array.isArray(inv.slots))return inv.slots;const v=window.__village&&window.__village();return v&&v.inv&&Array.isArray(v.inv.slots)?v.inv.slots:[];}catch(e){return[];}};
+ const countHouse=()=>slots().reduce((n,s)=>n+(s&&s.id===307?(s.count||1):0),0);
+ const selectedId=()=>{try{const s=slots()[game.player.inventory.selectedSlot];return s?s.id:null;}catch(e){return null;}};
+ let prevCount=null,prevPlaced=undefined,visuals=null,pulse=0;
+ function makeVisuals(){
+  const scene=game.renderer&&game.renderer.scene,T=window.THREE;
+  if(!scene||!T||visuals)return;
+  const g=new T.Group();
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=300;const c=cv.getContext('2d');
+  c.fillStyle='rgba(20,80,30,0.95)';c.beginPath();c.roundRect(8,8,1008,284,48);c.fill();
+  c.strokeStyle='#ffd54f';c.lineWidth=14;c.stroke();c.textAlign='center';
+  c.fillStyle='#fff';c.font='900 112px system-ui,sans-serif';c.fillText('\uD83C\uDFE0 my land',512,138);
+  c.fillStyle='#ffe082';c.font='900 104px system-ui,sans-serif';c.fillText('\u6211\u7684\u571F\u5730',512,262);
+  const sign=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false,transparent:true}));
+  sign.scale.set(13,3.8,1);sign.position.set(L.cx,33,L.cz);sign.renderOrder=99;g.add(sign);
+  const beamMat=new T.MeshBasicMaterial({color:0xffd54f,transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false});
+  const beam=new T.Mesh(new T.CylinderGeometry(1.4,2.6,36,24,1,true),beamMat);beam.position.set(L.cx,44,L.cz);g.add(beam);
+  const edgeMat=new T.MeshBasicMaterial({color:0xffeb3b,transparent:true,opacity:.95});
+  const mk=(w,d,x,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,.4,d),edgeMat);m.position.set(x,26.3,z);g.add(m);};
+  mk(14,.45,L.cx,L.z0);mk(14,.45,L.cx,L.z1);mk(.45,14,L.x0,L.cz);mk(.45,14,L.x1,L.cz);
+  [[L.x0,L.z0],[L.x1,L.z0],[L.x0,L.z1],[L.x1,L.z1]].forEach(pt=>{const s=new T.Mesh(new T.SphereGeometry(.65,16,12),edgeMat);s.position.set(pt[0],27,pt[1]);g.add(s);});
+  const glow=new T.Mesh(new T.PlaneGeometry(13.6,13.6),new T.MeshBasicMaterial({color:0xffd54f,transparent:true,opacity:.16,depthWrite:false}));
+  glow.rotation.x=-Math.PI/2;glow.position.set(L.cx,26.08,L.cz);g.add(glow);
+  scene.add(g);visuals={beamMat,edgeMat,sign};
+ }
+ function update(){
+  try{
+   makeVisuals();
+   if(visuals){pulse+=.18;visuals.beamMat.opacity=.2+.1*Math.sin(pulse);visuals.edgeMat.opacity=.75+.25*Math.sin(pulse);visuals.sign.position.y=33+.35*Math.sin(pulse*.7);}
+   const n=countHouse();
+   if(prevCount===null&&game.state==='playing')prevCount=n;
+   else if(prevCount!==null&&n>prevCount){
+    const i=slots().findIndex((s,idx)=>idx<9&&s&&s.id===307);
+    if(i>=0)game.player.inventory.selectedSlot=i;
+    toast('\u5C0F\u623F\u5B50\u505A\u597D\u4E86\uFF01\u53BB\u6751\u5E84\u4E1C\u8FB9\u7684\u6211\u7684\u571F\u5730 my land \u653E\u623F\u5B50');
+    speak('Your small house is ready! Go to my land, east of the village, and place your house.');
+   }
+   if(prevCount!==null)prevCount=n;
+   let placed=null;try{placed=localStorage.getItem('ke3d_house');}catch(e){}
+   if(prevPlaced===undefined)prevPlaced=placed;
+   else if(placed&&placed!==prevPlaced){
+    toast('\uD83C\uDF89 \u592A\u597D\u4E86\uFF01\u5C0F\u623F\u5B50\u653E\u597D\u4E86\uFF01 house \u623F\u5B50 \u00B7 roof \u5C4B\u9876 \u00B7 door \u95E8 \u00B7 window \u7A97\u6237');
+    speak('Great job! This is my house. House, roof, door, window.');
+   }
+   prevPlaced=placed;
+   const p=game.player&&game.player.position;
+   if(selectedId()!==307||game.state!=='playing'||!p){bar.style.display='none';return;}
+   const onLand=p.x>=L.x0&&p.x<=L.x1&&p.z>=L.z0&&p.z<=L.z1;
+   const nx=Math.max(L.x0,Math.min(L.x1,p.x)),nz=Math.max(L.z0,Math.min(L.z1,p.z));
+   bar.style.display='flex';
+   if(onLand){txt.textContent='\uD83C\uDFE0 \u70B9\u5730\u9762\u653E\u623F\u5B50\uFF0CR\u65CB\u8F6C';dist.textContent='my land \u6211\u7684\u571F\u5730';arrow.style.transform='rotate(180deg)';}
+   else{
+    txt.textContent='\uD83C\uDFE0 \u53BB\u6211\u7684\u571F\u5730 my land\uFF0C\u70B9\u5730\u9762\u653E\u5C0F\u623F\u5B50\uFF0CR\u65CB\u8F6C';
+    dist.textContent=Math.max(1,Math.round(Math.hypot(nx-p.x,nz-p.z)))+' m';
+    let fx=0,fz=-1;try{const f=game.player.camera.getForwardVector();fx=f.x;fz=f.z;}catch(e){}
+    const dx=nx-p.x,dz=nz-p.z;
+    const ang=Math.atan2(dx*(-fz)+dz*fx,dx*fx+dz*fz)*180/Math.PI;
+    arrow.style.transform='rotate('+ang.toFixed(0)+'deg)';
+   }
+  }catch(e){}
+ }
+ setInterval(update,120);update();window.__houseGuide={bar,L};
+}
