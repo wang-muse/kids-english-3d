@@ -1,0 +1,19 @@
+name: housefix
+on: {push: {paths: ['.github/workflows/housefix.yml']}}
+permissions: {contents: write}
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import pathlib,re
+          p=pathlib.Path('src/house.js');s=p.read_text()
+          s=re.sub(r'closePanel\(\);\s*readWord\(', 'readWord(', s)
+          p.write_text(s)
+          PY
+          node --check src/house.js
+          git config user.name github-actions && git config user.email actions@github.com
+          git rm -q .github/workflows/housefix.yml
+          git add -A && git commit -m 'house reading panel stay open v44' && git push
