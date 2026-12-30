@@ -139,7 +139,7 @@ export function initHouse(game){
  let lastChief=0,lineIdx=0;
  const LINES=[['Welcome!','欢迎！'],['Build your house!','盖你的房子吧！'],['Your land is over there.','你的土地在那边。']];
  function tick(){
-   requestAnimationFrame(tick);
+   requestAnimationFrame(tick); try{if(!world)world=game.world||(village()&&V.world); if(!sceneReady&&game.renderer&&game.renderer.scene){game.renderer.scene.add(labels);if(ghost)game.renderer.scene.add(ghost);sceneReady=true;}}catch(e){}
    if(!game.player||!game.player.position)return;
    const p=game.player.position, sel=selected();
    const placing=sel===HOUSE_ITEM&&game.state==='playing';
