@@ -1,4 +1,4 @@
-import { BLOCKS as B } from './utils/config.js?v=44';
+import { BLOCKS as B } from './utils/config.js?v=45';
 // Stage 1 house system: village chief shop, child's land, small house blueprint/prefab.
 export const LAND={x0:30,x1:43,z0:38,z1:51,y:25};
 export const HOUSE_BP=306, HOUSE_ITEM=307;
@@ -17,16 +17,16 @@ export function initHouse(game){
  const sign=labelSprite('my land','我的土地',1.25); sign.position.set(29.5,28.2,44.5); labels.add(sign);
  const chiefSign=labelSprite('Village Chief','村长',1.1); chiefSign.position.set(20,31.5,44); labels.add(chiefSign);
  // ---- DOM panels ----
- const css=document.createElement('style');css.textContent='#housePanel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:80}#housePanel .card{background:#fff8e6;border:4px solid #8a5a2b;border-radius:20px;padding:20px;width:min(560px,92vw);max-height:88vh;overflow:auto;font-family:system-ui;color:#3b2a16}#housePanel h2{margin:0 0 6px}#housePanel .row{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #e3c98f;border-radius:14px;padding:12px;margin:10px 0}#housePanel button{background:#ffb703;border:0;border-radius:12px;padding:10px 16px;font-size:17px;font-weight:700;cursor:pointer}#housePanel button:disabled{opacity:.45}#houseHud{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:60;display:none;gap:8px}#houseHud button{background:rgba(255,248,220,.96);border:3px solid #8a5a2b;border-radius:14px;padding:9px 14px;font-size:16px;font-weight:700;cursor:pointer}#houseBubble{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:59;display:none;background:#fff8e6;border:3px solid #8a5a2b;border-radius:16px;padding:10px 18px;font:700 20px system-ui;color:#3b2a16;text-align:center}';document.head.appendChild(css);
+ const css=document.createElement('style');css.textContent='#housePanel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:12000}#housePanel .card{background:#fff8e6;border:4px solid #8a5a2b;border-radius:20px;padding:20px;width:min(560px,92vw);max-height:88vh;overflow:auto;font-family:system-ui;color:#3b2a16}#housePanel h2{margin:0 0 6px}#housePanel .row{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #e3c98f;border-radius:14px;padding:12px;margin:10px 0}#housePanel button{background:#ffb703;border:0;border-radius:12px;padding:10px 16px;font-size:17px;font-weight:700;cursor:pointer}#housePanel button:disabled{opacity:.45}#houseHud{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:60;display:none;gap:8px}#houseHud button{background:rgba(255,248,220,.96);border:3px solid #8a5a2b;border-radius:14px;padding:9px 14px;font-size:16px;font-weight:700;cursor:pointer}#houseBubble{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:59;display:none;background:#fff8e6;border:3px solid #8a5a2b;border-radius:16px;padding:10px 18px;font:700 20px system-ui;color:#3b2a16;text-align:center}';document.head.appendChild(css);
  const panel=document.createElement('div');panel.id='housePanel';document.body.appendChild(panel);
  const hud=document.createElement('div');hud.id='houseHud';document.body.appendChild(hud);
  const bubble=document.createElement('div');bubble.id='houseBubble';document.body.appendChild(bubble);
- function closePanel(){panel.style.display='none';panel.innerHTML='';if(game.state==='paused')game.state='playing';}
- function openPanel(html){panel.dataset.t=Date.now();panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';if(game.state==='playing')game.state='paused';document.exitPointerLock&&document.exitPointerLock();}
+ function closePanel(){try{panel.style.display='none';panel.innerHTML='';if(window.__village)window.__village.panelOpen=false;if(game.english)game.english.overlayOpen=false;const h=document.getElementById('hud');if(h)h.style.display='';if(game.state==='paused'||game.state==='playing'){if(game.resume)game.resume();else game.state='playing';}}catch(e){panel.style.display='none';panel.innerHTML='';try{if(game.resume)game.resume();}catch(_){game.state='playing';}}}
+ function openPanel(html){panel.dataset.t=Date.now();panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';if(game.state==='playing'){game.state='paused';try{cancelAnimationFrame(game.frame);}catch(e){}}if(window.__village)window.__village.panelOpen=true;if(game.english)game.english.overlayOpen=true;try{document.exitPointerLock&&document.exitPointerLock();}catch(e){}}
  panel.addEventListener('click',e=>{if(e.target===panel&&Date.now()-(+panel.dataset.t||0)>400)closePanel();});
  const coins=()=>V?V.coins():0;
- function readWord(word,cn,done){let tries=0;openPanel('<h2>🎤 '+word+' '+cn+'</h2><p>读这个单词 Read this word</p><button id="hListen2">🔊 '+word+'</button> <button id="hMic">🎤 '+word+'</button> <button id="hCancel2">关闭 Close</button><p id="hMsg2"></p>');const msg=panel.querySelector('#hMsg2');panel.querySelector('#hListen2').onclick=()=>speak(word);panel.querySelector('#hCancel2').onclick=()=>{closePanel();toast('已取消购买。');};speak(word);panel.querySelector('#hMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const fail=()=>{tries++;if(tries>=3){closePanel();done();}else msg.textContent='🔁 再试一次 Try again ('+tries+'/3)';};if(!SR){fail();return;}const r=new SR();r.lang='en-US';r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();if(said.includes(word)){closePanel();done();}else fail();};r.onerror=fail;try{r.start();}catch(e){fail();}};}
- function buyGate(item,price,en,cn,sentence,sentenceCn,word){
+ function readWord(word,cn,done){try{readWordInner(word,cn,done);}catch(e){closePanel();toast('出了点问题，请再试一次。');}}function readWordInner(word,cn,done){let tries=0;openPanel('<h2>🎤 '+word+' '+cn+'</h2><p>读这个单词 Read this word</p><button id="hListen2">🔊 '+word+'</button> <button id="hMic">🎤 '+word+'</button> <button id="hCancel2">关闭 Close</button><p id="hMsg2"></p>');const msg=panel.querySelector('#hMsg2');panel.querySelector('#hListen2').onclick=()=>speak(word);panel.querySelector('#hCancel2').onclick=()=>{closePanel();toast('已取消购买。');};speak(word);panel.querySelector('#hMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const fail=()=>{tries++;if(tries>=3){closePanel();done();}else msg.textContent='🔁 再试一次 Try again ('+tries+'/3)';};if(!SR){fail();return;}const r=new SR();r.lang='en-US';r.onresult=e=>{const said=(e.results[0][0].transcript||'').toLowerCase();if(said.includes(word)){closePanel();done();}else fail();};r.onerror=fail;try{r.start();}catch(e){fail();}};}
+ function buyGate(item,price,en,cn,sentence,sentenceCn,word){try{buyGateInner(item,price,en,cn,sentence,sentenceCn,word);}catch(e){closePanel();toast('出了点问题，请再试一次。');}}function buyGateInner(item,price,en,cn,sentence,sentenceCn,word){
    if(coins()<price){toast('金币不够！需要 '+price+'，你有 '+coins()+'。Not enough coins!');openChief();return;}
    openPanel('<h2>'+en+' '+cn+'</h2><p style="font-size:20px">'+sentence+'<br>'+sentenceCn+'</p><p>先听句子，再读单词：<b style="font-size:26px">'+word+'</b></p><button id="hListen">🔊 听一听 Listen</button> <button id="hRead">🎤 读单词 Read</button> <button id="hCancel">关闭 Close</button><p id="hMsg"></p>');
    panel.querySelector('#hListen').onclick=()=>speak(sentence);
@@ -39,7 +39,7 @@ export function initHouse(game){
    V.addCoins(-price); addIt(item,1); refresh();
    toast('买到了 '+en+' '+cn+'！- '+price+' 金币'); speak('Great! You got a '+en+'!');
  }
- function openChief(){V=window.__village;
+ function openChief(){try{openChiefInner();}catch(e){closePanel();toast('出了点问题，请再试一次。');}}function openChiefInner(){V=window.__village;
    openPanel('<h2>🏠 Village Chief 村长</h2><p>Welcome! 欢迎！Build your house! 盖你的房子吧！</p><p>🪙 金币 coins: <b>'+coins()+'</b></p>'
    +'<div class="row"><div style="font-size:44px">📜🏠</div><div style="flex:1"><b>small house blueprint 小房子图纸</b><br>材料：橡木木板 oak planks ×20、圆石 cobblestone ×10、沙 sand ×4<br><small>玻璃无法采集，所以用沙代替玻璃。</small></div><button id="hBp">30 🪙 买</button></div>'
    +'<div class="row"><div style="font-size:44px">🏠</div><div style="flex:1"><b>prefab small house 成品小房子</b><br>买了就能直接放到自己的土地上。</div><button id="hPre">120 🪙 买</button></div>'
@@ -151,7 +151,7 @@ export function initHouse(game){
    else bubble.style.display='none';
    // HUD: blueprint / recover / nearest word
    const btns=[];
-   if(inv.countItem&&count(HOUSE_BP)>0&&game.state==='playing')btns.push(['📜 小房子图纸 blueprint',openChecklist]);
+   if(count(HOUSE_BP)>0&&game.state==='playing')btns.push(['📜 小房子图纸 blueprint',openChecklist]);
    if(placed&&Math.hypot(p.x-(placed.x+4.5),p.z-(placed.z+4.5))<12&&game.state==='playing')btns.push(['♻️ 回收小房子 Recover house',recoverHouse]);
    let near=null,nd=1e9;
    labels.children.forEach(s=>{if(s.userData.word){const d=s.position.distanceTo(p);if(d<nd){nd=d;near=s;}}});

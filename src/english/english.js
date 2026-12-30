@@ -2,9 +2,9 @@
  * 英语跟读层：第一次挖到新方块弹单词卡跟读解锁图鉴；
  * 合成时读全称，读对才成功；试3次不过放行不给星。
  */
-import { BLOCKS, ITEMS } from '../utils/config.js?v=44';
-import { TOOL_ICONS } from './toolIcons.js?v=44';
-import { textureGenerator } from '../render/textures.js?v=44';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=45';
+import { TOOL_ICONS } from './toolIcons.js?v=45';
+import { textureGenerator } from '../render/textures.js?v=45';
 
 // 词库数据：以后加词只加这里
 export const WORDS = { 306:{en:'small house blueprint',cn:'小房子图纸',ex:'I want a blueprint.'},307:{en:'small house',cn:'成品小房子',ex:'I want a house.'},house:{en:'house',cn:'房子',ex:'My house is small.'},roof:{en:'roof',cn:'屋顶',ex:'The roof is red.'},door:{en:'door',cn:'门',ex:'Open the door.'},window:{en:'window',cn:'窗户',ex:'Look out the window.'},wall:{en:'wall',cn:'墙',ex:'The wall is white.'},floor:{en:'floor',cn:'地板',ex:'The floor is wood.'},garden:{en:'garden',cn:'花园',ex:'Flowers are in the garden.'},chimney:{en:'chimney',cn:'烟囱',ex:'Smoke comes from the chimney.'},blueprint:{en:'blueprint',cn:'图纸',ex:'I want a blueprint.'},
@@ -103,7 +103,7 @@ function iconForRaw(id) {
   }
   return (_iconCache[id] = c.toDataURL());
 }
-export const PLACEHOLDER_ICON='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="12" fill="#ffe9b8"/><text x="32" y="46" font-size="38" text-anchor="middle" fill="#8a5a2b">?</text></svg>'); export function iconFor(id){try{if(id>=301&&id<=305)return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="12" fill="#bbdefb"/><text x="32" y="46" font-size="36" text-anchor="middle">📐</text></svg>');return iconForRaw(id)||PLACEHOLDER_ICON;}catch(e){console.warn('iconFor fallback',id,e);return PLACEHOLDER_ICON;}} export const itemLabel = (id) => {
+export const PLACEHOLDER_ICON='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="12" fill="#ffe9b8"/><text x="32" y="46" font-size="38" text-anchor="middle" fill="#8a5a2b">?</text></svg>'); export function iconFor(id){try{if(id===306||id===307){const bp=id===306;return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 48 48">'+(bp?'<rect x="5" y="3" width="38" height="42" rx="3" fill="#d9b878" stroke="#8a6a3b" stroke-width="2"/>':'')+'<path d="M10 25 L24 12 L38 25" fill="none" stroke="'+(bp?'#6b4a24':'#b3543f')+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 23 V39 H34 V23" fill="'+(bp?'none':'#f3e2c2')+'" stroke="'+(bp?'#6b4a24':'#8a6a3b')+'" stroke-width="3" stroke-linejoin="round"/><rect x="21" y="30" width="6" height="9" fill="'+(bp?'none':'#8a5a34')+'" stroke="#6b4a24" stroke-width="2"/><rect x="16.5" y="26" width="5" height="5" fill="'+(bp?'none':'#bfe3f2')+'" stroke="#6b4a24" stroke-width="1.6"/></svg>');}if(id>=301&&id<=305)return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="12" fill="#bbdefb"/><text x="32" y="46" font-size="36" text-anchor="middle">📐</text></svg>');return iconForRaw(id)||PLACEHOLDER_ICON;}catch(e){console.warn('iconFor fallback',id,e);return PLACEHOLDER_ICON;}} export const itemLabel = (id) => {
   const w = WORDS[id];
   return w ? w.en + ' ' + w.cn : '';
 };

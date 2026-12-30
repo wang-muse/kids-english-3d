@@ -1,5 +1,5 @@
-import { textureGenerator as textures } from '../render/textures.js?v=44';
-import { BLOCK_DATA, BLOCKS as B, CONFIG } from '../utils/config.js?v=44';
+import { textureGenerator as textures } from '../render/textures.js?v=45';
+import { BLOCK_DATA, BLOCKS as B, CONFIG } from '../utils/config.js?v=45';
 
 const { CHUNK_SIZE: S, CHUNK_HEIGHT: H } = CONFIG;
 const faces = [

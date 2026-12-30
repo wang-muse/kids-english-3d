@@ -1,7 +1,7 @@
-import { Chunk } from '../chunks/chunk.js?v=44';
-import { biome } from '../terrain/biomes.js?v=44';
-import { TerrainNoise } from '../terrain/noise.js?v=44';
-import { BLOCKS as B, CONFIG } from '../utils/config.js?v=44';
+import { Chunk } from '../chunks/chunk.js?v=45';
+import { biome } from '../terrain/biomes.js?v=45';
+import { TerrainNoise } from '../terrain/noise.js?v=45';
+import { BLOCKS as B, CONFIG } from '../utils/config.js?v=45';
 
 const { CHUNK_SIZE: S, CHUNK_HEIGHT: H, WATER_LEVEL: W } = CONFIG;
 export class World {
