@@ -3,7 +3,7 @@
  * 36 slot player inventory with stacking up to 64
  */
 
-import { BLOCKS } from '../utils/config.js?v=34';
+import { BLOCKS } from '../utils/config.js?v=35';
 
 export class Inventory {
   constructor() {
