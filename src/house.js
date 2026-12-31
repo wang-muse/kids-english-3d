@@ -96,15 +96,15 @@ function openChiefInner(){village();let rows='';
   rows+='<div class="row"><div>'+houseIcon(t,true)+'</div><div style="flex:1"><b>'+t.en+' blueprint '+t.cn+'图纸</b><br>集齐材料合成 '+t.size+'x'+t.size+' 房子</div><button data-buy="bp:'+t.key+'">🪙 '+t.bpPrice+'</button></div>';
   rows+='<div class="row"><div>'+houseIcon(t,false)+'</div><div style="flex:1"><b>prefab '+t.en+' 成品'+t.cn+'</b><br>直接放置 '+t.size+'x'+t.size+'</div><button data-buy="pre:'+t.key+'">🪙 '+t.prePrice+'</button></div>';}
  openPanel('<h2>🏠 Village Chief 村长</h2><p>Welcome! 欢迎！Build your house! 盖你的房子吧！</p><p>🪙 金币 coins: <b>'+coins()+'</b></p>'+rows+'<button id="hClose">关闭 Close</button>');
- panel.querySelector('#hClose').onmousedown=.onclick=closePanel;
- panel.querySelectorAll('[data-buy]').forEach(b=>b.onmousedown=.onclick=()=>{const [kind,key]=b.dataset.buy.split(':');buyGate(TIERS.find(t=>t.key===key),kind==='bp');});
+ panel.querySelector('#hClose').onmousedown=closePanel;
+ panel.querySelectorAll('[data-buy]').forEach(b=>b.onmousedown=()=>{const [kind,key]=b.dataset.buy.split(':');buyGate(TIERS.find(t=>t.key===key),kind==='bp');});
 }
 function openChecklist(tier){tier=tier||TIERS[0];village();if(checklistTimer){clearInterval(checklistTimer);checklistTimer=0;}
  const render=()=>{const rows=tier.mats.map((n,i)=>{const m=MATDEF[i],have=count(m[0]),ok=have>=n;return '<div class="row"><div style="font-size:34px">'+(ok?'✅':'⬜')+'</div><div style="flex:1"><b>'+m[1]+' '+m[2]+'</b></div><div style="font-size:22px;font-weight:700;color:'+(ok?'#2e7d32':'#c62828')+'">'+have+' / '+n+'</div></div>';}).join('');
  const ready=tier.mats.every((n,i)=>count(MATDEF[i][0])>=n);
  openPanel('<h2>'+tier.en+' blueprint '+tier.cn+'图纸</h2><p>集齐材料就能合成'+tier.cn+'。</p>'+rows+'<button id="hCraft" '+(ready?'':'disabled')+'>合成 Craft '+tier.en+'</button><button id="hClose2">关闭 Close</button>');
- panel.querySelector('#hClose2').onmousedown=.onclick=closePanel;
- const cb=panel.querySelector('#hCraft');if(cb)cb.onmousedown=.onclick=()=>{if(count(tier.bp)<1)return;if(!tier.mats.every((n,i)=>count(MATDEF[i][0])>=n))return;tier.mats.forEach((n,i)=>removeIt(MATDEF[i][0],n));removeIt(tier.bp,1);addIt(tier.item,1);refresh();applyLand(false);closePanel();toast('合成成功！'+tier.cn+'已放入背包，选中它到土地上放置。');speak('You made it!');learn(tier.word);};};
+ panel.querySelector('#hClose2').onmousedown=closePanel;
+ const cb=panel.querySelector('#hCraft');if(cb)cb.onmousedown=()=>{if(count(tier.bp)<1)return;if(!tier.mats.every((n,i)=>count(MATDEF[i][0])>=n))return;tier.mats.forEach((n,i)=>removeIt(MATDEF[i][0],n));removeIt(tier.bp,1);addIt(tier.item,1);refresh();applyLand(false);closePanel();toast('合成成功！'+tier.cn+'已放入背包，选中它到土地上放置。');speak('You made it!');learn(tier.word);};};
  let lastSig='';const renderIf=()=>{const sig=tier.mats.map((n,i)=>count(MATDEF[i][0])).join(',');if(sig!==lastSig){lastSig=sig;render();}};renderIf();checklistTimer=setInterval(()=>{if(panel.style.display==='none'){clearInterval(checklistTimer);checklistTimer=0;return;}renderIf();},800);
 }
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){const t=tierByBp(Number(s.dataset.id||s.dataset.item));if(t)setTimeout(()=>openChecklist(t),50);}},true);
@@ -207,9 +207,9 @@ function tick(){requestAnimationFrame(tick);try{if(!world)world=game.world||(vil
  let near=null,nd=1e9;labels.children.forEach(s=>{if(s.userData.word){const d=s.position.distanceTo(p);if(d<nd){nd=d;near=s;}}});
  if(near&&nd<7&&game.state==='playing')btns.push(['🔊 '+near.userData.word+' '+simp(WORDS[near.userData.word]||''),()=>{speak(near.userData.word);learn(near.userData.word);toast(near.userData.word+' '+(WORDS[near.userData.word]||''));}]);
  const key=btns.map(b=>b[0]).join('|');
- if(hud.dataset.key!==key){hud.dataset.key=key;hud.innerHTML='';btns.forEach(b=>{const btn=document.createElement('button');btn.textContent=simp(b[0]);btn.onmousedown=.onclick=b[1];hud.appendChild(btn);});hud.style.display=btns.length?'flex':'none';}
+ if(hud.dataset.key!==key){hud.dataset.key=key;hud.innerHTML='';btns.forEach(b=>{const btn=document.createElement('button');btn.textContent=simp(b[0]);btn.onmousedown=b[1];hud.appendChild(btn);});hud.style.display=btns.length?'flex':'none';}
 }
-buildLabels();tick();
+buildLabels();tick(); const __ht=new URLSearchParams(location.search).get('housetest');if(__ht){const __iv=setInterval(()=>{if(game.state!=='playing')return;clearInterval(__iv);setTimeout(()=>{try{village();const p=game.player;const selItem=id=>{const i=slots().findIndex(s=>s&&s.id===id);if(i>=0&&i<9)p.selectedSlot=i;};if(__ht==='shop'||__ht==='prefab'||__ht==='cancel'){if(V&&V.addCoins)V.addCoins(5000);openChief();}else if(__ht==='insufficient'){if(V&&V.addCoins)V.addCoins(-coins());openChief();}else if(__ht==='check'){addIt(308,1);addIt(B.WOOD_PLANKS,60);addIt(B.COBBLESTONE,30);addIt(B.SAND,12);refresh();openChecklist(TIERS[1]);}else if(__ht==='illegal'){addIt(309,1);refresh();selItem(309);p.position.set(20,28,60);p.yaw=0;}else if(__ht==='recover'){placed={};savePlaced();addIt(309,1);applyLand(true);setTimeout(()=>{placeHouse(TIERS[1],LAND.x0+2,LAND.z0+2,0);removeIt(309,1);refresh();p.position.set(LAND.x0+12,28,LAND.z0+26);p.yaw=0;},600);}else{const inside=__ht.endsWith('-in');const t=TIERS.find(x=>x.key===__ht.replace('-in',''));if(t){placed={};savePlaced();addIt(t.item,1);applyLand(true);setTimeout(()=>{placeHouse(t,LAND.x0+2,LAND.z0+2,0);removeIt(t.item,1);refresh();if(inside)p.position.set(LAND.x0+2+t.size/2,27,LAND.z0+2+t.size/2);else p.position.set(LAND.x0+2+t.size/2,30,LAND.z0+2+t.size+14);p.yaw=0;if(p.velocity)p.velocity.set(0,0,0);},700);}}}catch(e){toast('test '+e.message);}},600);},400);}
 
 window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,TIERS,get LAND(){return LAND;},inLand:(x,y,z)=>x>=LAND.x0&&x<=LAND.x1&&z>=LAND.z0&&z<=LAND.z1&&y>=LAND.y-1,isStructure:(x,y,z)=>structureSet().has(x+','+y+','+z),get placed(){return placed;},get landSize(){return landSize;}};
 }
