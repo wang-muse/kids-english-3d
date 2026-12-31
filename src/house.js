@@ -23,7 +23,7 @@ const village=()=>{V=window.__village||V;return V;};
 const slots=()=>{const inv=game.player&&game.player.inventory;if(inv&&Array.isArray(inv.slots))return inv.slots;const v=village();return v&&v.inv&&Array.isArray(v.inv.slots)?v.inv.slots:[];};
 const count=id=>slots().reduce((n,s)=>n+((s&&s.id===id)?(s.count||1):0),0);
 const selected=()=>{try{const s=slots()[game.player.selectedSlot];return s?s.id:null;}catch(e){return null;}};
-function addIt(id,n){const inv=game.player&&game.player.inventory;if(inv&&inv.addItem)inv.addItem(id,n);else if(V&&V.inv&&V.inv.addItem)V.inv.addItem(id,n);}
+function addIt(id,n){village();if(V&&V.give&&id>=306){V.give(id,n);return;}const inv=game.player&&game.player.inventory;if(inv&&inv.addItem)inv.addItem(id,n);else if(V&&V.inv&&V.inv.addItem)V.inv.addItem(id,n);}
 function removeIt(id,n){let left=n;for(const s of slots()){if(left<=0)break;if(s&&s.id===id){const take=Math.min(left,s.count||1);s.count=(s.count||1)-take;left-=take;if(s.count<=0){s.id=null;s.count=0;}}}}
 const refresh=()=>{try{game.ui&&game.ui.refreshInventory&&game.ui.refreshInventory();}catch(e){}try{game.inventoryUI&&game.inventoryUI.refresh&&game.inventoryUI.refresh();}catch(e){}};
 const toast=m=>game.ui&&game.ui.toast(simp(m));
@@ -210,6 +210,7 @@ function tick(){requestAnimationFrame(tick);try{if(!world)world=game.world||(vil
  if(hud.dataset.key!==key){hud.dataset.key=key;hud.innerHTML='';btns.forEach(b=>{const btn=document.createElement('button');btn.textContent=simp(b[0]);btn.onclick=b[1];hud.appendChild(btn);});hud.style.display=btns.length?'flex':'none';}
 }
 buildLabels();tick();
+const __ht=new URLSearchParams(location.search).get('housetest');if(__ht){setTimeout(()=>{try{village();if(V&&V.addCoins)V.addCoins(5000);addIt(B.WOOD_PLANKS,500);addIt(B.COBBLESTONE,300);addIt(B.SAND,200);refresh();const inside=__ht.endsWith('-in');const t=TIERS.find(x=>x.key===__ht.replace('-in',''));if(t){addIt(t.item,1);applyLand(false);setTimeout(()=>{placeHouse(t,LAND.x0+2,LAND.z0+2,0);removeIt(t.item,1);const p=game.player;if(inside){p.position.set(LAND.x0+2+t.size/2,27,LAND.z0+2+t.size-4);}else{p.position.set(LAND.x0+2+t.size/2,30,LAND.z0+2+t.size+12);}p.yaw=0;if(p.pitch!==undefined)p.pitch=inside?0:-0.15;if(p.velocity)p.velocity.set(0,0,0);},900);}else if(__ht==='shop'){openChief();}else if(__ht==='check'){addIt(308,1);openChecklist(TIERS[1]);}}catch(e){toast('test '+e.message);}},4000);}
 window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,TIERS,get LAND(){return LAND;},inLand:(x,y,z)=>x>=LAND.x0&&x<=LAND.x1&&z>=LAND.z0&&z<=LAND.z1&&y>=LAND.y-1,isStructure:(x,y,z)=>structureSet().has(x+','+y+','+z),get placed(){return placed;},get landSize(){return landSize;}};
 }
 let __guideStarted=false;
