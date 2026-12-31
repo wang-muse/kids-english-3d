@@ -39,7 +39,7 @@ function setB(x,y,z,b){if(world&&world.getBlock(x,y,z)!==b)world.setBlock(x,y,z,
 function applyLand(force){
  const want=desiredLand();landSize=want;LAND.x0=30;LAND.z0=38;LAND.x1=30+want-1;LAND.z1=38+want-1;
  sign.position.set(LAND.x0-0.5,28.2,(LAND.z0+LAND.z1)/2+0.5);
- if(!world||(!force&&landApplied===want))return;const prev=landApplied;landApplied=want;
+ if(!world||(!force&&landApplied===want))return;const prev=landApplied;landApplied=want;if(prev===0&&(Object.keys(placed).length||want>14)){buildLandVisuals();return;}
  for(let x=LAND.x0;x<=LAND.x1;x++)for(let z=LAND.z0;z<=LAND.z1;z++){
   if(inPlacedFootprint(x,z))continue;
   const isNew=prev===0||x>=30+prev||z>=38+prev;
@@ -210,7 +210,7 @@ function tick(){requestAnimationFrame(tick);try{if(!world)world=game.world||(vil
  if(hud.dataset.key!==key){hud.dataset.key=key;hud.innerHTML='';btns.forEach(b=>{const btn=document.createElement('button');btn.textContent=simp(b[0]);btn.onmousedown=.onclick=b[1];hud.appendChild(btn);});hud.style.display=btns.length?'flex':'none';}
 }
 buildLabels();tick();
-const __ht=new URLSearchParams(location.search).get('housetest');if(__ht){setTimeout(()=>{try{village();if(V&&V.addCoins)V.addCoins(5000);addIt(B.WOOD_PLANKS,500);addIt(B.COBBLESTONE,300);addIt(B.SAND,200);refresh();const inside=__ht.endsWith('-in');const t=TIERS.find(x=>x.key===__ht.replace('-in',''));if(t){placed={};savePlaced();addIt(t.item,1);applyLand(true);setTimeout(()=>{placeHouse(t,LAND.x0+2,LAND.z0+2,0);removeIt(t.item,1);const p=game.player;if(inside){p.position.set(LAND.x0+2+t.size/2,27,LAND.z0+2+t.size/2);}else{p.position.set(LAND.x0+2+t.size/2,34,LAND.z0+2+t.size+20);}p.yaw=0;if(p.pitch!==undefined)p.pitch=inside?0:-0.15;if(p.velocity)p.velocity.set(0,0,0);},900);}else if(__ht==='shop'){openChief();}else if(__ht==='check'){addIt(308,1);openChecklist(TIERS[1]);}}catch(e){toast('test '+e.message);}},4000);}
+
 window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,TIERS,get LAND(){return LAND;},inLand:(x,y,z)=>x>=LAND.x0&&x<=LAND.x1&&z>=LAND.z0&&z<=LAND.z1&&y>=LAND.y-1,isStructure:(x,y,z)=>structureSet().has(x+','+y+','+z),get placed(){return placed;},get landSize(){return landSize;}};
 }
 let __guideStarted=false;
