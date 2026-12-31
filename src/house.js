@@ -184,7 +184,7 @@ function makeGhost(tier){if(ghost&&ghostTier===tier)return;if(ghost&&ghost.paren
  if(game.renderer&&game.renderer.scene)game.renderer.scene.add(ghost);}
 document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&tierByItem(selected()))rot=(rot+1)%4;});
 let mineTimer=null;
-document.addEventListener('mousedown',e=>{if(game.state!=='playing'||panelOpen)return;const tier=tierByItem(selected());
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('button'))return;if(game.state!=='playing'||panelOpen)return;const tier=tierByItem(selected());
  if(tier){e.preventDefault();e.stopPropagation();const o=aimOrigin(tier);
   if(!validPlace(tier,o[0],o[1])){const outside=o[0]<LAND.x0||o[1]<LAND.z0||o[0]+tier.size-1>LAND.x1||o[1]+tier.size-1>LAND.z1;toast(outside?'违建！只能建在自己的土地上！':'这里被挡住了，换个位置试试。');speak('Build on your land!');return;}
   removeIt(tier.item,1);placeHouse(tier,o[0],o[1],rot);refresh();toast(tier.cn+'建好了！My '+tier.en+'!');speak('My '+tier.en+'!');learn(tier.word);return;}
