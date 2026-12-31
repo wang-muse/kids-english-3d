@@ -109,7 +109,7 @@ function openChecklist(tier){tier=tier||TIERS[0];village();if(checklistTimer){cl
 }
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){const t=tierByBp(Number(s.dataset.id||s.dataset.item));if(t)setTimeout(()=>openChecklist(t),50);}},true);
 const PLANK=B.WOOD_PLANKS,LOG=B.OAK_LOG||B.WOOD_LOG||B.WOOD_PLANKS,COB=B.COBBLESTONE,GLS=B.GLASS,BRK=B.BRICK||B.BRICKS||B.COBBLESTONE,SB=B.STONE_BRICKS||B.COBBLESTONE,SS=B.SANDSTONE||B.SAND,QTZ=B.QUARTZ_BLOCK||B.QUARTZ||B.SANDSTONE||B.SAND,WTR=B.WATER||B.GLASS,FEN=B.FENCE||B.WOOD_PLANKS,LEAF=B.LEAVES||B.GRASS,GRV=B.GRAVEL||B.COBBLESTONE,FLR=B.FLOWER_RED||B.TALL_GRASS||B.GRASS,FLY=B.FLOWER_YELLOW||FLR;
-function cells(tier){
+const cellsCache={};function cells(tier){if(cellsCache[tier.key])return cellsCache[tier.key];const result=buildCells(tier);cellsCache[tier.key]=result;return result;}function buildCells(tier){
  const map=new Map(),N=tier.size;
  const put=(x,y,z,b)=>{if(x>=0&&x<N&&z>=0&&z<N&&y>=0)map.set(x+','+y+','+z,[x,y,z,b]);};
  const del=(x,y,z)=>map.delete(x+','+y+','+z);
@@ -161,7 +161,7 @@ function cells(tier){
 }
 function rotPt(x,z,N,r){if(r===1)return [N-1-z,x];if(r===2)return [N-1-x,N-1-z];if(r===3)return [z,N-1-x];return [x,z];}
 function worldCells(tier,ox,oz,r){return cells(tier).map(([x,y,z,b])=>{const [rx,rz]=rotPt(x,z,tier.size,r);return [ox+rx,LAND.y+y,oz+rz,b];});}
-function structureSet(){const s=new Set();for(const t of TIERS){const p=placed[t.key];if(p)for(const [x,y,z] of worldCells(t,p.x,p.z,p.rot||0))s.add(x+','+y+','+z);}return s;}
+let structCache=null,structKey='';function structureSet(){const k=JSON.stringify(placed);if(structCache&&structKey===k)return structCache;const s=new Set();for(const t of TIERS){const p=placed[t.key];if(p)for(const [x,y,z] of worldCells(t,p.x,p.z,p.rot||0))s.add(x+','+y+','+z);}structCache=s;structKey=k;return s;}
 function validPlace(tier,ox,oz){
  if(ox<LAND.x0||oz<LAND.z0||ox+tier.size-1>LAND.x1||oz+tier.size-1>LAND.z1)return false;
  for(const t of TIERS){const p=placed[t.key];if(p&&ox<p.x+t.size&&ox+tier.size>p.x&&oz<p.z+t.size&&oz+tier.size>p.z)return false;}
