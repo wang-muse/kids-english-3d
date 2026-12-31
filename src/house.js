@@ -105,7 +105,7 @@ function openChecklist(tier){tier=tier||TIERS[0];village();if(checklistTimer){cl
  openPanel('<h2>'+tier.en+' blueprint '+tier.cn+'图纸</h2><p>集齐材料就能合成'+tier.cn+'。</p>'+rows+'<button id="hCraft" '+(ready?'':'disabled')+'>合成 Craft '+tier.en+'</button><button id="hClose2">关闭 Close</button>');
  panel.querySelector('#hClose2').onmousedown=closePanel;
  const cb=panel.querySelector('#hCraft');if(cb)cb.onmousedown=()=>{if(!tier.mats.every((n,i)=>count(MATDEF[i][0])>=n))return;tier.mats.forEach((n,i)=>removeIt(MATDEF[i][0],n));removeIt(tier.bp,1);addIt(tier.item,1);refresh();applyLand(false);closePanel();toast('合成成功！'+tier.cn+'已放入背包，选中它到土地上放置。');speak('You made it!');learn(tier.word);};};
- render();checklistTimer=setInterval(()=>{if(panel.style.display==='none'){clearInterval(checklistTimer);checklistTimer=0;return;}render();},800);
+ let lastSig='';const renderIf=()=>{const sig=tier.mats.map((n,i)=>count(MATDEF[i][0])).join(',');if(sig!==lastSig){lastSig=sig;render();}};renderIf();checklistTimer=setInterval(()=>{if(panel.style.display==='none'){clearInterval(checklistTimer);checklistTimer=0;return;}renderIf();},800);
 }
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){const t=tierByBp(Number(s.dataset.id||s.dataset.item));if(t)setTimeout(()=>openChecklist(t),50);}},true);
 const PLANK=B.WOOD_PLANKS,LOG=B.OAK_LOG||B.WOOD_LOG||B.WOOD_PLANKS,COB=B.COBBLESTONE,GLS=B.GLASS,BRK=B.BRICK||B.BRICKS||B.COBBLESTONE,SB=B.STONE_BRICKS||B.COBBLESTONE,SS=B.SANDSTONE||B.SAND,QTZ=B.QUARTZ_BLOCK||B.QUARTZ||B.SANDSTONE||B.SAND,WTR=B.WATER||B.GLASS,FEN=B.FENCE||B.WOOD_PLANKS,LEAF=B.LEAVES||B.GRASS,GRV=B.GRAVEL||B.COBBLESTONE,FLR=B.FLOWER_RED||B.TALL_GRASS||B.GRASS,FLY=B.FLOWER_YELLOW||FLR;
