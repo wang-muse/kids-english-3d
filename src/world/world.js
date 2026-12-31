@@ -1,7 +1,7 @@
-import { Chunk } from '../chunks/chunk.js?v=50';
-import { biome } from '../terrain/biomes.js?v=50';
-import { TerrainNoise } from '../terrain/noise.js?v=50';
-import { BLOCKS as B, CONFIG } from '../utils/config.js?v=50';
+import { Chunk } from '../chunks/chunk.js?v=51';
+import { biome } from '../terrain/biomes.js?v=51';
+import { TerrainNoise } from '../terrain/noise.js?v=51';
+import { BLOCKS as B,HOUSE_PLOTS, CONFIG } from '../utils/config.js?v=51';
 
 const { CHUNK_SIZE: S, CHUNK_HEIGHT: H, WATER_LEVEL: W } = CONFIG;
 export class World {
@@ -195,7 +195,7 @@ export class World {
 
   farmDecor(chunk, x, z, u, v) {
     const y = 25;
-    const put = (id, dy = 0) => chunk.setBlock(x, y + dy, z, id);
+    const put = (id, dy = 0) => chunk.setBlock(x, y + dy, z, id);const _plot=HOUSE_PLOTS.find(p=>u>=p.x0&&u<=p.x1&&v>=p.z0&&v<=p.z1);if(_plot){const _b=u===_plot.x0||u===_plot.x1||v===_plot.z0||v===_plot.z1;put(_b?B.FENCE:B.GRASS,0);for(let dy=-1;dy>=-6;dy--)put(B.DIRT,dy);for(let dy=1;dy<=15;dy++)put(B.AIR,dy);return;}
     if (v > 24 && v < 56 && Math.abs(u) < 28) {
       const ground = (id) => chunk.setBlock(x, 24, z, id);
       if (v >= 38 && v <= 40) ground(B.GRAVEL);

@@ -1,6 +1,6 @@
-import { BLOCKS as B } from './utils/config.js?v=50';
+import { BLOCKS as B,HOUSE_PLOTS as PLOTS } from './utils/config.js?v=51';
 // House tiers 1-4: chief shop, expanding land, blueprint/prefab, placement.
-export const LAND={x0:30,x1:43,z0:38,z1:51,y:25};
+let panelOpen=false;function anyDialog(){return [...document.querySelectorAll('dialog[open]')].some(d=>{const c=getComputedStyle(d);return c.display!=='none'&&c.visibility!=='hidden'});}export const LAND=PLOTS[0];export {PLOTS};export const plotOf=t=>PLOTS.find(p=>p.key===(t&&t.key||t));export const plotAt=(x,z)=>PLOTS.find(p=>x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1)||null;
 export const HOUSE_BP=306,HOUSE_ITEM=307;
 const MATDEF=[[B.WOOD_PLANKS,'oak planks','橡木木板'],[B.COBBLESTONE,'cobblestone','圆石'],[B.SAND,'sand','沙']];
 const TIERS=[
@@ -18,7 +18,7 @@ function houseIcon(tier,bp){const n=tier.size/10;let s='';const cols=['#e2574c',
  else{s='<path d="M6 34 L32 10 L58 34" fill="'+c+'"/><rect x="13" y="34" width="38" height="24" fill="#fff3d6" stroke="#8a5a2b" stroke-width="3"/><rect x="28" y="44" width="8" height="14" fill="#8a5a2b"/><rect x="17" y="38" width="7" height="7" fill="#7ec8e3"/><rect x="40" y="38" width="7" height="7" fill="#7ec8e3"/>';if(n>=2)s+='<rect x="24" y="24" width="16" height="10" fill="#fff3d6" stroke="#8a5a2b"/><path d="M20 42 L44 42" stroke="#8a5a2b" stroke-width="3"/>';if(n>=3)s+='<rect x="46" y="40" width="12" height="18" fill="#d8d8d8" stroke="#666"/><path d="M46 46 L58 46 M46 52 L58 52" stroke="#666"/>';if(n>=4)s+='<path d="M16 34 L16 58 M24 34 L24 58 M40 34 L40 58 M48 34 L48 58" stroke="#c9a86a" stroke-width="3"/><ellipse cx="32" cy="61" rx="14" ry="3" fill="#57b7e8"/>';}
  return '<svg width="56" height="56" style="width:56px;height:56px;flex:none" viewBox="0 0 64 64">'+s+'</svg>';}
 export function initHouse(game){
-let V=null,world=null,sceneReady=false,panelOpen=false,checklistTimer=0,landSize=14,landApplied=0;
+let V=null,world=null,sceneReady=false,panelOpen=false,checklistTimer=0,landSize=14,landApplied=0,lastLand=0,visualsBuilt=0,recoverUnlocked=0;
 const village=()=>{V=window.__village||V;return V;};
 const slots=()=>{const inv=game.player&&game.player.inventory;if(inv&&Array.isArray(inv.slots))return inv.slots;const v=village();return v&&v.inv&&Array.isArray(v.inv.slots)?v.inv.slots:[];};
 const count=id=>slots().reduce((n,s)=>n+((s&&s.id===id)?(s.count||1):0),0);
@@ -26,50 +26,56 @@ const selected=()=>{try{const s=slots()[game.player.selectedSlot];return s?s.id:
 function addIt(id,n){village();if(V&&V.give&&id>=306){V.give(id,n);return;}const inv=game.player&&game.player.inventory;if(inv&&inv.addItem)inv.addItem(id,n);else if(V&&V.inv&&V.inv.addItem)V.inv.addItem(id,n);}
 function removeIt(id,n){let left=n;for(const s of slots()){if(left<=0)break;if(s&&s.id===id){const take=Math.min(left,s.count||1);s.count=(s.count||1)-take;left-=take;if(s.count<=0){s.id=null;s.count=0;}}}}
 const refresh=()=>{try{game.ui&&game.ui.refreshInventory&&game.ui.refreshInventory();}catch(e){}try{game.inventoryUI&&game.inventoryUI.refresh&&game.inventoryUI.refresh();}catch(e){}};
-const toast=m=>game.ui&&game.ui.toast(simp(m));
+const toast=m=>{let el=document.getElementById('house-toast');if(!el){el=document.createElement('div');el.id='house-toast';el.style.cssText='position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9999;background:rgba(20,30,20,.92);color:#fff;padding:10px 18px;border-radius:12px;font:700 18px sans-serif;pointer-events:none;max-width:90vw;text-align:center';document.body.appendChild(el);}el.textContent=simp(m);el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2800);};
 let placed={};try{placed=JSON.parse(localStorage.getItem('ke3d_houses')||'{}')||{};}catch(e){placed={};}
 if(!placed.small){try{const old=JSON.parse(localStorage.getItem('ke3d_house')||'null');if(old&&typeof old.x==='number')placed.small=old;}catch(e){}}
 const savePlaced=()=>{try{localStorage.setItem('ke3d_houses',JSON.stringify(placed));if(placed.small)localStorage.setItem('ke3d_house',JSON.stringify(placed.small));else localStorage.removeItem('ke3d_house');}catch(e){}};
 let rot=0,ghost=null,ghostTier=null,labels=new THREE.Group(),landGroup=new THREE.Group();
 const sign=labelSprite('my land','我的土地',1.25);labels.add(sign);
 const chiefSign=labelSprite('Village Chief','村长',1.1);chiefSign.position.set(20,31.5,44);labels.add(chiefSign);
-function desiredLand(){let s=14;for(const t of TIERS){if(placed[t.key]||count(t.bp)>0||count(t.item)>0)s=Math.max(s,t.land);}return s;}
-function inPlacedFootprint(x,z,except){for(const t of TIERS){const p=placed[t.key];if(p&&t.key!==except&&x>=p.x&&x<p.x+t.size&&z>=p.z&&z<p.z+t.size)return true;}return false;}
-function setB(x,y,z,b){if(world&&world.getBlock(x,y,z)!==b)world.setBlock(x,y,z,b);}
+function desiredLand(){return 44;}
+function inPlacedFootprint(x,z){for(const t of TIERS){const p=placed[t.key];if(p&&x>=p.x&&x<p.x+t.size&&z>=p.z&&z<p.z+t.size)return true;}return false;}
+function setB(x,y,z,id){if(world&&world.getBlock(x,y,z)!==id)world.setBlock(x,y,z,id,{record:false});}
 function applyLand(force){
- const want=desiredLand();landSize=want;LAND.x0=30;LAND.z0=38;LAND.x1=30+want-1;LAND.z1=38+want-1;
- sign.position.set(LAND.x0-0.5,28.2,(LAND.z0+LAND.z1)/2+0.5);
- if(!world||(!force&&landApplied===want))return;const prev=landApplied;landApplied=want;if(prev===0&&(Object.keys(placed).length||want>14)){buildLandVisuals();return;}
- for(let x=LAND.x0;x<=LAND.x1;x++)for(let z=LAND.z0;z<=LAND.z1;z++){
-  if(inPlacedFootprint(x,z))continue;
-  const isNew=prev===0||x>=30+prev||z>=38+prev;
-  if(!isNew&&!force)continue;
-  setB(x,23,z,B.STONE);setB(x,24,z,B.DIRT);setB(x,25,z,B.GRASS);
-  for(let y=26;y<=46;y++){const cur=world.getBlock(x,y,z);if(cur!==B.AIR)setB(x,y,z,B.AIR);}
+ if(!world)return;
+ if(!force&&landApplied)return;
+ landApplied=true;landSize=44;
+ let anyWork=false;for(const plot of PLOTS){
+  let flat=true;for(let sx=plot.x0;sx<=plot.x1;sx+=2)for(let sz=plot.z0;sz<=plot.z1;sz+=2){const b=(sx===plot.x0||sx===plot.x1||sz===plot.z0||sz===plot.z1)?B.FENCE:B.GRASS;if((world.getBlock(sx,plot.y,sz)!==b||(world.getBlock(sx,plot.y+1,sz)!==B.AIR&&!structureSet().has(sx+","+(plot.y+1)+","+sz)))&&!inPlacedFootprint(sx,sz))flat=false;}
+  if(flat)continue;anyWork=true;
+  for(let x=plot.x0;x<=plot.x1;x++)for(let z=plot.z0;z<=plot.z1;z++){
+   if(inPlacedFootprint(x,z))continue;
+   const border=x===plot.x0||x===plot.x1||z===plot.z0||z===plot.z1;
+   setB(x,plot.y,z,border?B.FENCE:B.GRASS);
+   setB(x,plot.y-1,z,B.DIRT);
+   for(let y=plot.y-2;y>=plot.y-6;y--){const c=world.getBlock(x,y,z);if(c===B.AIR||c===B.WATER)setB(x,y,z,B.DIRT);}
+   for(let y=plot.y+1;y<=plot.y+15;y++){const c=world.getBlock(x,y,z);if(c!==B.AIR&&!structureSet().has(x+','+y+','+z))setB(x,y,z,B.AIR);}
+  }
  }
- buildLandVisuals();
+ if(anyWork||!visualsBuilt){buildLandVisuals();visualsBuilt=1;}
 }
 function buildLandVisuals(){
- while(landGroup.children.length)landGroup.remove(landGroup.children[0]);
- const w=LAND.x1-LAND.x0+1,cx=(LAND.x0+LAND.x1+1)/2,cz=(LAND.z0+LAND.z1+1)/2;
- const lineMat=new THREE.LineBasicMaterial({color:0xffd54f});
- const pts=[new THREE.Vector3(LAND.x0,25.12,LAND.z0),new THREE.Vector3(LAND.x1+1,25.12,LAND.z0),new THREE.Vector3(LAND.x1+1,25.12,LAND.z1+1),new THREE.Vector3(LAND.x0,25.12,LAND.z1+1),new THREE.Vector3(LAND.x0,25.12,LAND.z0)];
- landGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineMat));
- const glow=new THREE.Mesh(new THREE.PlaneGeometry(w,w),new THREE.MeshBasicMaterial({color:0x7cfc00,transparent:true,opacity:0.10,side:THREE.DoubleSide,depthWrite:false}));
- glow.rotation.x=-Math.PI/2;glow.position.set(cx,25.08,cz);landGroup.add(glow);
- const postMat=new THREE.MeshBasicMaterial({color:0xffd54f});
- for(const [px,pz] of [[LAND.x0,LAND.z0],[LAND.x1+1,LAND.z0],[LAND.x0,LAND.z1+1],[LAND.x1+1,LAND.z1+1]]){
-  const post=new THREE.Mesh(new THREE.BoxGeometry(0.35,4.5,0.35),postMat);post.position.set(px,27.7,pz);landGroup.add(post);
-  const orb=new THREE.Mesh(new THREE.SphereGeometry(0.45,16,12),new THREE.MeshBasicMaterial({color:0xfff176}));orb.position.set(px,30.2,pz);landGroup.add(orb);}
- const beacon=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,26,16,1,true),new THREE.MeshBasicMaterial({color:0xffeb3b,transparent:true,opacity:0.28,side:THREE.DoubleSide,depthWrite:false}));
- beacon.position.set(LAND.x0,38,LAND.z0);landGroup.add(beacon);
+ landGroup.clear();
+ const cols=[0x7ee787,0x79c0ff,0xffa657,0xd2a8ff];
+ PLOTS.forEach((plot,i)=>{
+  const pts=[[plot.x0,plot.z0],[plot.x1+1,plot.z0],[plot.x1+1,plot.z1+1],[plot.x0,plot.z1+1],[plot.x0,plot.z0]].map(q=>new THREE.Vector3(q[0],plot.y+1.15,q[1]));
+  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:cols[i],transparent:true,opacity:.95}));
+  landGroup.add(line);
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(plot.size,plot.size),new THREE.MeshBasicMaterial({color:cols[i],transparent:true,opacity:.10,side:THREE.DoubleSide,depthWrite:false}));
+  glow.rotation.x=-Math.PI/2;glow.position.set(plot.x0+plot.size/2,plot.y+1.02,plot.z0+plot.size/2);landGroup.add(glow);
+  for(const q of [[plot.x0,plot.z0],[plot.x1,plot.z0],[plot.x0,plot.z1],[plot.x1,plot.z1]]){
+   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,7,6),new THREE.MeshBasicMaterial({color:cols[i],transparent:true,opacity:.55}));
+   beam.position.set(q[0]+.5,plot.y+4.5,q[1]+.5);landGroup.add(beam);}
+  const sign=labelSprite(plot.en,plot.cn,1.15);
+  sign.position.set(plot.x0+plot.size/2,plot.y+3.4,plot.z0+.5);landGroup.add(sign);
+ });
 }
 const css=document.createElement('style');css.textContent='#housePanel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:12000}#housePanel .card{background:#fff8e6;border:4px solid #8a5a2b;border-radius:20px;padding:20px;max-width:620px;width:92vw;max-height:88vh;overflow-y:auto;text-align:center;font-family:system-ui,sans-serif;color:#333;box-sizing:border-box}#housePanel h2{margin:4px 0 8px;font-size:28px}#housePanel .row{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid #e3c98f;border-radius:14px;padding:10px 14px;margin:10px 0;text-align:left}#housePanel button{background:#4caf50;color:#fff;border:0;border-radius:12px;padding:12px 20px;font-size:19px;font-weight:700;cursor:pointer;margin:6px}#housePanel button:disabled{background:#bbb}#houseHud{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:50;display:none;gap:10px}#houseHud button{background:rgba(255,248,230,.95);border:3px solid #8a5a2b;border-radius:999px;padding:10px 18px;font-size:18px;font-weight:700;cursor:pointer}#houseBubble{position:fixed;left:50%;transform:translateX(-50%);top:84px;z-index:50;display:none;background:#fff;border:3px solid #8a5a2b;border-radius:16px;padding:10px 18px;font-size:20px;font-weight:700;text-align:center}';document.head.appendChild(css);
 const panel=document.createElement('div');panel.id='housePanel';document.body.appendChild(panel);
 const hud=document.createElement('div');hud.id='houseHud';document.body.appendChild(hud);
 const bubble=document.createElement('div');bubble.id='houseBubble';document.body.appendChild(bubble);
 function closePanel(){try{panel.style.display='none';panel.innerHTML='';panelOpen=false;if(checklistTimer){clearInterval(checklistTimer);checklistTimer=0;}if(window.__village)window.__village.panelOpen=false;if(game.english)game.english.overlayOpen=false;const h=document.getElementById('houseGuideBar');if(h)h.dataset.closed='1';if(document.pointerLockElement)document.exitPointerLock();setTimeout(()=>{document.querySelectorAll('dialog[open]').forEach(d=>{try{if(d.textContent.includes('继续游戏')||d.textContent.includes('暫停')||d.textContent.includes('暂停'))d.close();}catch(e){}});},200);}catch(e){}}
-function openPanel(html){document.querySelectorAll('#bp-choose,#bp-craft,#bp-color,#bp-read').forEach(x=>x.remove());document.querySelectorAll('dialog[open]').forEach(d=>{try{if(d.textContent.includes('继续游戏')||d.textContent.includes('暫停')||d.textContent.includes('暂停'))d.close();}catch(e){}});panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';panelOpen=true;panel.dataset.t=Date.now();if(window.__village)window.__village.panelOpen=true;if(game.english)game.english.overlayOpen=true;if(document.pointerLockElement)document.exitPointerLock();}
+function openPanel(html){document.querySelectorAll('#bp-choose,#bp-craft,#bp-color,#bp-read').forEach(x=>x.remove());document.querySelectorAll('dialog[open]').forEach(d=>{try{if(d.textContent.includes('继续游戏')||d.textContent.includes('暫停')||d.textContent.includes('暂停'))d.close();}catch(e){}});panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';panelOpen=true;panel.dataset.t=Date.now();if(window.__village)window.__village.panelOpen=false;if(game.english)game.english.overlayOpen=true;if(document.pointerLockElement)document.exitPointerLock();}
 panel.addEventListener('mousedown',e=>e.stopPropagation());hud.addEventListener('mousedown',e=>e.stopPropagation());panel.addEventListener('mousedown',e=>{if(e.target===panel&&Date.now()-(+panel.dataset.t||0)>400)closePanel();});
 const coins=()=>{const v=village();return v?v.coins():0;};
 document.addEventListener('keydown',e=>{if(panelOpen&&panel.style.display!=='none'&&(e.key==='Escape'||e.key==='Esc')){e.preventDefault();e.stopPropagation();closePanel();}},true);
@@ -78,7 +84,7 @@ function buyGateInner(tier,isBp){if(Date.now()-(window.__lastBuy||0)<1200)return
  const item=isBp?tier.bp:tier.item,price=isBp?tier.bpPrice:tier.prePrice;
  const en=isBp?tier.en+' blueprint':'prefab '+tier.en,cn=isBp?tier.cn+'图纸':'成品'+tier.cn;
  if(coins()<price){toast('金币不够！需要 '+price+'，你有 '+coins()+'。Not enough coins!');openChief();return;}
- panel.style.display='none';panel.innerHTML='';panelOpen=false;if(window.__village)window.__village.panelOpen=true;if(game.english)game.english.overlayOpen=true;
+ panel.style.display='none';panel.innerHTML='';panelOpen=false;if(window.__village)window.__village.panelOpen=false;if(game.english)game.english.overlayOpen=true;
  const word=isBp?'blueprint':tier.word,wordCn=isBp?'图纸':tier.wordCn;
  const cancelBuy=()=>{closePanel();toast('已取消购买。');};
  if(V&&V.floatText)V.floatText(tier.sent,tier.sentCn);else toast(tier.sent+' '+tier.sentCn);
@@ -162,14 +168,11 @@ const cellsCache={};function cells(tier){if(cellsCache[tier.key])return cellsCac
 function rotPt(x,z,N,r){if(r===1)return [N-1-z,x];if(r===2)return [N-1-x,N-1-z];if(r===3)return [z,N-1-x];return [x,z];}
 function worldCells(tier,ox,oz,r){return cells(tier).map(([x,y,z,b])=>{const [rx,rz]=rotPt(x,z,tier.size,r);return [ox+rx,LAND.y+y,oz+rz,b];});}
 let structCache=null,structKey='';function structureSet(){const k=JSON.stringify(placed);if(structCache&&structKey===k)return structCache;const s=new Set();for(const t of TIERS){const p=placed[t.key];if(p)for(const [x,y,z] of worldCells(t,p.x,p.z,p.rot||0))s.add(x+','+y+','+z);}structCache=s;structKey=k;return s;}
-function validPlace(tier,ox,oz){
- if(ox<LAND.x0||oz<LAND.z0||ox+tier.size-1>LAND.x1||oz+tier.size-1>LAND.z1)return false;
- for(const t of TIERS){const p=placed[t.key];if(p&&ox<p.x+t.size&&ox+tier.size>p.x&&oz<p.z+t.size&&oz+tier.size>p.z)return false;}
- if(!world)return true;
- for(const [x,y,z] of worldCells(tier,ox,oz,rot)){const cur=world.getBlock(x,y,z);if(y===LAND.y){if(![B.AIR,B.GRASS,B.DIRT,GRV,FLR,FLY,B.TALL_GRASS].includes(cur))return false;}else if(![B.AIR,FLR,FLY,B.TALL_GRASS].includes(cur))return false;}
- return true;}
+function inOwnPlot(tier,ox,oz){const p=plotOf(tier);return ox>p.x0&&oz>p.z0&&ox+tier.size-1<p.x1&&oz+tier.size-1<p.z1;}
+function validPlace(tier,ox,oz){if(placed[tier.key]||!inOwnPlot(tier,ox,oz))return false;for(const t of TIERS){const p=placed[t.key];if(p&&ox<p.x+t.size&&ox+tier.size>p.x&&oz<p.z+t.size&&oz+tier.size>p.z)return false;}if(!world)return true;return !worldCells(tier,ox,oz,rot).some(c=>{const cur=world.getBlock(c[0],c[1],c[2]);if(cur===c[3]||structureSet().has(c[0]+','+c[1]+','+c[2]))return false;return c[1]===LAND.y?![B.AIR,B.GRASS,B.DIRT,GRV,FLR,FLY,B.TALL_GRASS].includes(cur):![B.AIR,FLR,FLY,B.TALL_GRASS,B.BUSH,B.MUSHROOM,B.FLOWER_RED,B.FLOWER_YELLOW,B.FLOWER_PINK].includes(cur);});}
+function migratePlaced(){let changed=false;for(const t of TIERS){const p=placed[t.key];if(!p||inOwnPlot(t,p.x,p.z))continue;const plot=plotOf(t);for(const c of worldCells(t,p.x,p.z,p.rot||0))setB(c[0],c[1],c[2],c[1]===LAND.y?B.GRASS:B.AIR);p.x=plot.x0+2;p.z=plot.z0+2;changed=true;}if(changed)savePlaced();}
 function placeHouse(tier,ox,oz,r,silent){if(typeof tier==='number')tier=TIERS[0];r=r||0;for(const [x,y,z,b] of worldCells(tier,ox,oz,r))setB(x,y,z,b);placed[tier.key]={x:ox,z:oz,rot:r};savePlaced();buildLabels();}
-function recoverHouse(tier){tier=tier||TIERS.find(t=>placed[t.key]);if(!tier||!placed[tier.key])return;const p=placed[tier.key];for(const [x,y,z] of worldCells(tier,p.x,p.z,p.rot||0))setB(x,y,z,y===LAND.y?B.GRASS:B.AIR);delete placed[tier.key];savePlaced();addIt(tier.item,1);refresh();buildLabels();toast(tier.cn+'已回收到背包。');speak('House back in your backpack!');}
+function recoverHouse(tier){tier=tier||TIERS.find(t=>placed[t.key]);if(!tier||!placed[tier.key])return;const p=placed[tier.key];for(const [x,y,z] of worldCells(tier,p.x,p.z,p.rot||0))setB(x,y,z,y===LAND.y?B.GRASS:B.AIR);delete placed[tier.key];savePlaced();addIt(tier.item,1);refresh();buildLabels();applyLand(true);toast(tier.cn+'已回收到背包。');speak('House back in your backpack!');}
 function buildLabels(){while(labels.children.length>2)labels.remove(labels.children[2]);
  for(const t of TIERS){const p=placed[t.key];if(!p)continue;const cx=p.x+t.size/2,cz=p.z+t.size/2;
   const words=[[t.en,t.cn,t.word,0,t.h+2,0],['roof','屋顶','roof',0,t.h,0],['door','门','door',0,4,t.size/2],['window','窗户','window',-t.size/4,4,t.size/2],['garden','花园','garden',t.size/4,2,t.size/2]];
@@ -177,55 +180,73 @@ function buildLabels(){while(labels.children.length>2)labels.remove(labels.child
   if(t.key==='large'||t.key==='mansion')words.push(['garage','车库','garage',t.size/3,4,t.size/3]);
   if(t.key==='mansion')words.push(['pool','游泳池','pool',t.size/3,3,0],['fountain','喷泉','fountain',0,4,t.size/2-4]);
   for(const [en,cn,w,dx,dy,dz] of words){const s=labelSprite(en,cn,0.6,w);s.position.set(cx+dx,LAND.y+dy,cz+dz);labels.add(s);}}}
-function aimOrigin(tier){const p=game.player.position;const yaw=(game.player.yaw!==undefined?game.player.yaw:(game.camera&&game.camera.rotation?game.camera.rotation.y:0));const fx=-Math.sin(yaw),fz=-Math.cos(yaw);const d=tier.size/2+3;return [Math.round(p.x+fx*d-tier.size/2),Math.round(p.z+fz*d-tier.size/2)];}
+function aimOrigin(tier){const p=game.player.position,d=tier.size/2+3,plot=plotOf(tier);let ox=Math.round(p.x+Math.sin(game.player.yaw)*d-tier.size/2),oz=Math.round(p.z-Math.cos(game.player.yaw)*d-tier.size/2);if(p.x>plot.x0&&p.x<plot.x1&&p.z>plot.z0&&p.z<plot.z1){ox=Math.max(plot.x0+1,Math.min(plot.x1-tier.size,ox));oz=Math.max(plot.z0+1,Math.min(plot.z1-tier.size,oz));}return[ox,oz];}
 function makeGhost(tier){if(ghost&&ghostTier===tier)return;if(ghost&&ghost.parent)ghost.parent.remove(ghost);ghostTier=tier;ghost=new THREE.Group();
  const box=new THREE.Mesh(new THREE.BoxGeometry(tier.size,tier.h,tier.size),new THREE.MeshBasicMaterial({color:0x7cfc00,transparent:true,opacity:0.22,depthWrite:false}));box.position.y=tier.h/2;ghost.add(box);
  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry),new THREE.LineBasicMaterial({color:0xffffff}));edges.position.y=tier.h/2;ghost.add(edges);ghost.userData.box=box;ghost.visible=false;
  if(game.renderer&&game.renderer.scene)game.renderer.scene.add(ghost);}
 document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&tierByItem(selected()))rot=(rot+1)%4;});
 let mineTimer=null;
-document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('button'))return;if(game.state!=='playing'||panelOpen)return;const tier=tierByItem(selected());
+let pressAt=0,pressDown=false;
+function wrongPlotToast(tier,o){
+ const mine=plotOf(tier),other=plotAt(o[0]+tier.size/2,o[1]+tier.size/2)||PLOTS.find(p=>o[0]<=p.x1&&o[0]+tier.size-1>=p.x0&&o[1]<=p.z1&&o[1]+tier.size-1>=p.z0);
+ if(other&&other.key!==tier.key)toast('这是'+other.cn+'，去'+mine.cn+'放'+tier.cn+'！');
+ else if(other)toast(tier.cn+'要完整放在'+mine.cn+'里面，换个位置试试！');
+ else toast('这里不是'+mine.cn+'，去'+mine.cn+'放'+tier.cn+'！');}
+function onPress(e){
+ if(e.button!==0||game.state!=='playing'||panelOpen)return;
+ if(e.target&&e.target.closest&&e.target.closest('button'))return;
+ const now=performance.now();if(now-pressAt<250)return;pressAt=now;pressDown=true;
+ const tier=tierByItem(selected());
  if(tier){e.preventDefault();e.stopPropagation();const o=aimOrigin(tier);
-  if(!validPlace(tier,o[0],o[1])){const outside=o[0]<LAND.x0||o[1]<LAND.z0||o[0]+tier.size-1>LAND.x1||o[1]+tier.size-1>LAND.z1;toast(outside?'违建！只能建在自己的土地上！':'这里被挡住了，换个位置试试。');speak('Build on your land!');return;}
-  removeIt(tier.item,1);placeHouse(tier,o[0],o[1],rot);refresh();toast(tier.cn+'建好了！My '+tier.en+'!');speak('My '+tier.en+'!');learn(tier.word);return;}
- const t=game.targetBlock;if(t){const key=Math.floor(t.x)+','+Math.floor(t.y)+','+Math.floor(t.z);
-  for(const tier2 of TIERS){const p=placed[tier2.key];if(p&&worldCells(tier2,p.x,p.z,p.rot||0).some(c=>c[0]+','+c[1]+','+c[2]===key)){e.preventDefault();e.stopPropagation();toast('按住挖掘回收'+tier2.cn+'…');mineTimer=setTimeout(()=>recoverHouse(tier2),700);break;}}}
-},true);
-document.addEventListener('mouseup',()=>{if(mineTimer){clearTimeout(mineTimer);mineTimer=null;}});
+  if(validPlace(tier,o[0],o[1])){placeHouse(tier,o[0],o[1],rot);removeIt(tier.item);refresh();toast(tier.cn+'放好了！');speak(tier.en);learn(tier.word);}
+  else if(placed[tier.key])toast('已经放了'+tier.cn+'，先回收再放！');
+  else if(inOwnPlot(tier,o[0],o[1]))toast('这里被挡住了，换个位置试试！');
+  else wrongPlotToast(tier,o);
+  return;}
+ const tb=game.targetBlock;if(!tb)return;const key=tb.x+','+tb.y+','+tb.z;
+ for(const t of TIERS){const p=placed[t.key];if(p&&worldCells(t,p.x,p.z,p.rot||0).some(c=>c[0]+','+c[1]+','+c[2]===key)){
+  e.preventDefault();e.stopPropagation();toast('长按回收'+t.cn+'…');
+  clearTimeout(mineTimer);mineTimer=setTimeout(()=>{if(pressDown)recoverHouse(t);},650);return;}}
+}
+// Capture pointerdown too: controls starts mining on pointerdown, so a
+// mousedown-only intercept let it mine the aimed block first; the target
+// then changed and the hold-to-recover timer cancelled itself.
+document.addEventListener('pointerdown',onPress,true);
+document.addEventListener('mousedown',onPress,true);
+for(const ev of ['pointerup','mouseup','pointercancel'])document.addEventListener(ev,()=>{pressDown=false;clearTimeout(mineTimer);},true);
+document.addEventListener('keydown',e=>{if(game.state!=='playing'||panelOpen||e.repeat||e.code!=='KeyH')return;const p=game.player.position;let best=null,bd=1e9;for(const t of TIERS){const pl=placed[t.key];if(!pl)continue;const d=Math.hypot(p.x-(pl.x+t.size/2),p.z-(pl.z+t.size/2));if(d<bd){bd=d;best=t;}}if(best&&bd<best.size/2+9)recoverHouse(best);});
 function learn(w){const eng=game.english;if(eng&&eng.learned){eng.learned.add(w);eng.save&&eng.save();}}
 let lastChief=0,lineIdx=0;
 const LINES=[['Welcome!','欢迎！'],['Build your house!','盖你的房子吧！'],['Your land is over there.','你的土地在那边。']];
-function tick(){requestAnimationFrame(tick);try{if(!world)world=game.world||(village()&&V.world);if(!sceneReady&&game.renderer&&game.renderer.scene){game.renderer.scene.add(labels);game.renderer.scene.add(landGroup);sceneReady=true;applyLand(true);for(const t of TIERS){const p=placed[t.key];if(p)placeHouse(t,p.x,p.z,p.rot||0,true);}buildLabels();}}catch(e){}
+function tick(){requestAnimationFrame(tick);try{const vw=(village()&&V.world)||game.world;if(vw&&world!==vw){world=vw;landApplied=false;sceneReady=false;}if(!world)world=game.world||(village()&&V.world);if(!sceneReady&&game.renderer&&game.renderer.scene){game.renderer.scene.add(labels);game.renderer.scene.add(landGroup);sceneReady=true;migratePlaced();applyLand(true);for(const t of TIERS){const p=placed[t.key];if(p)placeHouse(t,p.x,p.z,p.rot||0,true);}buildLabels();}}catch(e){}
  if(!game.player||!game.player.position)return;applyLand(false);
- const p=game.player.position,selTier=tierByItem(selected());
+ const p=game.player.position;if(performance.now()-lastLand>1500&&PLOTS.some(pl=>Math.hypot(p.x-(pl.x0+pl.size/2),p.z-(pl.z0+pl.size/2))<100)){lastLand=performance.now();try{applyLand(true);}catch(e){}}const selTier=tierByItem(selected());
  if(selTier&&game.state==='playing'){makeGhost(selTier);const o=aimOrigin(selTier);ghost.visible=true;ghost.position.set(o[0]+selTier.size/2,LAND.y+0.5,o[1]+selTier.size/2);ghost.userData.box.material.color.set(validPlace(selTier,o[0],o[1])?0x7cfc00:0xff4444);}else if(ghost)ghost.visible=false;
  const dc=Math.hypot(p.x-20,p.z-43.6);
  if(dc<6&&game.state==='playing'){bubble.style.display='block';const L=LINES[lineIdx%LINES.length];bubble.innerHTML=simp(L[0]+'<br>'+L[1]);if(Date.now()-lastChief>6000){lastChief=Date.now();speak(L[0]);lineIdx++;}}else bubble.style.display='none';
- const btns=[];if(panelOpen||document.querySelector('dialog[open]')){hud.style.display='none';return;}
+ const btns=[];if(panelOpen||anyDialog()){hud.style.display='none';return;}
  if(game.state==='playing')for(const t of TIERS)if(count(t.bp)>0)btns.push(['📜 '+t.cn+'图纸 blueprint',()=>openChecklist(t)]);
- if(game.state==='playing')for(const t of TIERS){const pl=placed[t.key];if(pl&&Math.hypot(p.x-(pl.x+t.size/2),p.z-(pl.z+t.size/2))<t.size/2+8)btns.push(['♻️ 回收'+t.cn+' Recover',()=>recoverHouse(t)]);}
+ if(game.state==='playing')for(const t of TIERS){const pl=placed[t.key];if(pl&&Math.hypot(p.x-(pl.x+t.size/2),p.z-(pl.z+t.size/2))<t.size/2+8)btns.push(['♻️ 回收'+t.cn+' Recover (H)',()=>recoverHouse(t)]);}
  let near=null,nd=1e9;labels.children.forEach(s=>{if(s.userData.word){const d=s.position.distanceTo(p);if(d<nd){nd=d;near=s;}}});
  if(near&&nd<7&&game.state==='playing')btns.push(['🔊 '+near.userData.word+' '+simp(WORDS[near.userData.word]||''),()=>{speak(near.userData.word);learn(near.userData.word);toast(near.userData.word+' '+(WORDS[near.userData.word]||''));}]);
- const key=btns.map(b=>b[0]).join('|');
- if(hud.dataset.key!==key){hud.dataset.key=key;hud.innerHTML='';btns.forEach(b=>{const btn=document.createElement('button');btn.textContent=simp(b[0]);btn.onmousedown=b[1];hud.appendChild(btn);});hud.style.display=btns.length?'flex':'none';}
+ const key=btns.map(b=>b[0]).join('|');if(btns.some(b=>b[0].includes('Recover'))){if(document.pointerLockElement&&!recoverUnlocked){recoverUnlocked=1;document.exitPointerLock();}}else recoverUnlocked=0;
+ if(hud.dataset.key!==key){hud.dataset.key=key;hud.innerHTML='';btns.forEach(b=>{const btn=document.createElement('button');btn.textContent=simp(b[0]);if(b[1]){let last=0;const fn=e=>{e.preventDefault();e.stopPropagation();const n=performance.now();if(n-last<400)return;last=n;b[1]();};btn.addEventListener('pointerdown',fn);btn.onmousedown=fn;btn.onclick=fn;}hud.appendChild(btn);});hud.style.display=btns.length?'flex':'none';}
+buildLabels();}tick();
+window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,TIERS,PLOTS,plotOf,plotAt,applyLand,get LAND(){return LAND;},inLand:(x,y,z)=>!!plotAt(x,z)&&y>=24,isStructure:(x,y,z)=>structureSet().has(x+','+y+','+z),get placed(){return placed;},get landSize(){return landSize;}};
 }
-buildLabels();tick();
-
-window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,TIERS,get LAND(){return LAND;},inLand:(x,y,z)=>x>=LAND.x0&&x<=LAND.x1&&z>=LAND.z0&&z<=LAND.z1&&y>=LAND.y-1,isStructure:(x,y,z)=>structureSet().has(x+','+y+','+z),get placed(){return placed;},get landSize(){return landSize;}};
-}
-let __guideStarted=false;
 export function initHouseGuide(game){if(__guideStarted)return;__guideStarted=true;
  const bar=document.createElement('div');bar.id='houseGuideBar';bar.style.cssText='position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:12px;background:rgba(20,60,25,.93);color:#fff;font:700 22px system-ui,sans-serif;padding:12px 22px;border-radius:999px;border:3px solid #ffd54f;box-shadow:0 4px 18px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;max-width:96vw';
  bar.innerHTML='<span id="hgArrow" style="display:inline-block;font-size:34px;line-height:1;color:#ffd54f;transition:transform .15s">⬆</span><span id="hgText"></span><span id="hgDist" style="background:#ffd54f;color:#333;border-radius:999px;padding:2px 12px;font-size:20px"></span>';document.body.appendChild(bar);
  const arrow=bar.querySelector('#hgArrow'),txt=bar.querySelector('#hgText'),dist=bar.querySelector('#hgDist');
  function update(){requestAnimationFrame(update);try{const H=window.__house;if(!H||!game.player||!game.player.position){bar.style.display='none';return;}
   const slots=(game.player.inventory&&game.player.inventory.slots)||[];const sel=slots[game.player.selectedSlot];const tier=sel?TIERS.find(t=>t.item===sel.id):null;
-  if(!tier||game.state!=='playing'){bar.style.display='none';return;}
-  const L=H.LAND,cx=(L.x0+L.x1+1)/2,cz=(L.z0+L.z1+1)/2,p=game.player.position;
+  if(!tier||game.state!=='playing'||panelOpen||anyDialog()){bar.style.display='none';return;}
+  const L=H.plotOf(tier),cx=(L.x0+L.x1+1)/2,cz=(L.z0+L.z1+1)/2,p=game.player.position;
   const inside=p.x>=L.x0&&p.x<=L.x1+1&&p.z>=L.z0&&p.z<=L.z1+1;
   const d=Math.max(0,Math.round(Math.hypot(p.x-cx,p.z-cz)- (L.x1-L.x0+1)/2));
   const yaw=game.player.yaw!==undefined?game.player.yaw:0;const ang=Math.atan2(cx-p.x,cz-p.z);
-  arrow.style.transform='rotate('+Math.round((ang-Math.atan2(-Math.sin(yaw),-Math.cos(yaw)))*180/Math.PI)+'deg)';
-  txt.textContent=simp(inside?'在土地上！点击放置'+tier.cn+'，按 R 旋转':'去你的土地放置'+tier.cn);
+  arrow.style.transform='rotate('+Math.round(-(ang-Math.atan2(-Math.sin(yaw),-Math.cos(yaw)))*180/Math.PI)+'deg)';
+  txt.textContent=simp(inside?'在'+L.cn+'上！点击放置'+tier.cn+'，按 R 旋转':'去'+L.cn+'放置'+tier.cn);
   dist.textContent=inside?'🏠':d+' 米';bar.style.display='flex';}catch(e){bar.style.display='none';}}
  update();}

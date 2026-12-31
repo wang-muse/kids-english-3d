@@ -38,6 +38,16 @@ export const CONFIG = {
   DAY_DURATION_SECONDS: 720,
 };
 
+
+// One allocated plot per house tier, in a row east of the village (z0 aligned).
+// size = house size + 4 margin. x1/z1 inclusive. y = plot floor level.
+export const HOUSE_PLOTS=[
+ {key:'small',cn:'小房子土地',en:'small house land',x0:30,z0:38,size:14},
+ {key:'medium',cn:'中等房子土地',en:'medium house land',x0:47,z0:38,size:24},
+ {key:'large',cn:'大房子土地',en:'large house land',x0:74,z0:38,size:34},
+ {key:'mansion',cn:'豪宅土地',en:'mansion land',x0:111,z0:38,size:44},
+].map(p=>({...p,x1:p.x0+p.size-1,z1:p.z0+p.size-1,y:25}));
+
 export const BLOCKS = {
   AIR: 0,
   GRASS: 1,
