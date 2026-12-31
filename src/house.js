@@ -1,239 +1,230 @@
-import { BLOCKS as B } from './utils/config.js?v=49';
-// Stage 1 house system: village chief shop, child's land, small house blueprint/prefab.
+import { BLOCKS as B } from './utils/config.js?v=50';
+// House tiers 1-4: chief shop, expanding land, blueprint/prefab, placement.
 export const LAND={x0:30,x1:43,z0:38,z1:51,y:25};
-export const HOUSE_BP=306, HOUSE_ITEM=307;
-const MATS=[{id:B.WOOD_PLANKS,n:20,en:'oak planks',cn:'橡木木板'},{id:B.COBBLESTONE,n:10,en:'cobblestone',cn:'圆石'},{id:B.SAND,n:4,en:'sand',cn:'沙'}];
-const WORDS={house:'房子',roof:'屋顶',door:'门',window:'窗户',wall:'墙',floor:'地板',garden:'花园',chimney:'烟囱'};
+export const HOUSE_BP=306,HOUSE_ITEM=307;
+const MATDEF=[[B.WOOD_PLANKS,'oak planks','橡木木板'],[B.COBBLESTONE,'cobblestone','圆石'],[B.SAND,'sand','沙']];
+const TIERS=[
+{key:'small',bp:306,item:307,size:10,land:14,bpPrice:30,prePrice:120,mats:[20,10,4],en:'small house',cn:'小房子',word:'house',wordCn:'房子',sent:'I want a house.',sentCn:'我想要一栋房子。',h:8},
+{key:'medium',bp:308,item:309,size:20,land:24,bpPrice:80,prePrice:300,mats:[60,30,12],en:'medium house',cn:'中等房子',word:'medium',wordCn:'中等的',sent:'I want a medium house.',sentCn:'我想要一栋中等房子。',h:13},
+{key:'large',bp:310,item:311,size:30,land:34,bpPrice:180,prePrice:700,mats:[140,70,30],en:'large house',cn:'大房子',word:'large',wordCn:'大的',sent:'I want a large house.',sentCn:'我想要一栋大房子。',h:18},
+{key:'mansion',bp:312,item:313,size:40,land:44,bpPrice:400,prePrice:1500,mats:[300,150,60],en:'mansion',cn:'豪宅',word:'mansion',wordCn:'豪宅',sent:'I want a mansion.',sentCn:'我想要一栋豪宅。',h:19}];
+const tierByItem=id=>TIERS.find(t=>t.item===id),tierByBp=id=>TIERS.find(t=>t.bp===id);
+const WORDS={house:'房子',medium:'中等的',large:'大的',mansion:'豪宅',blueprint:'图纸',roof:'屋顶',door:'门',window:'窗户',wall:'墙',floor:'地板',garden:'花园',chimney:'烟囱',balcony:'阳台',garage:'车库',pool:'游泳池',fountain:'喷泉',stairs:'楼梯'};
 const simp=s=>window.__simp?window.__simp(s):s;
 function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.85;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-function labelSprite(en,cn,scale=1){const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.fillStyle='rgba(255,248,220,0.94)';g.beginPath();g.roundRect(6,6,500,148,28);g.fill();g.strokeStyle='#8a5a2b';g.lineWidth=8;g.stroke();g.textAlign='center';g.fillStyle='#3b2a16';g.font='bold 58px system-ui';g.fillText(en,256,72);g.font='bold 46px system-ui';g.fillText(simp(cn),256,132);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sp.scale.set(3.2*scale,1*scale,1);sp.renderOrder=99;return sp;}
-
+function labelSprite(en,cn,scale=1,word){const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.fillStyle='rgba(255,248,220,0.94)';g.beginPath();g.roundRect(6,6,500,148,26);g.fill();g.strokeStyle='#8a5a2b';g.lineWidth=8;g.stroke();g.textAlign='center';g.fillStyle='#333';g.font='bold 54px system-ui,sans-serif';g.fillText(en,256,72);g.font='bold 46px system-ui,sans-serif';g.fillText(cn,256,130);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sp.scale.set(4.4*scale,1.38*scale,1);if(word)sp.userData.word=word;return sp;}
+function houseIcon(tier,bp){const n=tier.size/10;let s='';const cols=['#e2574c','#3e9b4f','#4a7fc9','#b8860b'];const c=cols[TIERS.indexOf(tier)];
+ if(bp){s='<rect x="8" y="6" width="48" height="52" rx="4" fill="#d9b380" stroke="#8a5a2b" stroke-width="3"/><path d="M16 38 L32 20 L48 38" fill="none" stroke="#5b3a1a" stroke-width="3"/><rect x="21" y="38" width="22" height="14" fill="none" stroke="#5b3a1a" stroke-width="3"/><rect x="29" y="43" width="6" height="9" fill="#5b3a1a"/>';if(n>=2)s+='<rect x="24" y="30" width="5" height="5" fill="#7ec8e3"/><rect x="36" y="30" width="5" height="5" fill="#7ec8e3"/>';if(n>=3)s+='<path d="M14 52 L50 52" stroke="#5b3a1a" stroke-width="2"/><circle cx="32" cy="15" r="3" fill="'+c+'"/>';if(n>=4)s+='<path d="M18 38 L18 52 M46 38 L46 52" stroke="#5b3a1a" stroke-width="2"/>';}
+ else{s='<path d="M6 34 L32 10 L58 34" fill="'+c+'"/><rect x="13" y="34" width="38" height="24" fill="#fff3d6" stroke="#8a5a2b" stroke-width="3"/><rect x="28" y="44" width="8" height="14" fill="#8a5a2b"/><rect x="17" y="38" width="7" height="7" fill="#7ec8e3"/><rect x="40" y="38" width="7" height="7" fill="#7ec8e3"/>';if(n>=2)s+='<rect x="24" y="24" width="16" height="10" fill="#fff3d6" stroke="#8a5a2b"/><path d="M20 42 L44 42" stroke="#8a5a2b" stroke-width="3"/>';if(n>=3)s+='<rect x="46" y="40" width="12" height="18" fill="#d8d8d8" stroke="#666"/><path d="M46 46 L58 46 M46 52 L58 52" stroke="#666"/>';if(n>=4)s+='<path d="M16 34 L16 58 M24 34 L24 58 M40 34 L40 58 M48 34 L48 58" stroke="#c9a86a" stroke-width="3"/><ellipse cx="32" cy="61" rx="14" ry="3" fill="#57b7e8"/>';}
+ return '<svg width="64" height="64" viewBox="0 0 64 64">'+s+'</svg>';}
 export function initHouse(game){
- let V=null,world=null,sceneReady=false,panelOpen=false,checklistTimer=0; const village=()=>{V=window.__village||V;return V;}; const slots=()=>{const inv=game.player&&game.player.inventory;if(inv&&Array.isArray(inv.slots))return inv.slots;const v=village();return v&&v.inv&&Array.isArray(v.inv.slots)?v.inv.slots:[];}; const count=id=>slots().reduce((a,s)=>a+(s&&Number(s.id)===Number(id)?Number(s.count)||0:0),0); const removeIt=(id,n)=>{let left=n;for(const s of slots()){if(left<=0)break;if(s&&Number(s.id)===Number(id)&&(Number(s.count)||0)>0){const take=Math.min(left,Number(s.count)||0);s.count-=take;left-=take;if(s.count<=0){s.id=null;s.count=0;}}}refresh();return left===0;}; const addIt=(id,n)=>{game.player.inventory.addItem(id,n);}; const selected=()=>{const s=game.player.inventory.getSlot(game.player.selectedSlot);return s?s.id:null;}; const refresh=()=>game.ui&&game.ui.updateHotbar&&game.ui.updateHotbar();
- const toast=m=>game.ui&&game.ui.toast(simp(m));
- let placed=null; try{placed=JSON.parse(localStorage.getItem('ke3d_house')||'null');}catch(e){}
- let rot=0, ghost=null, labels=new THREE.Group(); 
- // land sign + corner posts are generated in world.js; floating sign here
- const sign=labelSprite('my land','我的土地',1.25); sign.position.set(29.5,28.2,44.5); labels.add(sign);
- const chiefSign=labelSprite('Village Chief','村长',1.1); chiefSign.position.set(20,31.5,44); labels.add(chiefSign);
- // ---- DOM panels ----
- const css=document.createElement('style');css.textContent='#housePanel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:12000}#housePanel .card{background:#fff8e6;border:4px solid #8a5a2b;border-radius:20px;padding:20px;width:min(560px,92vw);max-height:88vh;overflow:auto;font-family:system-ui;color:#3b2a16}#housePanel h2{margin:0 0 6px}#housePanel .row{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #e3c98f;border-radius:14px;padding:12px;margin:10px 0}#housePanel button{background:#ffb703;border:0;border-radius:12px;padding:10px 16px;font-size:17px;font-weight:700;cursor:pointer}#housePanel button:disabled{opacity:.45}#houseHud{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:40;display:none;gap:8px}#houseHud button{background:rgba(255,248,220,.96);border:3px solid #8a5a2b;border-radius:14px;padding:9px 14px;font-size:16px;font-weight:700;cursor:pointer}#houseBubble{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:59;display:none;background:#fff8e6;border:3px solid #8a5a2b;border-radius:16px;padding:10px 18px;font:700 20px system-ui;color:#3b2a16;text-align:center}';document.head.appendChild(css);
- const panel=document.createElement('div');panel.id='housePanel';document.body.appendChild(panel);
- const hud=document.createElement('div');hud.id='houseHud';document.body.appendChild(hud);
- const bubble=document.createElement('div');bubble.id='houseBubble';document.body.appendChild(bubble);
- function closePanel(){try{panel.style.display='none';panel.innerHTML='';if(window.__village)window.__village.panelOpen=false;if(game.english)game.english.overlayOpen=false;const h=document.getElementById('hud');if(h)h.style.display='';panelOpen=false;if(checklistTimer){clearInterval(checklistTimer);checklistTimer=0;}if(game.resume)game.resume();else game.state='playing';}catch(e){panelOpen=false;if(checklistTimer){clearInterval(checklistTimer);checklistTimer=0;}panel.style.display='none';panel.innerHTML='';try{if(game.resume)game.resume();}catch(_){game.state='playing';}}}
- function openPanel(html){document.querySelectorAll('#bp-choose,#bp-craft,#bp-color,#bp-read').forEach(x=>x.remove());document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch(e){}});panel.dataset.t=Date.now();panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';panelOpen=true;village();if(game.state!=='paused'){game.state='paused';try{cancelAnimationFrame(game.frame);}catch(e){}}if(window.__village)window.__village.panelOpen=true;if(game.english)game.english.overlayOpen=true;try{document.exitPointerLock&&document.exitPointerLock();}catch(e){}}
- panel.addEventListener('click',e=>{if(e.target===panel&&Date.now()-(+panel.dataset.t||0)>400)closePanel();});
- const coins=()=>{const v=village();return v?v.coins():0;};document.addEventListener('keydown',e=>{if(panelOpen&&panel.style.display!=='none'&&(e.key==='Escape'||e.key==='Esc')){e.preventDefault();e.stopPropagation();closePanel();}},true);
- // Word reading uses the standard village readingGate card (same as chair).
- function buyGate(item,price,en,cn,sentence,sentenceCn,word){try{buyGateInner(item,price,en,cn,sentence,sentenceCn,word);}catch(e){closePanel();toast('出了点问题，请再试一次。');}}function buyGateInner(item,price,en,cn,sentence,sentenceCn,word){
-   if(coins()<price){toast('金币不够！需要 '+price+'，你有 '+coins()+'。Not enough coins!');openChief();return;}
-   panel.style.display='none';panel.innerHTML='';if(window.__village)window.__village.panelOpen=true;if(game.english)game.english.overlayOpen=true;if(V&&V.floatText)V.floatText(sentence,sentenceCn);else toast(sentence+' '+sentenceCn);
-   const wordCn=word==='blueprint'?'图纸':'房子';
-   const cancelBuy=()=>{closePanel();toast('已取消购买。');};
-   speak(sentence);
-   setTimeout(()=>{if(V&&V.readingGate)V.readingGate(word,wordCn,()=>{closePanel();finishBuy(item,price,en,cn);},{force:true,onCancel:cancelBuy});else cancelBuy();},1500);
+let V=null,world=null,sceneReady=false,panelOpen=false,checklistTimer=0,landSize=14,landApplied=0;
+const village=()=>{V=window.__village||V;return V;};
+const slots=()=>{const inv=game.player&&game.player.inventory;if(inv&&Array.isArray(inv.slots))return inv.slots;const v=village();return v&&v.inv&&Array.isArray(v.inv.slots)?v.inv.slots:[];};
+const count=id=>slots().reduce((n,s)=>n+((s&&s.id===id)?(s.count||1):0),0);
+const selected=()=>{try{const s=slots()[game.player.selectedSlot];return s?s.id:null;}catch(e){return null;}};
+function addIt(id,n){const inv=game.player&&game.player.inventory;if(inv&&inv.addItem)inv.addItem(id,n);else if(V&&V.inv&&V.inv.addItem)V.inv.addItem(id,n);}
+function removeIt(id,n){let left=n;for(const s of slots()){if(left<=0)break;if(s&&s.id===id){const take=Math.min(left,s.count||1);s.count=(s.count||1)-take;left-=take;if(s.count<=0){s.id=null;s.count=0;}}}}
+const refresh=()=>{try{game.ui&&game.ui.refreshInventory&&game.ui.refreshInventory();}catch(e){}try{game.inventoryUI&&game.inventoryUI.refresh&&game.inventoryUI.refresh();}catch(e){}};
+const toast=m=>game.ui&&game.ui.toast(simp(m));
+let placed={};try{placed=JSON.parse(localStorage.getItem('ke3d_houses')||'{}')||{};}catch(e){placed={};}
+if(!placed.small){try{const old=JSON.parse(localStorage.getItem('ke3d_house')||'null');if(old&&typeof old.x==='number')placed.small=old;}catch(e){}}
+const savePlaced=()=>{try{localStorage.setItem('ke3d_houses',JSON.stringify(placed));if(placed.small)localStorage.setItem('ke3d_house',JSON.stringify(placed.small));else localStorage.removeItem('ke3d_house');}catch(e){}};
+let rot=0,ghost=null,ghostTier=null,labels=new THREE.Group(),landGroup=new THREE.Group();
+const sign=labelSprite('my land','我的土地',1.25);labels.add(sign);
+const chiefSign=labelSprite('Village Chief','村长',1.1);chiefSign.position.set(20,31.5,44);labels.add(chiefSign);
+function desiredLand(){let s=14;for(const t of TIERS){if(placed[t.key]||count(t.bp)>0||count(t.item)>0)s=Math.max(s,t.land);}return s;}
+function inPlacedFootprint(x,z,except){for(const t of TIERS){const p=placed[t.key];if(p&&t.key!==except&&x>=p.x&&x<p.x+t.size&&z>=p.z&&z<p.z+t.size)return true;}return false;}
+function setB(x,y,z,b){if(world&&world.getBlock(x,y,z)!==b)world.setBlock(x,y,z,b);}
+function applyLand(force){
+ const want=desiredLand();landSize=want;LAND.x0=30;LAND.z0=38;LAND.x1=30+want-1;LAND.z1=38+want-1;
+ sign.position.set(LAND.x0-0.5,28.2,(LAND.z0+LAND.z1)/2+0.5);
+ if(!world||(!force&&landApplied===want))return;const prev=landApplied;landApplied=want;
+ for(let x=LAND.x0;x<=LAND.x1;x++)for(let z=LAND.z0;z<=LAND.z1;z++){
+  if(inPlacedFootprint(x,z))continue;
+  const isNew=prev===0||x>=30+prev||z>=38+prev;
+  if(!isNew&&!force)continue;
+  setB(x,23,z,B.STONE);setB(x,24,z,B.DIRT);setB(x,25,z,B.GRASS);
+  for(let y=26;y<=46;y++){const cur=world.getBlock(x,y,z);if(cur!==B.AIR)setB(x,y,z,B.AIR);}
  }
- function finishBuy(item,price,en,cn){
-   if(coins()<price){toast('金币不够！需要 '+price+'，你有 '+coins()+'。');return;}
-   V.addCoins(-price); addIt(item,1); refresh();
-   toast('买到了 '+en+' '+cn+'！- '+price+' 金币'); speak('Great! You got a '+en+'!');
- }
- function openChief(){try{openChiefInner();}catch(e){closePanel();toast('出了点问题，请再试一次。');}}function openChiefInner(){V=window.__village;
-   openPanel('<h2>🏠 Village Chief 村长</h2><p>Welcome! 欢迎！Build your house! 盖你的房子吧！</p><p>🪙 金币 coins: <b>'+coins()+'</b></p>'
-   +'<div class="row"><div style="font-size:44px">📜🏠</div><div style="flex:1"><b>small house blueprint 小房子图纸</b><br>材料：橡木木板 oak planks ×20、圆石 cobblestone ×10、沙 sand ×4<br><small>玻璃无法采集，所以用沙代替玻璃。</small></div><button id="hBp">30 🪙 买</button></div>'
-   +'<div class="row"><div style="font-size:44px">🏠</div><div style="flex:1"><b>prefab small house 成品小房子</b><br>买了就能直接放到自己的土地上。</div><button id="hPre">120 🪙 买</button></div>'
-   +'<button id="hClose">关闭 Close</button>');
-   panel.querySelector('#hClose').onclick=closePanel;
-   panel.querySelector('#hBp').onclick=()=>buyGate(HOUSE_BP,30,'small house blueprint','小房子图纸','I want a blueprint.','我想要一张图纸。','blueprint');
-   panel.querySelector('#hPre').onclick=()=>buyGate(HOUSE_ITEM,120,'small house','成品小房子','I want a house.','我想要一栋房子。','house');
- }
- // ---- blueprint checklist / craft ----
- function openChecklist(){village();if(checklistTimer){clearInterval(checklistTimer);checklistTimer=0;}const sig=MATS.map(m=>count(m.id)).join(',');checklistTimer=setInterval(()=>{if(!panelOpen||!panel.querySelector('#hClose2')){clearInterval(checklistTimer);checklistTimer=0;return;}if(MATS.map(m=>count(m.id)).join(',')!==sig)openChecklist();},500);
-   const rows=MATS.map(m=>{const have=count(m.id);const ok=have>=m.n;return '<div class="row"><div style="flex:1"><b>'+m.en+' '+m.cn+'</b></div><div>需要 '+m.n+' / 有 '+have+' '+(ok?'✅':'❌')+'</div></div>';}).join('');
-   const ready=MATS.every(m=>(count(m.id))>=m.n);
-   openPanel('<h2>📜🏠 small house blueprint 小房子图纸</h2><p>集齐材料就能合成小房子。</p>'+rows+'<button id="hCraft" '+(ready?'':'disabled')+'>合成 Craft 小房子</button> <button id="hClose2">关闭 Close</button>'+(ready?'':'<p>材料还不够，去采集吧！</p>'));
-   panel.querySelector('#hClose2').onclick=closePanel;
-   const cb=panel.querySelector('#hCraft'); if(cb)cb.onclick=()=>{
-     if(!MATS.every(m=>count(m.id)>=m.n))return;
-     MATS.forEach(m=>removeIt(m.id,m.n)); removeIt(HOUSE_BP,1); addIt(HOUSE_ITEM,1);
-     refresh(); closePanel(); toast('合成成功！小房子已放入背包，选中它到土地上放置。'); speak('You made a small house!');
-   };
- }
- document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s&&(Number(s.dataset&&s.dataset.itemId)===306||(!Number(s.dataset&&s.dataset.itemId)&&/^small house blueprint /.test(s.title||'')))){e.stopImmediatePropagation();e.stopPropagation();e.preventDefault();openChecklist();}},true);
- // ---- house structure (10x10) ----
- function cells(ox,oz,r){ // local [dx,dy,dz,block]; door on dz=9 side before rotation
-   const out=[];const put=(x,y,z,b)=>out.push([x,y,z,b]);
-   for(let x=0;x<10;x++)for(let z=0;z<10;z++)put(x,0,z,B.WOOD_PLANKS); // floor 地板 (y=25)
-   for(let y=1;y<=3;y++)for(let i=0;i<10;i++){
-     const win=(y===2&&(i===2||i===7));
-     put(i,y,0,win?B.GLASS:B.WOOD_PLANKS); put(i,y,9,(i===4||i===5)?(y<=2?B.AIR:B.WOOD_LOG):(win?B.GLASS:B.WOOD_PLANKS));
-     put(0,y,i,win?B.GLASS:B.WOOD_PLANKS); put(9,y,i,win?B.GLASS:B.WOOD_PLANKS);
-   }
-   for(let i=0;i<10;i++){put(i,1,0,B.COBBLESTONE);put(i,1,9,(i===4||i===5)?B.AIR:B.COBBLESTONE);put(0,1,i,B.COBBLESTONE);put(9,1,i,B.COBBLESTONE);}
-   [[0,0],[9,0],[0,9],[9,9]].forEach(c=>{for(let y=1;y<=4;y++)put(c[0],y,c[1],B.WOOD_LOG);});
-   // pitched roof 屋顶: ridge along x at z=4..5
-   for(let x=-1;x<=10;x++){put(x,4,0,B.BRICKS);put(x,4,9,B.BRICKS);put(x,5,1,B.BRICKS);put(x,5,8,B.BRICKS);put(x,6,2,B.BRICKS);put(x,6,7,B.BRICKS);put(x,7,3,B.BRICKS);put(x,7,6,B.BRICKS);put(x,8,4,B.BRICKS);put(x,8,5,B.BRICKS);}
-   for(let z=1;z<=8;z++){const y=z<5?4+z:13-z;put(0,y,z,B.WOOD_PLANKS);put(9,y,z,B.WOOD_PLANKS);}
-   for(let y=8;y<=10;y++)put(8,y,2,B.BRICKS); put(8,11,2,B.COBBLESTONE); // chimney 烟囱
-   // garden 花园 + path in front (dz=10..11 handled inside footprint edge rows replaced visually by flowers on floor edge)
-   put(4,0,9,B.GRAVEL);put(5,0,9,B.GRAVEL);
-   const rotPt=(x,z)=>r===0?[x,z]:r===1?[9-z,x]:r===2?[9-x,9-z]:[z,9-x];
-   return out.map(c=>{const p=rotPt(c[0],c[2]);return [ox+p[0],LAND.y+c[1],oz+p[1],c[3]];});
- }
- function structureSet(){return placed?new Set(cells(placed.x,placed.z,placed.rot).map(c=>c[0]+','+c[1]+','+c[2])):new Set();}
- function ensureLand(){for(let x=LAND.x0;x<=LAND.x1;x++)for(let z=LAND.z0;z<=LAND.z1;z++){const edge=x===LAND.x0||x===LAND.x1||z===LAND.z0||z===LAND.z1;if(edge)world.setBlock(x,LAND.y-1,z,B.COBBLESTONE);const b=world.getBlock(x,LAND.y,z);if(!placed&&(b===B.FLOWER_RED||b===B.FLOWER_YELLOW))world.setBlock(x,LAND.y,z,B.AIR);}[[LAND.x0,LAND.z0],[LAND.x1,LAND.z0],[LAND.x0,LAND.z1],[LAND.x1,LAND.z1]].forEach(c=>{world.setBlock(c[0],LAND.y,c[1],B.WOOD_LOG);world.setBlock(c[0],LAND.y+1,c[1],B.WOOD_LOG);});} function buildLabels(){
-   while(labels.children.length>2)labels.remove(labels.children[2]);
-   if(!placed)return;
-   const cx=placed.x+4.5,cz=placed.z+4.5;
-   const pts={house:[cx,36,cz],roof:[cx,34.5,cz],chimney:[placed.x+8.5,37,placed.z+2.5],wall:[placed.x+0.5,28,cz],floor:[cx,26.6,cz],window:[placed.x+2.5,28.4,placed.z+0.5],door:[cx,28.2,placed.z+10.3],garden:[placed.x+1.5,27,placed.z+10.3]};
-   // rotate door/garden/window/chimney roughly around centre
-   const rotP=p=>{let dx=p[0]-cx,dz=p[2]-cz;for(let i=0;i<placed.rot;i++){const t=dx;dx=-dz;dz=t;}return [cx+dx,p[1],cz+dz];};
-   Object.keys(WORDS).forEach(k=>{const p=rotP(pts[k]);const s=labelSprite(k,WORDS[k],0.72);s.position.set(p[0],p[1],p[2]);s.userData.word=k;labels.add(s);});
- }
- function placeHouse(ox,oz,r){
-   cells(ox,oz,r).forEach(c=>world.setBlock(c[0],c[1],c[2],c[3]));
-   // garden flowers + path just outside door, still inside land (checked by caller margin)
-   const d=[[4,10],[5,10],[4,11],[5,11],[2,10],[7,10]];
-   d.forEach((p,i)=>{let x=p[0],z=p[1];for(let k=0;k<r;k++){const t=x;x=9-z;z=t;}const wx=ox+x,wz=oz+z;if(wx>=LAND.x0&&wx<=LAND.x1&&wz>=LAND.z0&&wz<=LAND.z1){if(i<4)world.setBlock(wx,LAND.y-1,wz,B.GRAVEL);else world.setBlock(wx,LAND.y,wz,i===4?B.FLOWER_RED:B.FLOWER_YELLOW);}});
-   placed={x:ox,z:oz,rot:r};localStorage.setItem('ke3d_house',JSON.stringify(placed));buildLabels();
- }
- function recoverHouse(){
-   if(!placed)return;
-   cells(placed.x,placed.z,placed.rot).forEach(c=>world.setBlock(c[0],c[1],c[2],c[1]===LAND.y?B.GRASS:B.AIR));
-   for(let x=placed.x-1;x<=placed.x+10;x++)for(let z=placed.z-1;z<=placed.z+11;z++){if(x>=LAND.x0&&x<=LAND.x1&&z>=LAND.z0&&z<=LAND.z1){const b=world.getBlock(x,LAND.y,z);if(b===B.FLOWER_RED||b===B.FLOWER_YELLOW)world.setBlock(x,LAND.y,z,B.AIR);if(world.getBlock(x,LAND.y-1,z)===B.GRAVEL)world.setBlock(x,LAND.y-1,z,B.GRASS);}}
-   placed=null;localStorage.removeItem('ke3d_house');addIt(HOUSE_ITEM,1);refresh();buildLabels();toast('小房子已回收到背包。');speak('House recovered!');
- }
- function validPlace(ox,oz){
-   if(ox<LAND.x0||oz<LAND.z0||ox+9>LAND.x1||oz+9>LAND.z1)return false;
-   if(placed)return false;
-   for(let x=ox;x<ox+10;x++)for(let z=oz;z<oz+10;z++)for(let y=LAND.y+1;y<LAND.y+9;y++){const b=world.getBlock(x,y,z);if(b!==B.AIR&&b!==B.FLOWER_RED&&b!==B.FLOWER_YELLOW)return false;}
-   return true;
- }
- // ghost preview
- ghost=new THREE.Mesh(new THREE.BoxGeometry(10,7,10),new THREE.MeshBasicMaterial({color:0x7CFC00,transparent:true,opacity:0.28,depthWrite:false}));ghost.visible=false;
- function aimOrigin(){
-   const p0=game.player.position,nearLand=p0.x>LAND.x0-7&&p0.x<LAND.x1+7&&p0.z>LAND.z0-7&&p0.z<LAND.z1+7,cl=(x,z)=>nearLand?[Math.max(LAND.x0,Math.min(LAND.x1-9,x)),Math.max(LAND.z0,Math.min(LAND.z1-9,z))]:[x,z]; const t=game.targetBlock; if(t)return cl(Math.round(t.x)-4,Math.round(t.z)-4);
-   const p=game.player.position;return cl(Math.round(p.x)-4,Math.round(p.z)+2);
- }
- document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&selected()===HOUSE_ITEM){rot=(rot+1)%4;toast('旋转 Rotate：门朝向 '+(rot+1)+'/4');}});
- let mineTimer=null;
- document.addEventListener('mousedown',e=>{
-   if(game.state!=='playing'||e.button!==0)return; if(e.target&&e.target.tagName!=='CANVAS')return;
-   const sel=selected();
-   if(sel===HOUSE_ITEM){
-     e.preventDefault();e.stopPropagation();const o=aimOrigin();
-     if(!validPlace(o[0],o[1])){toast('违建！只能建在自己的土地上');speak('Build on your land!');return;}
-     removeIt(HOUSE_ITEM,1);placeHouse(o[0],o[1],rot);refresh();
-     toast('小房子建好了！My house!');speak('My house!');learn('house');return;
-   }
-   const t=game.targetBlock;
-   if(placed&&t&&structureSet().has(Math.floor(t.x)+','+Math.floor(t.y)+','+Math.floor(t.z))){
-     e.preventDefault();e.stopPropagation();toast('按住挖掘回收小房子…');
-     mineTimer=setTimeout(()=>recoverHouse(),700);
-   }
- },true);
- document.addEventListener('mouseup',()=>{if(mineTimer){clearTimeout(mineTimer);mineTimer=null;}});
- function learn(w){const eng=game.english;if(eng&&eng.learned){eng.learned.add(w);eng.save&&eng.save();}}
- // HUD buttons + proximity speech + floating word listen
- let lastChief=0,lineIdx=0;
- const LINES=[['Welcome!','欢迎！'],['Build your house!','盖你的房子吧！'],['Your land is over there.','你的土地在那边。']];
- function tick(){
-   requestAnimationFrame(tick); try{if(!world)world=game.world||(village()&&V.world); if(!sceneReady&&game.renderer&&game.renderer.scene){game.renderer.scene.add(labels);if(ghost)game.renderer.scene.add(ghost);sceneReady=true;}}catch(e){}
-   if(!game.player||!game.player.position)return;
-   const p=game.player.position, sel=selected();
-   const placing=sel===HOUSE_ITEM&&game.state==='playing';
-   ghost.visible=!!placing;
-   if(placing){const o=aimOrigin();ghost.position.set(o[0]+4.5,LAND.y+3.5,o[1]+4.5);ghost.material.color.set(validPlace(o[0],o[1])?0x7CFC00:0xff4444);}
-   // chief proximity speech (listen-only)
-   const dc=Math.hypot(p.x-20,p.z-43.6);
-   if(dc<6&&game.state==='playing'){bubble.style.display='block';const L=LINES[lineIdx%LINES.length];bubble.innerHTML=simp(L[0]+'<br>'+L[1]);if(Date.now()-lastChief>6000){lastChief=Date.now();speak(L[0]);lineIdx++;}}
-   else bubble.style.display='none';
-   // HUD: blueprint / recover / nearest word
-   const btns=[];
-   if(count(HOUSE_BP)>0&&game.state==='playing')btns.push(['📜 小房子图纸 blueprint',openChecklist]);
-   if(placed&&Math.hypot(p.x-(placed.x+4.5),p.z-(placed.z+4.5))<12&&game.state==='playing')btns.push(['♻️ 回收小房子 Recover house',recoverHouse]);
-   let near=null,nd=1e9;
-   labels.children.forEach(s=>{if(s.userData.word){const d=s.position.distanceTo(p);if(d<nd){nd=d;near=s;}}});
-   if(near&&nd<7&&game.state==='playing')btns.push(['🔊 '+near.userData.word+' '+simp(WORDS[near.userData.word]),()=>{speak(near.userData.word);learn(near.userData.word);toast(near.userData.word+' '+WORDS[near.userData.word]);}]);
-   const key=btns.map(b=>b[0]).join('|');
-   if(hud.dataset.key!==key){hud.dataset.key=key;hud.innerHTML='';btns.forEach(b=>{const btn=document.createElement('button');btn.textContent=simp(b[0]);btn.onclick=b[1];hud.appendChild(btn);});hud.style.display=btns.length?'flex':'none';}
- }
- buildLabels(); tick();
- window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,LAND,inLand:(x,y,z)=>x>=LAND.x0&&x<=LAND.x1&&z>=LAND.z0&&z<=LAND.z1&&y>=LAND.y-1,isStructure:(x,y,z)=>structureSet().has(x+','+y+','+z),get placed(){return placed;}};
+ buildLandVisuals();
 }
-
-// v49 house placement guidance: hint bar + direction arrow + land beacon/sign
+function buildLandVisuals(){
+ while(landGroup.children.length)landGroup.remove(landGroup.children[0]);
+ const w=LAND.x1-LAND.x0+1,cx=(LAND.x0+LAND.x1+1)/2,cz=(LAND.z0+LAND.z1+1)/2;
+ const lineMat=new THREE.LineBasicMaterial({color:0xffd54f});
+ const pts=[new THREE.Vector3(LAND.x0,25.12,LAND.z0),new THREE.Vector3(LAND.x1+1,25.12,LAND.z0),new THREE.Vector3(LAND.x1+1,25.12,LAND.z1+1),new THREE.Vector3(LAND.x0,25.12,LAND.z1+1),new THREE.Vector3(LAND.x0,25.12,LAND.z0)];
+ landGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineMat));
+ const glow=new THREE.Mesh(new THREE.PlaneGeometry(w,w),new THREE.MeshBasicMaterial({color:0x7cfc00,transparent:true,opacity:0.10,side:THREE.DoubleSide,depthWrite:false}));
+ glow.rotation.x=-Math.PI/2;glow.position.set(cx,25.08,cz);landGroup.add(glow);
+ const postMat=new THREE.MeshBasicMaterial({color:0xffd54f});
+ for(const [px,pz] of [[LAND.x0,LAND.z0],[LAND.x1+1,LAND.z0],[LAND.x0,LAND.z1+1],[LAND.x1+1,LAND.z1+1]]){
+  const post=new THREE.Mesh(new THREE.BoxGeometry(0.35,4.5,0.35),postMat);post.position.set(px,27.7,pz);landGroup.add(post);
+  const orb=new THREE.Mesh(new THREE.SphereGeometry(0.45,16,12),new THREE.MeshBasicMaterial({color:0xfff176}));orb.position.set(px,30.2,pz);landGroup.add(orb);}
+ const beacon=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,26,16,1,true),new THREE.MeshBasicMaterial({color:0xffeb3b,transparent:true,opacity:0.28,side:THREE.DoubleSide,depthWrite:false}));
+ beacon.position.set(LAND.x0,38,LAND.z0);landGroup.add(beacon);
+}
+const css=document.createElement('style');css.textContent='#housePanel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:12000}#housePanel .card{background:#fff8e6;border:4px solid #8a5a2b;border-radius:20px;padding:20px;max-width:620px;width:92vw;max-height:88vh;overflow-y:auto;text-align:center;font-family:system-ui,sans-serif;color:#333;box-sizing:border-box}#housePanel h2{margin:4px 0 8px;font-size:28px}#housePanel .row{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid #e3c98f;border-radius:14px;padding:10px 14px;margin:10px 0;text-align:left}#housePanel button{background:#4caf50;color:#fff;border:0;border-radius:12px;padding:12px 20px;font-size:19px;font-weight:700;cursor:pointer;margin:6px}#housePanel button:disabled{background:#bbb}#houseHud{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:9000;display:none;gap:10px}#houseHud button{background:rgba(255,248,230,.95);border:3px solid #8a5a2b;border-radius:999px;padding:10px 18px;font-size:18px;font-weight:700;cursor:pointer}#houseBubble{position:fixed;left:50%;transform:translateX(-50%);top:84px;z-index:9000;display:none;background:#fff;border:3px solid #8a5a2b;border-radius:16px;padding:10px 18px;font-size:20px;font-weight:700;text-align:center}';document.head.appendChild(css);
+const panel=document.createElement('div');panel.id='housePanel';document.body.appendChild(panel);
+const hud=document.createElement('div');hud.id='houseHud';document.body.appendChild(hud);
+const bubble=document.createElement('div');bubble.id='houseBubble';document.body.appendChild(bubble);
+function closePanel(){try{panel.style.display='none';panel.innerHTML='';panelOpen=false;if(checklistTimer){clearInterval(checklistTimer);checklistTimer=0;}if(window.__village)window.__village.panelOpen=false;if(game.english)game.english.overlayOpen=false;const h=document.getElementById('houseGuideBar');if(h)h.dataset.closed='1';if(document.pointerLockElement)document.exitPointerLock();}catch(e){}}
+function openPanel(html){document.querySelectorAll('#bp-choose,#bp-craft,#bp-color,#bp-read').forEach(x=>x.remove());document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close();}catch(e){}});panel.innerHTML='<div class="card">'+simp(html)+'</div>';panel.style.display='flex';panelOpen=true;panel.dataset.t=Date.now();if(window.__village)window.__village.panelOpen=true;if(game.english)game.english.overlayOpen=true;if(document.pointerLockElement)document.exitPointerLock();}
+panel.addEventListener('click',e=>{if(e.target===panel&&Date.now()-(+panel.dataset.t||0)>400)closePanel();});
+const coins=()=>{const v=village();return v?v.coins():0;};
+document.addEventListener('keydown',e=>{if(panelOpen&&panel.style.display!=='none'&&(e.key==='Escape'||e.key==='Esc')){e.preventDefault();e.stopPropagation();closePanel();}},true);
+function buyGate(tier,isBp){try{buyGateInner(tier,isBp);}catch(e){closePanel();toast('出了点问题，请再试一次。');}}
+function buyGateInner(tier,isBp){
+ const item=isBp?tier.bp:tier.item,price=isBp?tier.bpPrice:tier.prePrice;
+ const en=isBp?tier.en+' blueprint':'prefab '+tier.en,cn=isBp?tier.cn+'图纸':'成品'+tier.cn;
+ if(coins()<price){toast('金币不够！需要 '+price+'，你有 '+coins()+'。Not enough coins!');openChief();return;}
+ panel.style.display='none';panel.innerHTML='';panelOpen=false;if(window.__village)window.__village.panelOpen=true;if(game.english)game.english.overlayOpen=true;
+ const word=isBp?'blueprint':tier.word,wordCn=isBp?'图纸':tier.wordCn;
+ const cancelBuy=()=>{closePanel();toast('已取消购买。');};
+ if(V&&V.floatText)V.floatText(tier.sent,tier.sentCn);else toast(tier.sent+' '+tier.sentCn);
+ speak(tier.sent);
+ setTimeout(()=>{if(V&&V.readingGate)V.readingGate(word,wordCn,()=>{closePanel();finishBuy(tier,item,price,en,cn);},{force:true,onCancel:cancelBuy});else cancelBuy();},1500);
+}
+function finishBuy(tier,item,price,en,cn){
+ if(coins()<price){toast('金币不够！需要 '+price+'，你有 '+coins()+'。');return;}
+ V.addCoins(-price);addIt(item,1);refresh();applyLand(false);
+ toast('买到了 '+en+' '+cn+'！- '+price+' 金币');speak('Great!');learn(tier.word);
+}
+function openChief(){try{openChiefInner();}catch(e){closePanel();toast('出了点问题，请再试一次。');}}
+function openChiefInner(){village();let rows='';
+ for(const t of TIERS){
+  rows+='<div class="row"><div>'+houseIcon(t,true)+'</div><div style="flex:1"><b>'+t.en+' blueprint '+t.cn+'图纸</b><br>集齐材料合成 '+t.size+'x'+t.size+' 房子</div><button data-buy="bp:'+t.key+'">🪙 '+t.bpPrice+'</button></div>';
+  rows+='<div class="row"><div>'+houseIcon(t,false)+'</div><div style="flex:1"><b>prefab '+t.en+' 成品'+t.cn+'</b><br>直接放置 '+t.size+'x'+t.size+'</div><button data-buy="pre:'+t.key+'">🪙 '+t.prePrice+'</button></div>';}
+ openPanel('<h2>🏠 Village Chief 村长</h2><p>Welcome! 欢迎！Build your house! 盖你的房子吧！</p><p>🪙 金币 coins: <b>'+coins()+'</b></p>'+rows+'<button id="hClose">关闭 Close</button>');
+ panel.querySelector('#hClose').onclick=closePanel;
+ panel.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const [kind,key]=b.dataset.buy.split(':');buyGate(TIERS.find(t=>t.key===key),kind==='bp');});
+}
+function openChecklist(tier){tier=tier||TIERS[0];village();if(checklistTimer){clearInterval(checklistTimer);checklistTimer=0;}
+ const render=()=>{const rows=tier.mats.map((n,i)=>{const m=MATDEF[i],have=count(m[0]),ok=have>=n;return '<div class="row"><div style="font-size:34px">'+(ok?'✅':'⬜')+'</div><div style="flex:1"><b>'+m[1]+' '+m[2]+'</b></div><div style="font-size:22px;font-weight:700;color:'+(ok?'#2e7d32':'#c62828')+'">'+have+' / '+n+'</div></div>';}).join('');
+ const ready=tier.mats.every((n,i)=>count(MATDEF[i][0])>=n);
+ openPanel('<h2>'+tier.en+' blueprint '+tier.cn+'图纸</h2><p>集齐材料就能合成'+tier.cn+'。</p>'+rows+'<button id="hCraft" '+(ready?'':'disabled')+'>合成 Craft '+tier.en+'</button><button id="hClose2">关闭 Close</button>');
+ panel.querySelector('#hClose2').onclick=closePanel;
+ const cb=panel.querySelector('#hCraft');if(cb)cb.onclick=()=>{if(!tier.mats.every((n,i)=>count(MATDEF[i][0])>=n))return;tier.mats.forEach((n,i)=>removeIt(MATDEF[i][0],n));removeIt(tier.bp,1);addIt(tier.item,1);refresh();applyLand(false);closePanel();toast('合成成功！'+tier.cn+'已放入背包，选中它到土地上放置。');speak('You made it!');learn(tier.word);};};
+ render();checklistTimer=setInterval(()=>{if(panel.style.display==='none'){clearInterval(checklistTimer);checklistTimer=0;return;}render();},800);
+}
+document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){const t=tierByBp(Number(s.dataset.id||s.dataset.item));if(t)setTimeout(()=>openChecklist(t),50);}},true);
+const PLANK=B.WOOD_PLANKS,LOG=B.OAK_LOG||B.WOOD_LOG||B.WOOD_PLANKS,COB=B.COBBLESTONE,GLS=B.GLASS,BRK=B.BRICK||B.BRICKS||B.COBBLESTONE,SB=B.STONE_BRICKS||B.COBBLESTONE,SS=B.SANDSTONE||B.SAND,QTZ=B.QUARTZ_BLOCK||B.QUARTZ||B.SANDSTONE||B.SAND,WTR=B.WATER||B.GLASS,FEN=B.FENCE||B.WOOD_PLANKS,LEAF=B.LEAVES||B.GRASS,GRV=B.GRAVEL||B.COBBLESTONE,FLR=B.FLOWER_RED||B.TALL_GRASS||B.GRASS,FLY=B.FLOWER_YELLOW||FLR;
+function cells(tier){
+ const map=new Map(),N=tier.size;
+ const put=(x,y,z,b)=>{if(x>=0&&x<N&&z>=0&&z<N&&y>=0)map.set(x+','+y+','+z,[x,y,z,b]);};
+ const del=(x,y,z)=>map.delete(x+','+y+','+z);
+ const box=(x0,x1,y0,y1,z0,z1,b)=>{for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)put(x,y,z,b);};
+ const floor=(x0,x1,z0,z1,y,b)=>box(x0,x1,y,y,z0,z1,b);
+ function tree(x,z,s=1){box(x,x,1,3*s,z,z,LOG);box(x-1,x+1,3*s,4*s,z-1,z+1,LEAF);put(x,4*s+1,z,LEAF);}
+ function fenceRect(x0,x1,z0,z1,gateX){for(let x=x0;x<=x1;x++){if(Math.abs(x-gateX)>1){put(x,1,z0,FEN);put(x,1,z1,FEN);}}for(let z=z0;z<=z1;z++){put(x0,1,z,FEN);put(x1,1,z,FEN);}}
+ function stairs(x,zStart,baseY,dir){for(let i=0;i<5;i++){const z=zStart+dir*i;box(x,x+1,baseY+i,baseY+i,z,z,PLANK);box(x,x+1,baseY+i+1,baseY+i+3,z,z,B.AIR);for(let y=baseY+i+1;y<=baseY+i+3;y++){del(x,y,z);del(x+1,y,z);}}}
+ function main(o){
+  const {x0,x1,z0,z1,floors,doorX}=o,wall=o.wall||PLANK,roofY=floors*5;
+  floor(x0,x1,z0,z1,0,COB);floor(x0+1,x1-1,z0+1,z1-1,0,o.floorMat||PLANK);
+  for(let f=0;f<floors;f++){const y0=f*5+1,y1=f*5+4;
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){put(x,y,z0,wall);put(x,y,z1,wall);}
+   for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++){put(x0,y,z,wall);put(x1,y,z,wall);}
+   for(const cx of [x0,x1])for(const cz of [z0,z1])box(cx,cx,y0,y1,cz,cz,LOG);
+   const wy=[y0+1,y0+2];
+   for(let x=x0+2;x<=x1-2;x+=3){if(Math.abs(x-doorX)>2)for(const y of wy){put(x,y,z0,GLS);put(x,y,z1,GLS);}}
+   for(let z=z0+2;z<=z1-2;z+=3)for(const y of wy){put(x0,y,z,GLS);put(x1,y,z,GLS);}
+   if(f<floors-1)floor(x0,x1,z0,z1,(f+1)*5,PLANK);
+  }
+  for(let y=1;y<=3;y++){del(doorX,y,z1);del(doorX+1,y,z1);}
+  box(doorX-1,doorX-1,1,4,z1,z1,LOG);box(doorX+2,doorX+2,1,4,z1,z1,LOG);box(doorX-1,doorX+2,4,4,z1,z1,LOG);
+  if(floors>1){stairs(x0+1,z1-2,1,-1);for(let z=z1-6;z<=z1-2;z++){del(x0+1,5,z);del(x0+2,5,z);}put(x0+1,5,z1-6,PLANK);put(x0+2,5,z1-6,PLANK);}
+  if(floors>2){stairs(x1-2,z0+2,6,1);for(let z=z0+2;z<=z0+6;z++){del(x1-2,10,z);del(x1-1,10,z);}put(x1-2,10,z0+6,PLANK);put(x1-1,10,z0+6,PLANK);}
+  if(o.balcony&&floors>1){const bx0=doorX-3,bx1=doorX+4;floor(bx0,bx1,z1+1,z1+2,5,PLANK);
+   for(let x=bx0;x<=bx1;x++)put(x,6,z1+2,FEN);for(let z=z1+1;z<=z1+2;z++){put(bx0,6,z,FEN);put(bx1,6,z,FEN);}
+   box(bx0,bx0,1,4,z1+2,z1+2,LOG);box(bx1,bx1,1,4,z1+2,z1+2,LOG);
+   for(let y=6;y<=8;y++){del(doorX,y,z1);del(doorX+1,y,z1);}}
+  if(o.hip){const cap=o.roofCap||5;for(let i=0;i<=cap;i++)floor(x0-1+i,x1+1-i,z0-1+i,z1+1-i,roofY+i,o.roofMat||BRK);}
+  else{const cap=o.roofCap||4;for(let z=z0-1;z<=z1+1;z++){const d=Math.min(z-(z0-1),(z1+1)-z),y=roofY+Math.min(d,cap);for(let x=x0-1;x<=x1+1;x++)put(x,y,z,o.roofMat||BRK);}
+   for(const gx of [x0,x1])for(let z=z0;z<=z1;z++){const d=Math.min(z-(z0-1),(z1+1)-z),top=roofY+Math.min(d,cap)-1;for(let y=roofY;y<=top;y++)put(gx,y,z,wall);}}
+  if(o.chimney)for(const [cx,cz] of o.chimney)box(cx,cx,roofY,roofY+5,cz,cz,COB);
+  return {roofY};
+ }
+ function garage(x0,x1,z0,z1){floor(x0,x1,z0,z1,0,COB);for(let y=1;y<=4;y++){for(let x=x0;x<=x1;x++){put(x,y,z0,SB);put(x,y,z1,SB);}for(let z=z0;z<=z1;z++){put(x0,y,z,SB);put(x1,y,z,SB);}}
+  const gx=Math.floor((x0+x1)/2);for(let y=1;y<=4;y++)for(let x=gx-2;x<=gx+1;x++)del(x,y,z1);
+  for(let x=gx-2;x<=gx+1;x++){put(x,4,z1,LOG);}floor(x0-0,x1,z0,z1,5,BRK);floor(x0+1,x1-1,z0+1,z1-1,0,GRV);}
+ if(tier.key==='small'){main({x0:1,x1:8,z0:1,z1:7,floors:1,doorX:4,roofCap:3,chimney:[[7,2]]});floor(4,5,8,9,0,GRV);fenceRect(0,9,0,9,4);put(1,1,8,FLR);put(8,1,8,FLY);put(2,1,9,FLY);put(7,1,9,FLR);}
+ if(tier.key==='medium'){main({x0:2,x1:17,z0:2,z1:14,floors:2,doorX:9,balcony:true,roofCap:4,chimney:[[15,4]]});floor(9,10,15,19,0,GRV);fenceRect(0,19,0,19,9);tree(18,17,1);tree(1,17,1);for(const [x,z] of [[3,16],[5,18],[14,16],[16,18],[7,17],[12,17]])put(x,1,z,(x+z)%2?FLR:FLY);box(2,6,1,1,17,17,LEAF);box(13,17,1,1,17,17,LEAF);}
+ if(tier.key==='large'){main({x0:2,x1:20,z0:2,z1:19,floors:3,doorX:10,balcony:true,roofCap:5,chimney:[[18,4]],wall:SS});garage(21,28,9,19);floor(10,11,20,29,0,GRV);floor(22,27,20,29,0,GRV);fenceRect(0,29,0,29,10);tree(27,4,2);tree(3,25,2);tree(18,26,1);for(let x=3;x<=18;x+=3)put(x,1,22,x%2?FLR:FLY);box(2,8,1,1,24,24,LEAF);box(14,19,1,1,24,24,LEAF);}
+ if(tier.key==='mansion'){main({x0:9,x1:30,z0:5,z1:25,floors:3,doorX:19,hip:true,roofCap:5,chimney:[[12,8],[27,8]],wall:QTZ,floorMat:SB});
+  floor(12,27,26,28,5,QTZ);for(const px of [12,16,20,24,27])box(px,px,1,4,28,28,QTZ);for(let x=12;x<=27;x++)put(x,6,28,FEN);for(let y=6;y<=8;y++){del(19,y,25);del(20,y,25);}
+  garage(1,7,14,25);floor(19,20,26,39,0,GRV);floor(2,6,26,39,0,GRV);
+  floor(32,38,14,24,0,COB);floor(33,37,15,23,0,WTR);for(let x=32;x<=38;x++){put(x,1,14,SB);put(x,1,24,SB);}for(let z=14;z<=24;z++){put(32,1,z,SB);put(38,1,z,SB);}
+  box(18,21,0,0,31,34,COB);floor(19,20,32,33,0,WTR);box(19,20,1,3,32,33,SB);put(19,4,32,WTR);put(20,4,33,WTR);
+  fenceRect(0,39,0,39,19);tree(35,5,2);tree(4,5,2);tree(35,32,2);tree(5,35,1);
+  for(let x=10;x<=29;x+=3)put(x,1,30,x%2?FLR:FLY);box(9,16,1,1,36,36,LEAF);box(23,30,1,1,36,36,LEAF);}
+ return [...map.values()].filter(c=>c[3]!==B.AIR);
+}
+function rotPt(x,z,N,r){if(r===1)return [N-1-z,x];if(r===2)return [N-1-x,N-1-z];if(r===3)return [z,N-1-x];return [x,z];}
+function worldCells(tier,ox,oz,r){return cells(tier).map(([x,y,z,b])=>{const [rx,rz]=rotPt(x,z,tier.size,r);return [ox+rx,LAND.y+y,oz+rz,b];});}
+function structureSet(){const s=new Set();for(const t of TIERS){const p=placed[t.key];if(p)for(const [x,y,z] of worldCells(t,p.x,p.z,p.rot||0))s.add(x+','+y+','+z);}return s;}
+function validPlace(tier,ox,oz){
+ if(ox<LAND.x0||oz<LAND.z0||ox+tier.size-1>LAND.x1||oz+tier.size-1>LAND.z1)return false;
+ for(const t of TIERS){const p=placed[t.key];if(p&&ox<p.x+t.size&&ox+tier.size>p.x&&oz<p.z+t.size&&oz+tier.size>p.z)return false;}
+ if(!world)return true;
+ for(const [x,y,z] of worldCells(tier,ox,oz,rot)){const cur=world.getBlock(x,y,z);if(y===LAND.y){if(![B.AIR,B.GRASS,B.DIRT,GRV,FLR,FLY,B.TALL_GRASS].includes(cur))return false;}else if(![B.AIR,FLR,FLY,B.TALL_GRASS].includes(cur))return false;}
+ return true;}
+function placeHouse(tier,ox,oz,r,silent){if(typeof tier==='number')tier=TIERS[0];r=r||0;for(const [x,y,z,b] of worldCells(tier,ox,oz,r))setB(x,y,z,b);placed[tier.key]={x:ox,z:oz,rot:r};savePlaced();buildLabels();}
+function recoverHouse(tier){tier=tier||TIERS.find(t=>placed[t.key]);if(!tier||!placed[tier.key])return;const p=placed[tier.key];for(const [x,y,z] of worldCells(tier,p.x,p.z,p.rot||0))setB(x,y,z,y===LAND.y?B.GRASS:B.AIR);delete placed[tier.key];savePlaced();addIt(tier.item,1);refresh();buildLabels();toast(tier.cn+'已回收到背包。');speak('House back in your backpack!');}
+function buildLabels(){while(labels.children.length>2)labels.remove(labels.children[2]);
+ for(const t of TIERS){const p=placed[t.key];if(!p)continue;const cx=p.x+t.size/2,cz=p.z+t.size/2;
+  const words=[[t.en,t.cn,t.word,0,t.h+2,0],['roof','屋顶','roof',0,t.h,0],['door','门','door',0,4,t.size/2],['window','窗户','window',-t.size/4,4,t.size/2],['garden','花园','garden',t.size/4,2,t.size/2]];
+  if(t.key!=='small')words.push(['balcony','阳台','balcony',0,8,t.size/2],['stairs','楼梯','stairs',-t.size/4,4,0]);
+  if(t.key==='large'||t.key==='mansion')words.push(['garage','车库','garage',t.size/3,4,t.size/3]);
+  if(t.key==='mansion')words.push(['pool','游泳池','pool',t.size/3,3,0],['fountain','喷泉','fountain',0,4,t.size/2-4]);
+  for(const [en,cn,w,dx,dy,dz] of words){const s=labelSprite(en,cn,0.85,w);s.position.set(cx+dx,LAND.y+dy,cz+dz);labels.add(s);}}}
+function aimOrigin(tier){const p=game.player.position;const yaw=(game.player.yaw!==undefined?game.player.yaw:(game.camera&&game.camera.rotation?game.camera.rotation.y:0));const fx=-Math.sin(yaw),fz=-Math.cos(yaw);const d=tier.size/2+3;return [Math.round(p.x+fx*d-tier.size/2),Math.round(p.z+fz*d-tier.size/2)];}
+function makeGhost(tier){if(ghost&&ghostTier===tier)return;if(ghost&&ghost.parent)ghost.parent.remove(ghost);ghostTier=tier;ghost=new THREE.Group();
+ const box=new THREE.Mesh(new THREE.BoxGeometry(tier.size,tier.h,tier.size),new THREE.MeshBasicMaterial({color:0x7cfc00,transparent:true,opacity:0.22,depthWrite:false}));box.position.y=tier.h/2;ghost.add(box);
+ const edges=new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry),new THREE.LineBasicMaterial({color:0xffffff}));edges.position.y=tier.h/2;ghost.add(edges);ghost.userData.box=box;ghost.visible=false;
+ if(game.renderer&&game.renderer.scene)game.renderer.scene.add(ghost);}
+document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&tierByItem(selected()))rot=(rot+1)%4;});
+let mineTimer=null;
+document.addEventListener('mousedown',e=>{if(game.state!=='playing'||panelOpen)return;const tier=tierByItem(selected());
+ if(tier){e.preventDefault();e.stopPropagation();const o=aimOrigin(tier);
+  if(!validPlace(tier,o[0],o[1])){const outside=o[0]<LAND.x0||o[1]<LAND.z0||o[0]+tier.size-1>LAND.x1||o[1]+tier.size-1>LAND.z1;toast(outside?'违建！只能建在自己的土地上！':'这里被挡住了，换个位置试试。');speak('Build on your land!');return;}
+  removeIt(tier.item,1);placeHouse(tier,o[0],o[1],rot);refresh();toast(tier.cn+'建好了！My '+tier.en+'!');speak('My '+tier.en+'!');learn(tier.word);return;}
+ const t=game.targetBlock;if(t){const key=Math.floor(t.x)+','+Math.floor(t.y)+','+Math.floor(t.z);
+  for(const tier2 of TIERS){const p=placed[tier2.key];if(p&&worldCells(tier2,p.x,p.z,p.rot||0).some(c=>c[0]+','+c[1]+','+c[2]===key)){e.preventDefault();e.stopPropagation();toast('按住挖掘回收'+tier2.cn+'…');mineTimer=setTimeout(()=>recoverHouse(tier2),700);break;}}}
+},true);
+document.addEventListener('mouseup',()=>{if(mineTimer){clearTimeout(mineTimer);mineTimer=null;}});
+function learn(w){const eng=game.english;if(eng&&eng.learned){eng.learned.add(w);eng.save&&eng.save();}}
+let lastChief=0,lineIdx=0;
+const LINES=[['Welcome!','欢迎！'],['Build your house!','盖你的房子吧！'],['Your land is over there.','你的土地在那边。']];
+function tick(){requestAnimationFrame(tick);try{if(!world)world=game.world||(village()&&V.world);if(!sceneReady&&game.renderer&&game.renderer.scene){game.renderer.scene.add(labels);game.renderer.scene.add(landGroup);sceneReady=true;applyLand(true);for(const t of TIERS){const p=placed[t.key];if(p)placeHouse(t,p.x,p.z,p.rot||0,true);}buildLabels();}}catch(e){}
+ if(!game.player||!game.player.position)return;applyLand(false);
+ const p=game.player.position,selTier=tierByItem(selected());
+ if(selTier&&game.state==='playing'){makeGhost(selTier);const o=aimOrigin(selTier);ghost.visible=true;ghost.position.set(o[0]+selTier.size/2,LAND.y+0.5,o[1]+selTier.size/2);ghost.userData.box.material.color.set(validPlace(selTier,o[0],o[1])?0x7cfc00:0xff4444);}else if(ghost)ghost.visible=false;
+ const dc=Math.hypot(p.x-20,p.z-43.6);
+ if(dc<6&&game.state==='playing'){bubble.style.display='block';const L=LINES[lineIdx%LINES.length];bubble.innerHTML=simp(L[0]+'<br>'+L[1]);if(Date.now()-lastChief>6000){lastChief=Date.now();speak(L[0]);lineIdx++;}}else bubble.style.display='none';
+ const btns=[];
+ if(game.state==='playing')for(const t of TIERS)if(count(t.bp)>0)btns.push(['📜 '+t.cn+'图纸 blueprint',()=>openChecklist(t)]);
+ if(game.state==='playing')for(const t of TIERS){const pl=placed[t.key];if(pl&&Math.hypot(p.x-(pl.x+t.size/2),p.z-(pl.z+t.size/2))<t.size/2+8)btns.push(['♻️ 回收'+t.cn+' Recover',()=>recoverHouse(t)]);}
+ let near=null,nd=1e9;labels.children.forEach(s=>{if(s.userData.word){const d=s.position.distanceTo(p);if(d<nd){nd=d;near=s;}}});
+ if(near&&nd<7&&game.state==='playing')btns.push(['🔊 '+near.userData.word+' '+simp(WORDS[near.userData.word]||''),()=>{speak(near.userData.word);learn(near.userData.word);toast(near.userData.word+' '+(WORDS[near.userData.word]||''));}]);
+ const key=btns.map(b=>b[0]).join('|');
+ if(hud.dataset.key!==key){hud.dataset.key=key;hud.innerHTML='';btns.forEach(b=>{const btn=document.createElement('button');btn.textContent=simp(b[0]);btn.onclick=b[1];hud.appendChild(btn);});hud.style.display=btns.length?'flex':'none';}
+}
+buildLabels();tick();
+window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,TIERS,get LAND(){return LAND;},inLand:(x,y,z)=>x>=LAND.x0&&x<=LAND.x1&&z>=LAND.z0&&z<=LAND.z1&&y>=LAND.y-1,isStructure:(x,y,z)=>structureSet().has(x+','+y+','+z),get placed(){return placed;},get landSize(){return landSize;}};
+}
 let __guideStarted=false;
-export function initHouseGuide(game){
- if(__guideStarted)return; __guideStarted=true;
- const L={x0:30,x1:43,z0:38,z1:51,cx:36.5,cz:44.5};
- const bar=document.createElement('div');bar.id='houseGuideBar';
- bar.style.cssText='position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:12px;background:rgba(20,60,25,.93);color:#fff;font:700 22px system-ui,sans-serif;padding:12px 22px;border-radius:999px;border:3px solid #ffd54f;box-shadow:0 4px 18px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;max-width:96vw';
- bar.innerHTML='<span id="hgArrow" style="display:inline-block;font-size:34px;line-height:1;color:#ffd54f;transition:transform .15s">\u2B06</span><span id="hgText"></span><span id="hgDist" style="background:#ffd54f;color:#333;border-radius:999px;padding:2px 12px;font-size:20px"></span>';
- document.body.appendChild(bar);
+export function initHouseGuide(game){if(__guideStarted)return;__guideStarted=true;
+ const bar=document.createElement('div');bar.id='houseGuideBar';bar.style.cssText='position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:12px;background:rgba(20,60,25,.93);color:#fff;font:700 22px system-ui,sans-serif;padding:12px 22px;border-radius:999px;border:3px solid #ffd54f;box-shadow:0 4px 18px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;max-width:96vw';
+ bar.innerHTML='<span id="hgArrow" style="display:inline-block;font-size:34px;line-height:1;color:#ffd54f;transition:transform .15s">⬆</span><span id="hgText"></span><span id="hgDist" style="background:#ffd54f;color:#333;border-radius:999px;padding:2px 12px;font-size:20px"></span>';document.body.appendChild(bar);
  const arrow=bar.querySelector('#hgArrow'),txt=bar.querySelector('#hgText'),dist=bar.querySelector('#hgDist');
- const toast=m=>{try{game.ui.toast(m);}catch(e){}};
- const slots=()=>{try{const inv=game.player.inventory;if(inv&&Array.isArray(inv.slots))return inv.slots;const v=window.__village&&window.__village();return v&&v.inv&&Array.isArray(v.inv.slots)?v.inv.slots:[];}catch(e){return[];}};
- const countHouse=()=>slots().reduce((n,s)=>n+(s&&s.id===307?(s.count||1):0),0);
- const selectedId=()=>{try{const s=slots()[game.player.selectedSlot];return s?s.id:null;}catch(e){return null;}};
- let prevCount=null,prevPlaced=undefined,visuals=null,pulse=0;
- function makeVisuals(){
-  const scene=game.renderer&&game.renderer.scene,T=window.THREE;
-  if(!scene||!T||visuals)return;
-  const g=new T.Group();
-  const cv=document.createElement('canvas');cv.width=1024;cv.height=300;const c=cv.getContext('2d');
-  c.fillStyle='rgba(20,80,30,0.95)';c.beginPath();c.roundRect(8,8,1008,284,48);c.fill();
-  c.strokeStyle='#ffd54f';c.lineWidth=14;c.stroke();c.textAlign='center';
-  c.fillStyle='#fff';c.font='900 112px system-ui,sans-serif';c.fillText('\uD83C\uDFE0 my land',512,138);
-  c.fillStyle='#ffe082';c.font='900 104px system-ui,sans-serif';c.fillText('\u6211\u7684\u571F\u5730',512,262);
-  const sign=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false,transparent:true}));
-  sign.scale.set(10,2.9,1);sign.position.set(L.cx,35,L.cz);sign.renderOrder=99;g.add(sign);
-  const beamMat=new T.MeshBasicMaterial({color:0xffd54f,transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false});
-  const beam=new T.Mesh(new T.CylinderGeometry(1.4,2.6,36,24,1,true),beamMat);beam.position.set(L.cx,44,L.cz);g.add(beam);
-  const edgeMat=new T.MeshBasicMaterial({color:0xffeb3b,transparent:true,opacity:.95});
-  const mk=(w,d,x,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,.4,d),edgeMat);m.position.set(x,26.3,z);g.add(m);};
-  mk(14,.45,L.cx,L.z0);mk(14,.45,L.cx,L.z1);mk(.45,14,L.x0,L.cz);mk(.45,14,L.x1,L.cz);
-  [[L.x0,L.z0],[L.x1,L.z0],[L.x0,L.z1],[L.x1,L.z1]].forEach(pt=>{const s=new T.Mesh(new T.SphereGeometry(.65,16,12),edgeMat);s.position.set(pt[0],27,pt[1]);g.add(s);});
-  const glow=new T.Mesh(new T.PlaneGeometry(13.6,13.6),new T.MeshBasicMaterial({color:0xffd54f,transparent:true,opacity:.07,depthWrite:false}));
-  glow.rotation.x=-Math.PI/2;glow.position.set(L.cx,26.08,L.cz);g.add(glow);
-  scene.add(g);visuals={beamMat,edgeMat,sign};
- }
- function update(){
-  try{
-   makeVisuals();
-   if(visuals){pulse+=.18;visuals.beamMat.opacity=.2+.1*Math.sin(pulse);visuals.edgeMat.opacity=.75+.25*Math.sin(pulse);visuals.sign.position.y=35+.35*Math.sin(pulse*.7);}
-   const n=countHouse();
-   if(prevCount===null&&game.state==='playing')prevCount=n;
-   else if(prevCount!==null&&n>prevCount){
-    const i=slots().findIndex((s,idx)=>idx<9&&s&&s.id===307);
-    if(i>=0)game.player.selectedSlot=i;
-    toast('\u5C0F\u623F\u5B50\u505A\u597D\u4E86\uFF01\u53BB\u6751\u5E84\u4E1C\u8FB9\u7684\u6211\u7684\u571F\u5730 my land \u653E\u623F\u5B50');
-    speak('Your small house is ready! Go to my land, east of the village, and place your house.');
-   }
-   if(prevCount!==null)prevCount=n;
-   let placed=null;try{placed=localStorage.getItem('ke3d_house');}catch(e){}
-   if(prevPlaced===undefined)prevPlaced=placed;
-   else if(placed&&placed!==prevPlaced){
-    toast('\uD83C\uDF89 \u592A\u597D\u4E86\uFF01\u5C0F\u623F\u5B50\u653E\u597D\u4E86\uFF01 house \u623F\u5B50 \u00B7 roof \u5C4B\u9876 \u00B7 door \u95E8 \u00B7 window \u7A97\u6237');
-    speak('Great job! This is my house. House, roof, door, window.');
-   }
-   prevPlaced=placed;
-   const p=game.player&&game.player.position;
-   if(selectedId()!==307||game.state!=='playing'||!p){bar.style.display='none';return;}
-   const onLand=p.x>=L.x0&&p.x<=L.x1&&p.z>=L.z0&&p.z<=L.z1;
-   const nx=Math.max(L.x0,Math.min(L.x1,p.x)),nz=Math.max(L.z0,Math.min(L.z1,p.z));
-   bar.style.display='flex';
-   if(onLand){txt.textContent='\uD83C\uDFE0 \u70B9\u5730\u9762\u653E\u623F\u5B50\uFF0CR\u65CB\u8F6C';dist.textContent='my land \u6211\u7684\u571F\u5730';arrow.style.transform='rotate(180deg)';}
-   else{
-    txt.textContent='\uD83C\uDFE0 \u53BB\u6211\u7684\u571F\u5730 my land\uFF0C\u70B9\u5730\u9762\u653E\u5C0F\u623F\u5B50\uFF0CR\u65CB\u8F6C';
-    dist.textContent=Math.max(1,Math.round(Math.hypot(nx-p.x,nz-p.z)))+' m';
-    let fx=0,fz=-1;try{const f=game.player.camera.getForwardVector();fx=f.x;fz=f.z;}catch(e){}
-    const dx=nx-p.x,dz=nz-p.z;
-    const ang=Math.atan2(dx*(-fz)+dz*fx,dx*fx+dz*fz)*180/Math.PI;
-    arrow.style.transform='rotate('+ang.toFixed(0)+'deg)';
-   }
-  }catch(e){}
- }
- setInterval(update,120);update();window.__houseGuide={bar,L};
-}
+ function update(){requestAnimationFrame(update);try{const H=window.__house;if(!H||!game.player||!game.player.position){bar.style.display='none';return;}
+  const slots=(game.player.inventory&&game.player.inventory.slots)||[];const sel=slots[game.player.selectedSlot];const tier=sel?TIERS.find(t=>t.item===sel.id):null;
+  if(!tier||game.state!=='playing'){bar.style.display='none';return;}
+  const L=H.LAND,cx=(L.x0+L.x1+1)/2,cz=(L.z0+L.z1+1)/2,p=game.player.position;
+  const inside=p.x>=L.x0&&p.x<=L.x1+1&&p.z>=L.z0&&p.z<=L.z1+1;
+  const d=Math.max(0,Math.round(Math.hypot(p.x-cx,p.z-cz)- (L.x1-L.x0+1)/2));
+  const yaw=game.player.yaw!==undefined?game.player.yaw:0;const ang=Math.atan2(cx-p.x,cz-p.z);
+  arrow.style.transform='rotate('+Math.round((ang-Math.atan2(-Math.sin(yaw),-Math.cos(yaw)))*180/Math.PI)+'deg)';
+  txt.textContent=simp(inside?'在土地上！点击放置'+tier.cn+'，按 R 旋转':'去你的土地放置'+tier.cn);
+  dist.textContent=inside?'🏠':d+' 米';bar.style.display='flex';}catch(e){bar.style.display='none';}}
+ update();}
