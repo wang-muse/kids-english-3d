@@ -1,5 +1,5 @@
-import { CONFIG } from '../utils/config.js?v=49';
-import { textureGenerator } from './textures.js?v=49';
+import { CONFIG } from '../utils/config.js?v=50';
+import { textureGenerator } from './textures.js?v=50';
 
 export class SkySystem {
   constructor(scene) {
