@@ -295,7 +295,7 @@ class Game {
     const blockId = this.world.getBlock(x, y, z);
     const data = BLOCK_DATA[blockId];
     if (!y || !blockId || !data || data.hardness < 0) return;
-    const playerPlaced = this.world.isPlayerPlaced(x, y, z, blockId); if(this.seed==='Farm'&&window.__house&&window.__house.inDistrict&&window.__house.inDistrict(x,z)&&!window.__house.isStructure(x,y,z)&&!(playerPlaced&&y>25)){const now=performance.now();if(!this._landToast||now-this._landToast>1500){this._landToast=now;this.ui.toast('🏠 土地要爱护哦');}return;} if (!playerPlaced && this.seed === 'Farm' && ![BLOCKS.CHAIR, BLOCKS.TABLE, BLOCKS.LAMP, BLOCKS.BED, BLOCKS.BOOKSHELF, BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT,
+    const playerPlaced = this.world.isPlayerPlaced(x, y, z, blockId); if(window.__house&&window.__house.inDistrict&&window.__house.inDistrict(x,z)&&!window.__house.isStructure(x,y,z)&&!(playerPlaced&&y>25)){const now=performance.now();if(!this._landToast||now-this._landToast>1500){this._landToast=now;this.ui.toast('🏠 土地要爱护哦');}return;} if (!playerPlaced && this.seed === 'Farm' && ![BLOCKS.CHAIR, BLOCKS.TABLE, BLOCKS.LAMP, BLOCKS.BED, BLOCKS.BOOKSHELF, BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT,
       BLOCKS.TOMATO, BLOCKS.CORN, BLOCKS.FLOWER_RED, BLOCKS.FLOWER_YELLOW, BLOCKS.TALL_GRASS, 36, 37, 38, 39, 40].includes(blockId)) {
       this.ui.toast('🌻 农场要爱护哦，去菜地采摘吧');
       return;
