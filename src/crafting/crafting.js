@@ -3,7 +3,7 @@
  * Evaluates 2x2 and 3x3 item grids against recipe matrices
  */
 
-import { BLOCKS, ITEMS } from '../utils/config.js?v=52';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=53';
 
 export const RECIPES = [
   { input: [[BLOCKS.OAK_LOG]], output: { id: BLOCKS.WOOD_PLANKS, count: 4 } },

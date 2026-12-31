@@ -2,9 +2,9 @@
  * 英语跟读层：第一次挖到新方块弹单词卡跟读解锁图鉴；
  * 合成时读全称，读对才成功；试3次不过放行不给星。
  */
-import { BLOCKS, ITEMS } from '../utils/config.js?v=52';
-import { TOOL_ICONS } from './toolIcons.js?v=52';
-import { textureGenerator } from '../render/textures.js?v=52';
+import { BLOCKS, ITEMS } from '../utils/config.js?v=53';
+import { TOOL_ICONS } from './toolIcons.js?v=53';
+import { textureGenerator } from '../render/textures.js?v=53';
 
 // 词库数据：以后加词只加这里
 export const WORDS = { 306:{en:'small house blueprint',cn:'小房子图纸',ex:'I want a blueprint.'},307:{en:'small house',cn:'成品小房子',ex:'I want a house.'},308:{en:'medium house blueprint',cn:'中等房子图纸',ex:'I want a medium house.'},309:{en:'medium house',cn:'成品中等房子',ex:'I want a medium house.'},310:{en:'large house blueprint',cn:'大房子图纸',ex:'I want a large house.'},311:{en:'large house',cn:'成品大房子',ex:'I want a large house.'},312:{en:'mansion blueprint',cn:'豪宅图纸',ex:'I want a mansion.'},313:{en:'mansion',cn:'成品豪宅',ex:'I want a mansion.'},medium:{en:'medium',cn:'中等的',ex:'The house is medium.'},large:{en:'large',cn:'大的',ex:'The house is large.'},mansion:{en:'mansion',cn:'豪宅',ex:'I want a mansion.'},balcony:{en:'balcony',cn:'阳台',ex:'I stand on the balcony.'},garage:{en:'garage',cn:'车库',ex:'The car is in the garage.'},pool:{en:'pool',cn:'游泳池',ex:'I swim in the pool.'},fountain:{en:'fountain',cn:'喷泉',ex:'The fountain is pretty.'},stairs:{en:'stairs',cn:'楼梯',ex:'Go up the stairs.'},house:{en:'house',cn:'房子',ex:'My house is small.'},roof:{en:'roof',cn:'屋顶',ex:'The roof is red.'},door:{en:'door',cn:'门',ex:'Open the door.'},window:{en:'window',cn:'窗户',ex:'Look out the window.'},wall:{en:'wall',cn:'墙',ex:'The wall is white.'},floor:{en:'floor',cn:'地板',ex:'The floor is wood.'},garden:{en:'garden',cn:'花园',ex:'Flowers are in the garden.'},chimney:{en:'chimney',cn:'烟囱',ex:'Smoke comes from the chimney.'},blueprint:{en:'blueprint',cn:'图纸',ex:'I want a blueprint.'},
