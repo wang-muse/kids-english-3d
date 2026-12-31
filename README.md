@@ -56,3 +56,4 @@ The Web Audio player starts after a user interaction. The music button pauses pl
 [Wyzuk](https://github.com/wyzuk/yourcraft) created YourCraft. This edition was rebuilt with OpenAI Codex. The [title landscape](assets/valley.webp) was made with the built-in Imagegen tool. [Artwork prompt](assets/art.md).
 
 The project uses the [MIT license](LICENSE). Bundled third-party licenses cover [Three.js](assets/vendor/three.txt), [Simplex Noise](assets/vendor/simplex-noise.txt) and [Nunito Sans](assets/vendor/nunito.txt).
+<!-- v53 formal release -->
