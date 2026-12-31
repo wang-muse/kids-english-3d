@@ -3,20 +3,20 @@
  * Developer: Wyzuk (https://github.com/wyzuk)
  */
 
-import { soundSystem } from './audio/audio.js?v=51';
-import { GameCamera } from './camera/camera.js?v=51';
-import { InputController } from './controls/controls.js?v=51';
-import { Physics } from './physics/physics.js?v=51';
-import { Player } from './player/player.js?v=51';
-import { WorldRenderer, runGlTest } from './render/renderer.js?v=51';
-import { SkySystem } from './render/sky.js?v=51';
-import { textureGenerator } from './render/textures.js?v=51';
-import { UIController } from './ui/ui.js?v=51';
-import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=51';
-import { World } from './world/world.js?v=51';
-import { EnglishLayer, itemLabel } from './english/english.js?v=51';
-import { Village } from './village.js?v=51'; import { initBlueprint } from './blueprint.js?v=51';
-import { initHouse, initHouseGuide} from './house.js?v=51';
+import { soundSystem } from './audio/audio.js?v=52';
+import { GameCamera } from './camera/camera.js?v=52';
+import { InputController } from './controls/controls.js?v=52';
+import { Physics } from './physics/physics.js?v=52';
+import { Player } from './player/player.js?v=52';
+import { WorldRenderer, runGlTest } from './render/renderer.js?v=52';
+import { SkySystem } from './render/sky.js?v=52';
+import { textureGenerator } from './render/textures.js?v=52';
+import { UIController } from './ui/ui.js?v=52';
+import { BLOCK_DATA, BLOCKS, CONFIG, ITEM_DATA } from './utils/config.js?v=52';
+import { World } from './world/world.js?v=52';
+import { EnglishLayer, itemLabel } from './english/english.js?v=52';
+import { Village } from './village.js?v=52'; import { initBlueprint } from './blueprint.js?v=52';
+import { initHouse, initHouseGuide} from './house.js?v=52';
 
 // ?gltest=1: show WebGL diagnostics only; do not start the game.
 if (new URLSearchParams(location.search).get('gltest') === '1') {
@@ -176,7 +176,7 @@ class Game {
     this.player.selectedSlot = (index + 9) % 9;
     this.ui.updateHotbar();
     const item = this.player.inventory.getSlot(this.player.selectedSlot);
-    if (item) this.ui.toast(itemLabel(item.id) || BLOCK_DATA[item.id].name);
+    if (item) this.ui.toast(itemLabel(item.id) || BLOCK_DATA[item.id]?.name);
   }
 
   loop(now) {
@@ -295,7 +295,7 @@ class Game {
     const blockId = this.world.getBlock(x, y, z);
     const data = BLOCK_DATA[blockId];
     if (!y || !blockId || !data || data.hardness < 0) return;
-    const playerPlaced = this.world.isPlayerPlaced(x, y, z, blockId); if(this.seed==='Farm'&&window.__house&&window.__house.inLand(x,y,z)&&!window.__house.isStructure(x,y,z)&&!(playerPlaced&&blockId>=36&&blockId<=40)){this.ui.toast('这是你的土地，不能挖！My land!');return;} if (!playerPlaced && this.seed === 'Farm' && ![BLOCKS.CHAIR, BLOCKS.TABLE, BLOCKS.LAMP, BLOCKS.BED, BLOCKS.BOOKSHELF, BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT,
+    const playerPlaced = this.world.isPlayerPlaced(x, y, z, blockId); if(this.seed==='Farm'&&window.__house&&window.__house.inDistrict&&window.__house.inDistrict(x,z)&&!window.__house.isStructure(x,y,z)&&!(playerPlaced&&y>25)){const now=performance.now();if(!this._landToast||now-this._landToast>1500){this._landToast=now;this.ui.toast('🏠 土地要爱护哦');}return;} if (!playerPlaced && this.seed === 'Farm' && ![BLOCKS.CHAIR, BLOCKS.TABLE, BLOCKS.LAMP, BLOCKS.BED, BLOCKS.BOOKSHELF, BLOCKS.APPLE, BLOCKS.CARROT, BLOCKS.PUMPKIN, BLOCKS.WHEAT,
       BLOCKS.TOMATO, BLOCKS.CORN, BLOCKS.FLOWER_RED, BLOCKS.FLOWER_YELLOW, BLOCKS.TALL_GRASS, 36, 37, 38, 39, 40].includes(blockId)) {
       this.ui.toast('🌻 农场要爱护哦，去菜地采摘吧');
       return;
@@ -359,7 +359,7 @@ class Game {
     this.lastPlaceTime = now;
 
     const activeSlot = this.player.inventory.getSlot(this.player.selectedSlot);
-    if (!activeSlot || typeof activeSlot.id !== 'number') return;
+    if (!activeSlot || typeof activeSlot.id !== 'number' || activeSlot.id >= 306) return;
 
     const placeX = this.targetBlock.x + this.targetFaceNormal.x;
     const placeY = this.targetBlock.y + this.targetFaceNormal.y;

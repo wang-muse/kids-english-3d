@@ -1,4 +1,4 @@
-import { BLOCKS as B } from '../utils/config.js?v=51';
+import { BLOCKS as B } from '../utils/config.js?v=52';
 
 const coast = { name: 'Shore', surface: B.SAND };
 const river = { name: 'River', surface: B.GRAVEL };

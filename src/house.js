@@ -1,4 +1,4 @@
-import { BLOCKS as B,HOUSE_PLOTS as PLOTS } from './utils/config.js?v=51';
+import { BLOCKS as B,HOUSE_PLOTS as PLOTS } from './utils/config.js?v=52';
 // House tiers 1-4: chief shop, expanding land, blueprint/prefab, placement.
 let panelOpen=false;function anyDialog(){return [...document.querySelectorAll('dialog[open]')].some(d=>{const c=getComputedStyle(d);return c.display!=='none'&&c.visibility!=='hidden'});}export const LAND=PLOTS[0];export {PLOTS};export const plotOf=t=>PLOTS.find(p=>p.key===(t&&t.key||t));export const plotAt=(x,z)=>PLOTS.find(p=>x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1)||null;
 export const HOUSE_BP=306,HOUSE_ITEM=307;
@@ -180,12 +180,19 @@ function buildLabels(){while(labels.children.length>2)labels.remove(labels.child
   if(t.key==='large'||t.key==='mansion')words.push(['garage','车库','garage',t.size/3,4,t.size/3]);
   if(t.key==='mansion')words.push(['pool','游泳池','pool',t.size/3,3,0],['fountain','喷泉','fountain',0,4,t.size/2-4]);
   for(const [en,cn,w,dx,dy,dz] of words){const s=labelSprite(en,cn,0.6,w);s.position.set(cx+dx,LAND.y+dy,cz+dz);labels.add(s);}}}
-function aimOrigin(tier){const p=game.player.position,d=tier.size/2+3,plot=plotOf(tier);let ox=Math.round(p.x+Math.sin(game.player.yaw)*d-tier.size/2),oz=Math.round(p.z-Math.cos(game.player.yaw)*d-tier.size/2);if(p.x>plot.x0&&p.x<plot.x1&&p.z>plot.z0&&p.z<plot.z1){ox=Math.max(plot.x0+1,Math.min(plot.x1-tier.size,ox));oz=Math.max(plot.z0+1,Math.min(plot.z1-tier.size,oz));}return[ox,oz];}
+function centerOrigin(tier){const plot=plotOf(tier);return[plot.x0+2,plot.z0+2];}
+function aimOrigin(tier){return centerOrigin(tier);}
+const DISTRICT={x0:26,x1:158,z0:34,z1:85};
+function inDistrict(x,z){return x>=DISTRICT.x0&&x<=DISTRICT.x1&&z>=DISTRICT.z0&&z<=DISTRICT.z1;}
+function signPos(tier){const plot=plotOf(tier);return{x:plot.x0+plot.size/2,z:plot.z0+0.5,plot};}
+function nearSignTier(maxD=6.5){if(!game.player||!game.player.position)return null;const p=game.player.position;let best=null,bd=maxD;for(const t of TIERS){const s=signPos(t),d=Math.hypot(p.x-s.x,p.z-s.z);if(d<bd){bd=d;best=t;}}return best;}
+function placeAtSign(tier){if(!tier||game.state!=='playing')return false;if(placed[tier.key]){toast('♻️ '+tier.cn+'已经放好了，可以回收它');return false;}if(count(tier.item)<1){toast('先去村长那里买/做'+tier.cn);speak('Go to the village chief first.');return false;}rot=0;const o=centerOrigin(tier);if(!validPlace(tier,o[0],o[1])){toast('🏠 这里被挡住了，先清走挡路的东西哦');return false;}placeHouse(tier,o[0],o[1],0);removeIt(tier.item,1);refresh();toast('🎉 '+tier.cn+'放好啦！ '+tier.en+' placed!');speak(tier.sent);learn(tier.word);return true;}
+let lastSignAct=0;function signAction(tier){if(!tier)return false;const now=performance.now();if(now-lastSignAct<700)return true;lastSignAct=now;if(placed[tier.key]){recoverHouse(tier);return true;}return placeAtSign(tier);}
 function makeGhost(tier){if(ghost&&ghostTier===tier)return;if(ghost&&ghost.parent)ghost.parent.remove(ghost);ghostTier=tier;ghost=new THREE.Group();
  const box=new THREE.Mesh(new THREE.BoxGeometry(tier.size,tier.h,tier.size),new THREE.MeshBasicMaterial({color:0x7cfc00,transparent:true,opacity:0.22,depthWrite:false}));box.position.y=tier.h/2;ghost.add(box);
  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry),new THREE.LineBasicMaterial({color:0xffffff}));edges.position.y=tier.h/2;ghost.add(edges);ghost.userData.box=box;ghost.visible=false;
  if(game.renderer&&game.renderer.scene)game.renderer.scene.add(ghost);}
-document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&tierByItem(selected()))rot=(rot+1)%4;});
+document.addEventListener('keydown',e=>{if(game.state!=='playing'||panelOpen||e.repeat)return;const st=nearSignTier();if(!st)return;if(e.code==='KeyF'){e.preventDefault();e.stopPropagation();if(placed[st.key])toast('♻️ '+st.cn+'已经放好了，按 H 回收');else placeAtSign(st);}else if(e.code==='KeyH'&&placed[st.key]){e.preventDefault();e.stopPropagation();recoverHouse(st);}},true);
 let mineTimer=null;
 let pressAt=0,pressDown=false;
 function wrongPlotToast(tier,o){
@@ -198,12 +205,10 @@ function onPress(e){
  if(e.target&&e.target.closest&&e.target.closest('button'))return;
  const now=performance.now();if(now-pressAt<250)return;pressAt=now;pressDown=true;
  const tier=tierByItem(selected());
- if(tier){e.preventDefault();e.stopPropagation();const o=aimOrigin(tier);
-  if(validPlace(tier,o[0],o[1])){placeHouse(tier,o[0],o[1],rot);removeIt(tier.item);refresh();toast(tier.cn+'放好了！');speak(tier.en);learn(tier.word);}
-  else if(placed[tier.key])toast('已经放了'+tier.cn+'，先回收再放！');
-  else if(inOwnPlot(tier,o[0],o[1]))toast('这里被挡住了，换个位置试试！');
-  else wrongPlotToast(tier,o);
-  return;}
+const tb0=game.targetBlock;
+const signTier=tb0?TIERS.find(t=>{const s=signPos(t);return Math.abs(tb0.x+0.5-s.x)<=3&&Math.abs(tb0.z+0.5-s.z)<=2&&tb0.y>=s.plot.y&&tb0.y<=s.plot.y+3;}):null;
+if(signTier){e.preventDefault();e.stopPropagation();signAction(signTier);return;}
+if(tier){e.preventDefault();e.stopPropagation();return;}
  const tb=game.targetBlock;if(!tb)return;const key=tb.x+','+tb.y+','+tb.z;
  for(const t of TIERS){const p=placed[t.key];if(p&&worldCells(t,p.x,p.z,p.rot||0).some(c=>c[0]+','+c[1]+','+c[2]===key)){
   e.preventDefault();e.stopPropagation();toast('长按回收'+t.cn+'…');
@@ -222,31 +227,32 @@ const LINES=[['Welcome!','欢迎！'],['Build your house!','盖你的房子吧�
 function tick(){requestAnimationFrame(tick);try{const vw=(village()&&V.world)||game.world;if(vw&&world!==vw){world=vw;landApplied=false;sceneReady=false;}if(!world)world=game.world||(village()&&V.world);if(!sceneReady&&game.renderer&&game.renderer.scene){game.renderer.scene.add(labels);game.renderer.scene.add(landGroup);sceneReady=true;migratePlaced();applyLand(true);for(const t of TIERS){const p=placed[t.key];if(p)placeHouse(t,p.x,p.z,p.rot||0,true);}buildLabels();}}catch(e){}
  if(!game.player||!game.player.position)return;applyLand(false);
  const p=game.player.position;if(performance.now()-lastLand>1500&&PLOTS.some(pl=>Math.hypot(p.x-(pl.x0+pl.size/2),p.z-(pl.z0+pl.size/2))<100)){lastLand=performance.now();try{applyLand(true);}catch(e){}}const selTier=tierByItem(selected());
- if(selTier&&game.state==='playing'){makeGhost(selTier);const o=aimOrigin(selTier);ghost.visible=true;ghost.position.set(o[0]+selTier.size/2,LAND.y+0.5,o[1]+selTier.size/2);ghost.userData.box.material.color.set(validPlace(selTier,o[0],o[1])?0x7cfc00:0xff4444);}else if(ghost)ghost.visible=false;
+ if(selTier&&game.state==='playing'){rot=0;makeGhost(selTier);const o=aimOrigin(selTier);ghost.visible=true;ghost.position.set(o[0]+selTier.size/2,LAND.y+0.5,o[1]+selTier.size/2);ghost.userData.box.material.color.set(validPlace(selTier,o[0],o[1])?0x7cfc00:0xff4444);}else if(ghost)ghost.visible=false;
  const dc=Math.hypot(p.x-20,p.z-43.6);
  if(dc<6&&game.state==='playing'){bubble.style.display='block';const L=LINES[lineIdx%LINES.length];bubble.innerHTML=simp(L[0]+'<br>'+L[1]);if(Date.now()-lastChief>6000){lastChief=Date.now();speak(L[0]);lineIdx++;}}else bubble.style.display='none';
  const btns=[];if(panelOpen||anyDialog()){hud.style.display='none';return;}
  if(game.state==='playing')for(const t of TIERS)if(count(t.bp)>0)btns.push(['📜 '+t.cn+'图纸 blueprint',()=>openChecklist(t)]);
  if(game.state==='playing')for(const t of TIERS){const pl=placed[t.key];if(pl&&Math.hypot(p.x-(pl.x+t.size/2),p.z-(pl.z+t.size/2))<t.size/2+8)btns.push(['♻️ 回收'+t.cn+' Recover (H)',()=>recoverHouse(t)]);}
- let near=null,nd=1e9;labels.children.forEach(s=>{if(s.userData.word){const d=s.position.distanceTo(p);if(d<nd){nd=d;near=s;}}});
+ const st=game.state==='playing'?nearSignTier():null;if(st){if(placed[st.key])btns.push(['♻️ 回收'+st.cn+' Recover (H)',()=>recoverHouse(st)]);else if(count(st.item)>0)btns.push(['🏠 放'+st.cn+' Place '+st.en+' (F)',()=>placeAtSign(st)]);else btns.push(['先去村长那里买/做'+st.cn,()=>{toast('先去村长那里买/做'+st.cn);speak('Go to the village chief first.');}]);}
+let near=null,nd=1e9;labels.children.forEach(s=>{if(s.userData.word){const d=s.position.distanceTo(p);if(d<nd){nd=d;near=s;}}});
  if(near&&nd<7&&game.state==='playing')btns.push(['🔊 '+near.userData.word+' '+simp(WORDS[near.userData.word]||''),()=>{speak(near.userData.word);learn(near.userData.word);toast(near.userData.word+' '+(WORDS[near.userData.word]||''));}]);
- const key=btns.map(b=>b[0]).join('|');if(btns.some(b=>b[0].includes('Recover'))){if(document.pointerLockElement&&!recoverUnlocked){recoverUnlocked=1;document.exitPointerLock();}}else recoverUnlocked=0;
+ const key=btns.map(b=>b[0]).join('|');if((nearSignTier()||btns.some(b=>b[0].includes('Recover')))){if(document.pointerLockElement&&!recoverUnlocked){recoverUnlocked=1;document.exitPointerLock();}}else recoverUnlocked=0;
  if(hud.dataset.key!==key){hud.dataset.key=key;hud.innerHTML='';btns.forEach(b=>{const btn=document.createElement('button');btn.textContent=simp(b[0]);if(b[1]){let last=0;const fn=e=>{e.preventDefault();e.stopPropagation();const n=performance.now();if(n-last<400)return;last=n;b[1]();};btn.addEventListener('pointerdown',fn);btn.onmousedown=fn;btn.onclick=fn;}hud.appendChild(btn);});hud.style.display=btns.length?'flex':'none';}
 buildLabels();}tick();
-window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,TIERS,PLOTS,plotOf,plotAt,applyLand,get LAND(){return LAND;},inLand:(x,y,z)=>!!plotAt(x,z)&&y>=24,isStructure:(x,y,z)=>structureSet().has(x+','+y+','+z),get placed(){return placed;},get landSize(){return landSize;}};
+window.__house={openChief,openChecklist,placeHouse,recoverHouse,validPlace,TIERS,PLOTS,plotOf,plotAt,applyLand,inDistrict,placeAtSign,nearSignTier,signPos,signAction,get LAND(){return LAND;},inLand:(x,y,z)=>!!plotAt(x,z)&&y>=24,isStructure:(x,y,z)=>structureSet().has(x+','+y+','+z),get placed(){return placed;},get landSize(){return landSize;}};
 }
 export function initHouseGuide(game){if(__guideStarted)return;__guideStarted=true;
  const bar=document.createElement('div');bar.id='houseGuideBar';bar.style.cssText='position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:12px;background:rgba(20,60,25,.93);color:#fff;font:700 22px system-ui,sans-serif;padding:12px 22px;border-radius:999px;border:3px solid #ffd54f;box-shadow:0 4px 18px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;max-width:96vw';
  bar.innerHTML='<span id="hgArrow" style="display:inline-block;font-size:34px;line-height:1;color:#ffd54f;transition:transform .15s">⬆</span><span id="hgText"></span><span id="hgDist" style="background:#ffd54f;color:#333;border-radius:999px;padding:2px 12px;font-size:20px"></span>';document.body.appendChild(bar);
  const arrow=bar.querySelector('#hgArrow'),txt=bar.querySelector('#hgText'),dist=bar.querySelector('#hgDist');
  function update(){requestAnimationFrame(update);try{const H=window.__house;if(!H||!game.player||!game.player.position){bar.style.display='none';return;}
-  const slots=(game.player.inventory&&game.player.inventory.slots)||[];const sel=slots[game.player.selectedSlot];const tier=sel?TIERS.find(t=>t.item===sel.id):null;
+  const slots=(game.player.inventory&&game.player.inventory.slots)||[];const sel=slots[game.player.selectedSlot];const tier=(sel?TIERS.find(t=>t.item===sel.id):null)||TIERS.find(t=>slots.some(s=>s&&s.id===t.item&&s.count>0));
   if(!tier||game.state!=='playing'||panelOpen||anyDialog()){bar.style.display='none';return;}
-  const L=H.plotOf(tier),cx=(L.x0+L.x1+1)/2,cz=(L.z0+L.z1+1)/2,p=game.player.position;
+  const L=H.plotOf(tier),cx=(L.x0+L.x1+1)/2,cz=L.z0+0.5,p=game.player.position;
   const inside=p.x>=L.x0&&p.x<=L.x1+1&&p.z>=L.z0&&p.z<=L.z1+1;
-  const d=Math.max(0,Math.round(Math.hypot(p.x-cx,p.z-cz)- (L.x1-L.x0+1)/2));
+  const d=Math.max(0,Math.round(Math.hypot(p.x-cx,p.z-cz)));
   const yaw=game.player.yaw!==undefined?game.player.yaw:0;const ang=Math.atan2(cx-p.x,cz-p.z);
   arrow.style.transform='rotate('+Math.round(-(ang-Math.atan2(-Math.sin(yaw),-Math.cos(yaw)))*180/Math.PI)+'deg)';
-  txt.textContent=simp(inside?'在'+L.cn+'上！点击放置'+tier.cn+'，按 R 旋转':'去'+L.cn+'放置'+tier.cn);
-  dist.textContent=inside?'🏠':d+' 米';bar.style.display='flex';}catch(e){bar.style.display='none';}}
+  txt.textContent=simp(d<=6?'在'+L.cn+'上！去牌子那里放'+tier.cn+'，按 F 放':'去'+L.cn+'牌子那里放'+tier.cn);
+  dist.textContent=d<=6?'🏠':d+' 米';bar.style.display='flex';}catch(e){bar.style.display='none';}}
  update();}
